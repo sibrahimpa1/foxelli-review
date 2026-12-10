@@ -1,0 +1,42 @@
+// Collects every eval number into .cache/eval-report.json for the method page.
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { readJSON, writeJSON, CACHE, OUT } from "./lib.ts";
+
+const runs = readdirSync(join(CACHE, "runs")).filter((r) => existsSync(join(CACHE, "runs", r, "_summary.json")));
+const reviewers = runs.map((r) => readJSON<any>(join(CACHE, "runs", r, "_summary.json"))).filter((s) => s.cuts >= 12);
+
+// series memory: same three Demon King Ep06 cuts, with and without the Ep04 memory
+function onCuts(run: string, pred: (f: string) => boolean) {
+  let real = 0, hit = 0, ai = 0;
+  const realAll = readJSON<any[]>(join(OUT, "real-notes.json"));
+  for (const f of readdirSync(join(CACHE, "runs", run)).filter((f) => f.startsWith("_match|") && pred(f))) {
+    const c = readJSON<any>(join(CACHE, "runs", run, f.replace("_match|", "")));
+    real += realAll.filter((n) => n.series === c.series && n.episode === c.episode && n.version === c.v).length;
+    hit += readJSON<any[]>(join(CACHE, "runs", run, f)).length;
+    ai += c.notes.length;
+  }
+  return { real, hit, ai };
+}
+const ep6 = (f: string) => f.includes("Demon King|Episode 06");
+const memory = existsSync(join(CACHE, "runs", "r-mem")) ? { without: onCuts("r1-neon", ep6), with: onCuts("r-mem", ep6) } : null;
+
+const tracking = ["t1", "t2"].filter((t) => existsSync(join(CACHE, "track", t, "_summary.json"))).map((t) => readJSON<any>(join(CACHE, "track", t, "_summary.json")));
+const t2 = existsSync(join(CACHE, "track", "t2")) ? readdirSync(join(CACHE, "track", "t2")).filter((f) => !f.startsWith("_")).map((f) => readJSON<any>(join(CACHE, "track", "t2", f))) : [];
+const notesTracked = t2.reduce((s, d) => s + d.items.length, 0);
+const buckets: Record<string, number> = {};
+for (const d of t2) for (const it of d.items) buckets[it.final] = (buckets[it.final] ?? 0) + 1;
+
+const spend = readJSON<any>(join(CACHE, "spend.json"));
+const byTag: Record<string, number> = {};
+for (const r of spend.runs) { const k = String(r.tag).split(":")[0]; byTag[k] = +(((byTag[k] ?? 0) + r.cost).toFixed(3)); }
+
+const best = reviewers.sort((a, b) => b.recall - a.recall)[0];
+writeJSON(join(CACHE, "eval-report.json"), {
+  reviewers: reviewers.map((r) => ({ run: r.run, recall: r.recall, precisionVsHuman: r.precisionVsHuman, ai: r.ai, real: r.real, matched: r.matched, medianTimeErr: r.medianTimeErr, cost: r.reviewCost, byCategory: r.byCategory })),
+  best: best?.run,
+  memory,
+  tracking: { runs: tracking, notesTracked, buckets },
+  spend: { total: +spend.total.toFixed(2), byTag },
+});
+console.log("report written", { best: best?.run, memory, tracking: tracking.at(-1), buckets });

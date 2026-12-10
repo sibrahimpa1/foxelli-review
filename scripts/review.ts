@@ -90,7 +90,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const model = arg("model", "google/gemini-4-neon")!;
   const run = arg("run", "r0")!;
   const reasoning = arg("reasoning") as any;
-  const cuts = evalCuts(arg("only"));
+  const unnoted = process.argv.includes("--unnoted");
+  const cuts = unnoted
+    ? listEpisodes().flatMap((ep) => ep.versions.filter((v) => !v.notes.length).map((v) => ({ ep, v: v.version })))
+    : evalCuts(arg("only"));
   const dir = join(CACHE, "runs", run);
   await pool(cuts, 4, async ({ ep, v }) => {
     const f = join(dir, `${ep.series}|${ep.episode}|v${v}.json`);
@@ -98,7 +101,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const guide = readFileSync(join(CACHE, "guides", `${ep.series}.md`), "utf8");
     const t0 = Date.now();
     try {
-      const r = await reviewCut({ model, series: ep.series, episode: ep.episode, v, guide, tag: `review:${run}`, reasoning });
+      let memory: string | undefined, prevCutNotes: string | undefined;
+      if (unnoted) {
+        // product mode: what the tool would know when this cut lands
+        const earlier = listEpisodes().filter((e) => e.series === ep.series && e.episode < ep.episode);
+        if (earlier.length) {
+          const { buildMemory, memoryText } = await import("./memory.ts");
+          const mf = join(CACHE, "memory", "before", `${ep.series}|${ep.episode}.json`);
+          const m = existsSync(mf) ? readJSON<any>(mf) : await buildMemory(ep.series, earlier, "memory:before");
+          writeJSON(mf, m);
+          memory = memoryText(m);
+        }
+        const prev = ep.versions.filter((x) => x.version < v && x.notes.length).pop();
+        if (prev) prevCutNotes = `Notes on v${prev.version}:\n` + prev.notes.map((n) => `- ${tc(n.time)} ${n.text.replace(/\n/g, " / ")}`).join("\n");
+      }
+      const r = await reviewCut({ model, series: ep.series, episode: ep.episode, v, guide, memory, prevCutNotes, tag: `review:${run}`, reasoning });
       writeJSON(f, { model, run, series: ep.series, episode: ep.episode, v, secs: (Date.now() - t0) / 1000, ...r });
       console.log(`${ep.series} ${ep.episode} v${v}: ${r.notes.length} notes $${r.cost.toFixed(3)} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     } catch (e) { console.log(`FAIL ${ep.series} ${ep.episode} v${v}: ${(e as Error).message.slice(0, 200)}`); }

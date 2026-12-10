@@ -42,22 +42,24 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const per = await pool(files, 6, async (f) => {
     const cut = readJSON<any>(join(dir, f));
     const real = realAll.filter((n) => n.series === cut.series && n.episode === cut.episode && n.version === cut.v);
+    if (!real.length) return null;
     const mf = join(dir, `_match|${f}`);
     const matches = existsSync(mf) ? readJSON<any[]>(mf) : await judgeCut(real, cut.notes, window, `judge:${run}`);
     writeJSON(mf, matches);
     return { cut: `${cut.series} ${cut.episode} v${cut.v}`, real, ai: cut.notes, matches, cost: cut.cost };
   });
+  const scored = per.filter(Boolean) as NonNullable<(typeof per)[number]>[];
   let R = 0, A = 0, M = 0, cost = 0;
   const catHit: Record<string, [number, number]> = {};
-  const rows = per.map((p) => {
+  const rows = scored.map((p) => {
     R += p.real.length; A += p.ai.length; M += p.matches.length; cost += p.cost ?? 0;
     const hit = new Set(p.matches.map((m: any) => m.h));
     p.real.forEach((n: Real, i: number) => { const c = n.cats?.[0] ?? "?"; catHit[c] ??= [0, 0]; catHit[c][1]++; if (hit.has(i)) catHit[c][0]++; });
     return `${p.cut.padEnd(44)} real ${String(p.real.length).padStart(3)}  ai ${String(p.ai.length).padStart(3)}  hit ${String(p.matches.length).padStart(3)}  recall ${(p.matches.length / Math.max(1, p.real.length) * 100).toFixed(0).padStart(3)}%`;
   });
-  const timeErr = per.flatMap((p) => p.matches.map((m: any) => Math.abs(p.real[m.h].time - p.ai[m.a].time)));
+  const timeErr = scored.flatMap((p) => p.matches.map((m: any) => Math.abs(p.real[m.h].time - p.ai[m.a].time)));
   const summary = {
-    run, window, cuts: per.length, real: R, ai: A, matched: M,
+    run, window, cuts: scored.length, real: R, ai: A, matched: M,
     recall: +(M / R).toFixed(3), precisionVsHuman: +(M / A).toFixed(3),
     medianTimeErr: +(timeErr.sort((a, b) => a - b)[Math.floor(timeErr.length / 2)] ?? 0).toFixed(2),
     reviewCost: +cost.toFixed(3),
