@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { noteId, setDecision, useDecisions, type Decision } from "@/lib/decisions";
 import { CATEGORY_LABEL, tc, type AINote, type CarryItem, type Episode, type RealNote, type Series } from "@/lib/catalog";
 
 type Tab = "ai" | "real" | "compare" | "carry" | "series";
@@ -103,10 +104,14 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
       else if (e.key === "ArrowRight") { e.preventDefault(); v.pause(); seek(v.currentTime + 1 / 24); }
       else if (k === "n") { const m = marks.find((m) => m.time > v.currentTime + 0.1); if (m) seek(m.time); }
       else if (k === "p") { const m = [...marks].reverse().find((m) => m.time < v.currentTime - 0.3); seek(m ? m.time : 0); }
+      else if ((k === "y" || k === "x") && activeKey?.startsWith("a")) {
+        const id = noteId(episode.series, episode.episode, version.v, Number(activeKey.slice(1)));
+        setDecision(id, k === "y" ? "keep" : "dismiss");
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [marks, seek]);
+  }, [marks, seek, activeKey, episode.series, episode.episode, version.v]);
 
   const edges = useMemo(() => [0, ...version.cuts, version.duration], [version.cuts, version.duration]);
   const shotIndex = useMemo(() => { let i = 0; while (i < version.cuts.length && version.cuts[i] <= now) i++; return i; }, [version.cuts, now]);
@@ -166,7 +171,7 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
           </button>
           <span className="time"><b>{tc(now)}</b> / {tc(version.duration)}</span>
           <span className="time">shot {shotIndex + 1} of {edges.length - 1}</span>
-          <span className="keys"><kbd>K</kbd> play <kbd>J</kbd><kbd>L</kbd> 2s <kbd>N</kbd><kbd>P</kbd> notes</span>
+          <span className="keys"><kbd>K</kbd> play <kbd>J</kbd><kbd>L</kbd> 2s <kbd>N</kbd><kbd>P</kbd> notes{hasAI && <> <kbd>Y</kbd><kbd>X</kbd> keep, dismiss</>}</span>
         </div>
       </section>
 
@@ -187,7 +192,7 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
           ))}
         </div>
         <div className="list" ref={listRef} role="tabpanel">
-          {tab === "ai" && <AIList version={version.v} ai={ai} summary={version.ai?.summary} model={version.ai?.model} real={real} matchByA={matchByA} activeKey={activeKey} seek={seek} />}
+          {tab === "ai" && <AIList seriesName={episode.series} episodeName={episode.episode} version={version.v} ai={ai} summary={version.ai?.summary} model={version.ai?.model} real={real} matchByA={matchByA} activeKey={activeKey} seek={seek} />}
           {tab === "real" && <RealList real={real} ai={ai} matchByH={matchByH} activeKey={activeKey} seek={seek} hasAI={hasAI} />}
           {tab === "compare" && <Compare real={real} ai={ai} matches={version.matches} activeKey={activeKey} seek={seek} hasAI={hasAI} />}
           {tab === "carry" && carry && <Carry carry={carry} activeKey={activeKey} seek={seek} />}
@@ -267,7 +272,13 @@ function Meta({ cats, sev, extra }: { cats?: string[]; sev?: string; extra?: str
   );
 }
 
-function AIList({ version, ai, summary, model, real, matchByA, activeKey, seek }: { version: number; ai: AINote[]; summary?: string; model?: string; real: RealNote[]; matchByA: Map<number, number>; activeKey: string | null; seek: (t: number) => void }) {
+function csvCell(x: string) { return /[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; }
+const SEV_TEXT: Record<string, string> = { must: "Must fix", should: "Should fix", nit: "Polish" };
+
+function AIList({ seriesName, episodeName, version, ai, summary, model, real, matchByA, activeKey, seek }: { seriesName: string; episodeName: string; version: number; ai: AINote[]; summary?: string; model?: string; real: RealNote[]; matchByA: Map<number, number>; activeKey: string | null; seek: (t: number) => void }) {
+  const decisions = useDecisions();
+  const [hideDismissed, setHideDismissed] = useState(false);
+  const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
   if (!ai.length)
     return (
       <div className="empty">
@@ -275,6 +286,37 @@ function AIList({ version, ai, summary, model, real, matchByA, activeKey, seek }
         <p className="small muted">Reviews are generated offline with <code>node scripts/review.ts</code>, then exported into this build.</p>
       </div>
     );
+  const id = (i: number) => noteId(seriesName, episodeName, version, i);
+  const dec = (i: number): Decision | undefined => decisions[id(i)];
+  const kept = ai.filter((_, i) => dec(i) === "keep").length;
+  const dismissed = ai.filter((_, i) => dec(i) === "dismiss").length;
+  const left = ai.length - kept - dismissed;
+  const title = `${seriesName}, ${episodeName}, cut v${version}`;
+
+  const copy = async () => {
+    const lines = ai.map((n, i) => ({ n, i })).filter(({ i }) => dec(i) !== "dismiss").map(({ n }) =>
+      `${tc(n.time)}  ${n.sev ? `[${SEV_TEXT[n.sev]}] ` : ""}${n.text}${n.fix ? `\n        Fix: ${n.fix}` : ""}`);
+    try {
+      await navigator.clipboard.writeText(`${title}: AI notes\n\n${lines.join("\n\n")}\n`);
+      setCopied("done");
+    } catch { setCopied("failed"); }
+    window.setTimeout(() => setCopied("idle"), 2500);
+  };
+  const download = () => {
+    const head = ["series", "episode", "cut", "time", "seconds", "severity", "kinds", "note", "fix", "decision", "strategist_match"];
+    const rows = ai.map((n, i) => {
+      const h = matchByA.get(i);
+      return [seriesName, episodeName, `v${version}`, tc(n.time), n.time.toFixed(1), n.sev ? SEV_TEXT[n.sev] : "", (n.cats ?? []).map((c) => CATEGORY_LABEL[c] ?? c).join("; "), n.text, n.fix ?? "", dec(i) ?? "", h != null && real[h] ? real[h].text : ""];
+    });
+    const csv = [head, ...rows].map((r) => r.map((c) => csvCell(String(c))).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const el = document.createElement("a");
+    el.href = url;
+    el.download = `${seriesName} ${episodeName} v${version} AI notes.csv`.replace(/[^\w .-]+/g, "");
+    el.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <>
       {summary && (
@@ -283,16 +325,38 @@ function AIList({ version, ai, summary, model, real, matchByA, activeKey, seek }
           {summary}
         </div>
       )}
+      <div className="toolbar">
+        <p className="tally" aria-live="polite">
+          {left === ai.length ? `${ai.length} notes to go through` : left === 0 ? `All ${ai.length} done: ${kept} kept, ${dismissed} dismissed` : `${kept} kept, ${dismissed} dismissed, ${left} to go`}
+        </p>
+        <div className="actions">
+          {dismissed > 0 && (
+            <button type="button" className="btn btn--quiet" aria-pressed={hideDismissed} onClick={() => setHideDismissed((x) => !x)}>
+              {hideDismissed ? "Show dismissed" : "Hide dismissed"}
+            </button>
+          )}
+          <button type="button" className="btn btn--quiet" onClick={copy}>{copied === "done" ? "Copied" : copied === "failed" ? "Copy failed" : "Copy notes"}</button>
+          <button type="button" className="btn btn--quiet" onClick={download}>Download CSV</button>
+        </div>
+      </div>
       {ai.map((n, i) => {
         const h = matchByA.get(i);
+        const d = dec(i);
+        if (hideDismissed && d === "dismiss") return null;
         return (
-          <article key={i} className="note" data-key={`a${i}`} data-active={activeKey === `a${i}`}>
+          <article key={i} className="note" data-key={`a${i}`} data-active={activeKey === `a${i}`} data-decision={d}>
             <button type="button" className="at" onClick={() => seek(n.time)}>{tc(n.time)}</button>
             <div className="body">
               <p className="text">{n.text}</p>
-              {n.fix && <p className="fix">{n.fix}</p>}
-              <Meta cats={n.cats} sev={n.sev} />
-              {h != null && real[h] && (
+              {n.fix && d !== "dismiss" && <p className="fix">{n.fix}</p>}
+              <div className="note-foot">
+                <Meta cats={n.cats} sev={n.sev} />
+                <div className="decide" role="group" aria-label={`Note at ${tc(n.time)}`}>
+                  <button type="button" aria-pressed={d === "keep"} onClick={() => setDecision(id(i), d === "keep" ? null : "keep")}>{d === "keep" ? "Kept" : "Keep"}</button>
+                  <button type="button" aria-pressed={d === "dismiss"} onClick={() => setDecision(id(i), d === "dismiss" ? null : "dismiss")}>{d === "dismiss" ? "Dismissed" : "Dismiss"}</button>
+                </div>
+              </div>
+              {h != null && real[h] && d !== "dismiss" && (
                 <p className="echo"><span>Strategist at {tc(real[h].time)}: </span>{real[h].text}</p>
               )}
             </div>

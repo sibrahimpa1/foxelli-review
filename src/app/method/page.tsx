@@ -49,12 +49,30 @@ export default function Method() {
         
       </div>
 
-      <div className="prose">
-        <h2>What it does</h2>
-        <p>Each cut goes through four steps. Shot boundaries are found with ffmpeg so every note can be pinned to a shot. Three passes watch the cut with sound, the series bible and the cast sheets: two models watching it through, and one going shot by shot through a strategist&apos;s checklist. A text model merges them, keeps the specific notes, drops the vague ones and ranks what more than one pass raised higher. When a new cut arrives, every note on the previous cut is located in the new one and marked as still there, changed, fixed or cut.</p>
-        <p>The house style is not written by hand. It is distilled from the strategists&apos; own notes. To keep the grading honest, the guide used on a series is built only from the other three series&apos; notes.</p>
+      <section className="section" aria-labelledby="pipeline">
+        <h2 id="pipeline">What happens to a cut</h2>
+        <ol className="pipeline">
+          {[
+            ["Shots", "ffmpeg finds every cut and keeps a frame from each shot, so each note is pinned to a shot.", "No model"],
+            ["House guide", "The strategists' notes are distilled into a review guide: what to test, how to phrase it, what to ignore. Each series gets a guide built only from the other three.", "Claude Sonnet, once per series"],
+            ["Three passes", "Two models watch the whole cut with sound, the series bible and cast sheets. A third pass goes shot by shot through a strategist's checklist.", "Gemini 4 Neon and Hydrogen"],
+            ["Merge", "Duplicates are clustered, the most specific wording wins, vague notes go, and anything several passes raised is ranked up. At most about 12 notes a minute.", "Claude Sonnet"],
+            ["Track", "On the next cut, reused footage is found frame by frame, every old note is placed in the new cut, and anything the tracker wants to close is checked again on short clips. Taste notes stay with the strategist.", "Gemini, then a second check"],
+            ["Remember", "After an episode, the strategists' notes become standing rules for the series, checked on every later episode.", "Claude Sonnet"],
+          ].map(([name, what, who], i) => (
+            <li key={name}>
+              <span className="n">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{name}</h3>
+              <p>{what}</p>
+              <p className="who">{who}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
+      <div className="prose">
         <h2>How it is graded</h2>
+        <p>The house style is not written by hand. It is distilled from the strategists&apos; own notes, and the guide used on a series is built only from the other three series&apos; notes, so nothing is graded on the notes it learned from.</p>
         <p>The question a strategist asks is whether the tool catches what they would have caught. So the main number is recall: of the notes they wrote, how many the AI also wrote. A separate model grades every pair as the same note (&ldquo;yes, that is my note&rdquo;), related (same moment, different problem) or no match, and only &ldquo;same&rdquo; counts. To check the grader, {r.audit.sampled} of its matches were read by hand: {r.audit.same} were clearly the same note, {r.audit.arguable} arguable, {r.audit.wrong} wrong. An earlier, looser grader scored the same reviews almost twice as high; those numbers were dropped.</p>
         <p>{pc(shipped.recall)} sounds low until you look at what strategists write. One strategist left 38 notes on a 90-second cut, nearly one per shot; another left one note on a whole cut. The second figure is closer to how the tool is used: it puts a marker on {pc(shipped.recallWithRelated)} of the moments a strategist stopped at, so they land on the right shot and judge it themselves.</p>
         <p>Precision against the strategists ({pc(shipped.precisionVsHuman)}) undersells the AI: strategists write down the problems that matter most to them that day, not every problem. Many notes only the AI raised are real issues nobody wrote down; the &ldquo;Only the AI raised&rdquo; list on any cut shows them.</p>
@@ -63,7 +81,7 @@ export default function Method() {
 
       <section className="section" aria-labelledby="models">
         <h2 id="models">Models and passes</h2>
-        <table className="sheet">
+        <div className="table-scroll"><table className="sheet">
           <thead><tr><th>Setup</th><th className="num">Same note</th><th className="num">Same moment</th><th className="num">Notes caught</th><th className="num">AI notes</th><th className="num">Time error</th><th className="num">Cost, 12 cuts</th></tr></thead>
           <tbody>
             {revs.map((x) => (
@@ -78,19 +96,19 @@ export default function Method() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section className="section" aria-labelledby="cats">
         <h2 id="cats">By kind of note, shipped setup</h2>
-        <table className="sheet">
+        <div className="table-scroll"><table className="sheet">
           <thead><tr><th>Kind of note</th><th className="num">Strategist notes</th><th className="num">AI also raised</th><th className="num">Recall</th></tr></thead>
           <tbody>
             {cats.map(([k, v]) => { const [h, n] = v.split("/").map(Number); return (
               <tr key={k}><td>{CATEGORY_LABEL[k] ?? k}</td><td className="num">{n}</td><td className="num">{h}</td><td className="num">{pc(h / n)}</td></tr>
             ); })}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section className="section" aria-labelledby="track">

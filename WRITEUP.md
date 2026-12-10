@@ -5,8 +5,8 @@ The tool reviews every cut of an episode before a strategist watches it. It writ
 ## What a strategist sees
 
 - **Episodes:** each series and episode, with every cut from v1 to the latest.
-- **A cut:** the vertical player next to the notes, with a filmstrip timeline underneath that has one thumbnail per detected shot and one lane of note markers each for the AI and the strategists. Keys: K play, J/L ±2s, arrows step one frame, N/P jump to the next or previous note.
-  - *AI review:* a verdict plus notes. Each note has a timecode, a severity, a kind and a concrete fix. If a strategist wrote the same note, it is shown underneath.
+- **A cut** (works on a phone too, with the player pinned above the notes): the vertical player next to the notes, with a filmstrip timeline underneath that has one thumbnail per detected shot and one lane of note markers each for the AI and the strategists. Keys: K play, J/L ±2s, arrows step one frame, N/P jump to the next or previous note.
+  - *AI review:* a verdict plus notes. Each note has a timecode, a severity, a kind and a concrete fix. If a strategist wrote the same note, it is shown underneath. A strategist can mark each note Keep or Dismiss (Y/X on the note under the playhead), copy the kept notes with timecodes, or download the whole review as CSV with their decisions.
   - *Strategists:* their notes, each marked with whether the AI caught it.
   - *Side by side:* what both caught, what the AI missed, and what only the AI raised.
   - *From vN-1:* every note from the previous cut, located in this cut and grouped into still there, changed (your call), fixed, or cut. Each has one sentence of evidence.
