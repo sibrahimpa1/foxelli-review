@@ -7,6 +7,18 @@ type Row = { key: string; calls: number; cost: number; cacheHits: number; avgMs:
 type Review = { run: string; cuts: number; cutsReviewed: number; real: number; ai: number; matched: number; related: number; recall: number; recallWithRelated: number; medianTimeErr: number; reviewCost: number; models: string[] };
 const R = runs as unknown as { builtAt: string; total: number; calls: number; cacheHits: number; failures: number; reviews: Review[]; byPrompt: Row[]; byModel: Row[]; byDay: Row[]; promptVersions: { id: string; versions: number; latest: string }[] };
 
+const RUN_NOTE: Record<string, string> = {
+  "r6-hybrid": "shipped: r5-audio's notes plus checks",
+  "r5-audio": "three passes merged + audio pass",
+  "r6-r5rejudge": "r5-audio graded again: grader noise check",
+  "r6-v2-merged": "one problem per note, before the clip check",
+  "r6-v2": "one problem per note, after the clip check",
+  "r4-merge3": "three passes merged",
+  "r2-merge": "two passes merged",
+  "r3-shots-hyd": "shot by shot",
+  "a1": "audio pass alone",
+  "r-mem": "Demon King Ep06 with series memory",
+};
 const pc = (x: number) => `${Math.round(x * 100)}%`;
 const usd = (x: number) => `$${x.toFixed(2)}`;
 
@@ -58,7 +70,7 @@ export default function Runs() {
             <tbody>
               {reviews.map((r) => (
                 <tr key={r.run}>
-                  <th scope="row" data-label="Run">{r.run}</th>
+                  <th scope="row" data-label="Run">{r.run}{RUN_NOTE[r.run] && <span className="muted"> · {RUN_NOTE[r.run]}</span>}</th>
                   <td data-label="Models">{r.models.join(", ") || "not recorded"}</td>
                   <td className="num" data-label="AI notes">{r.ai}</td>
                   <td className="num" data-label="Same note">{pc(r.recall)} <span className="muted">({r.matched}/{r.real})</span></td>

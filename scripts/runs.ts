@@ -11,7 +11,9 @@ const reviews = readdirSync(runsDir).filter((r) => existsSync(join(runsDir, r, "
   // provenance of the run's notes: which models and prompts produced them, when
   const models = new Set<string>();
   for (const f of files) { const d = readJSON<any>(join(runsDir, r, f)); if (d.model) models.add(String(d.model)); }
-  return { run: r, cuts: s.cuts, cutsReviewed: files.length, real: s.real, ai: s.ai, matched: s.matched, related: s.related, recall: s.recall, recallWithRelated: s.recallWithRelated, medianTimeErr: s.medianTimeErr, reviewCost: s.reviewCost, models: [...models], window: s.window };
+  // short model names: "merge(gemini-4-neon + gemini-4-hydrogen)+audio" -> gemini-4-neon, gemini-4-hydrogen, audio pass
+  const short = [...new Set([...models].flatMap((m) => m.match(/gemini-[\w.-]+?(?=[ ,)+]|$)|claude-[\w.-]+|audio/g) ?? [m.split("/").pop()!]))].map((m) => (m === "audio" ? "audio pass" : m));
+  return { run: r, cuts: s.cuts, cutsReviewed: files.length, real: s.real, ai: s.ai, matched: s.matched, related: s.related, recall: s.recall, recallWithRelated: s.recallWithRelated, medianTimeErr: s.medianTimeErr, reviewCost: s.reviewCost, models: short, window: s.window };
 });
 
 // Ledger: spend and calls grouped by prompt, by model and by day; cache hits and failures.
