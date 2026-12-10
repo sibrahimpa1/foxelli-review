@@ -7,7 +7,8 @@ const nextConfig: NextConfig = {
     const csp = [
       "default-src 'self'",
       // Next injects inline bootstrap scripts; no third-party script, font or analytics host is allowed.
-      "script-src 'self' 'unsafe-inline'",
+      // React's dev tooling needs eval; production never gets it
+      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "media-src 'self' blob:",

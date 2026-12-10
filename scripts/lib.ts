@@ -138,7 +138,8 @@ export async function chat(opts: {
   const cf = join(CALLS, `${key}.json`);
   if (!opts.noCache && existsSync(cf)) {
     const c = readJSON<{ text: string; provenance: Provenance }>(cf);
-    record({ model: opts.model, cost: 0, tag: opts.tag, promptId, promptHash: ph, cacheHit: true, key: key.slice(0, 16) });
+    // cost 0: nothing was billed; savedUsd keeps what the original call cost so reports can show both
+    record({ model: opts.model, cost: 0, savedUsd: c.provenance?.costUsd ?? 0, tag: opts.tag, promptId, promptHash: ph, cacheHit: true, key: key.slice(0, 16) });
     return { text: c.text, cost: 0, provenance: { ...c.provenance, cacheHit: true } };
   }
   if (spent() > GLOBAL_CAP) throw new Error(`budget stop: project spend $${spent().toFixed(2)} > cap $${GLOBAL_CAP}`);

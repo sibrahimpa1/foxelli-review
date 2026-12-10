@@ -1,0 +1,15 @@
+{
+  "frozen": "2026-12-10",
+  "dev": ["The Haunted Crew", "The Villain's Therapist"],
+  "test": ["Bound to the Demon King", "Everyone But Her"],
+  "notes": {
+    "dev": 72,
+    "test": 71
+  },
+  "rules": [
+    "All prompt work reads the dev split only.",
+    "The test split is scored at most once a day, only through gate.ts --test, and every scoring appends a line to evals/test-log.jsonl.",
+    "Leave-one-series-out guides stay as they are: each series' guide is built from the other three series."
+  ],
+  "limit": "Day 1 (v1) already looked at all 143 strategist notes, test series included. The split protects work from day 2 on, not day 1."
+}

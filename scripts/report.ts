@@ -5,7 +5,13 @@ import { readJSON, writeJSON, CACHE, OUT } from "./lib.ts";
 import { spent, ledgerRows } from "./lib.ts";
 
 const runs = readdirSync(join(CACHE, "runs")).filter((r) => existsSync(join(CACHE, "runs", r, "_summary.json")));
-const reviewers = runs.map((r) => readJSON<any>(join(CACHE, "runs", r, "_summary.json"))).filter((s) => s.cuts >= 12);
+// a run's majority-of-3 judge summary, when it was scored that way, rides along as .maj
+const reviewers = runs.map((r) => {
+  const s = readJSON<any>(join(CACHE, "runs", r, "_summary.json"));
+  const mf = join(CACHE, "runs", r, "_summary_maj.json");
+  return { ...s, run: r, maj: existsSync(mf) ? readJSON<any>(mf) : undefined };
+// diagnostics (re-judges, unchecked merges) and the hybrid (same notes as r5-audio) are not separate setups
+}).filter((s) => s.cuts >= 12 && !/rejudge|-merged$|hybrid|^r6-v3/.test(s.run));
 
 // series memory: same three Demon King Ep06 cuts, with and without the Ep04 memory
 function onCuts(run: string, pred: (f: string) => boolean) {
@@ -34,7 +40,7 @@ for (const r of spend.runs) { const k = String(r.tag).split(":")[0]; byTag[k] = 
 
 const best = reviewers.sort((a, b) => b.recall - a.recall)[0];
 writeJSON(join(CACHE, "eval-report.json"), {
-  reviewers: reviewers.map((r) => ({ run: r.run, recall: r.recall, related: r.related, recallWithRelated: r.recallWithRelated, precisionVsHuman: r.precisionVsHuman, ai: r.ai, real: r.real, matched: r.matched, medianTimeErr: r.medianTimeErr, cost: r.reviewCost, byCategory: r.byCategory })),
+  reviewers: reviewers.map((r) => ({ run: r.run, recall: r.recall, related: r.related, recallWithRelated: r.recallWithRelated, precisionVsHuman: r.precisionVsHuman, ai: r.ai, real: r.real, matched: r.matched, medianTimeErr: r.medianTimeErr, cost: r.reviewCost, byCategory: r.byCategory, maj: r.maj ? { recall: r.maj.recall, recallWithRelated: r.maj.recallWithRelated, matched: r.maj.matched, related: r.maj.related, byCategory: r.maj.byCategory } : undefined })),
   best: best?.run,
   audit: { sampled: 20, same: 14, arguable: 5, wrong: 1 },
   memory,

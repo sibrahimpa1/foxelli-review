@@ -22,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav aria-label="Main">
             <Link href="/">Episodes</Link>
             <Link href="/method">How it scores</Link>
+            <Link href="/runs">Runs</Link>
           </nav>
         </header>
         {children}

@@ -1,0 +1,2765 @@
+{
+  "status": "model raters, human check pending",
+  "rater": "google/gemini-4-hydrogen",
+  "second": "google/gemini-4-neon",
+  "labels": [
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|b0b0f0ef67",
+      "i": 0,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|017e393ee7",
+      "i": 1,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|1c122cd082",
+      "i": 2,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|645e1ed9dd",
+      "i": 3,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|d5db037ad9",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|e8a9c6b448",
+      "i": 5,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|77f4e16db3",
+      "i": 6,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|c3058b55e8",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|b5c9384a19",
+      "i": 9,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|40999cd8eb",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|936ebbd5d4",
+      "i": 11,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|867a47a89a",
+      "i": 12,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|08efbe4764",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|fb05ce5fb3",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|b6d8cfb801",
+      "i": 15,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|c10698836c",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|200409f611",
+      "i": 19,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|ef9f7ab833",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|b1d1072f78",
+      "i": 21,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|e6eb7f98e1",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|2cc980e6c7",
+      "i": 23,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|778d758f39",
+      "i": 24,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|2a5b954128",
+      "i": 25,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|d56eb850a7",
+      "i": 26,
+      "verdict": "duplicate",
+      "flags": [],
+      "neon": "duplicate"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|463b844cdf",
+      "i": 29,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|9142b0e1dc",
+      "i": 30,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|c60d3eb23e",
+      "i": 32,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|e137a2318d",
+      "i": 34,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|9458c428d9",
+      "i": 35,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|c2669e69f5",
+      "i": 36,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v1|863241a9ba",
+      "i": 37,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|8cf900d5ce",
+      "i": 0,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|d91f0ec55f",
+      "i": 1,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|b1b39f8ba4",
+      "i": 2,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "wrong-fact"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|500ac1722b",
+      "i": 3,
+      "verdict": "caught-elsewhere",
+      "flags": [
+        "compound"
+      ],
+      "neon": "caught-elsewhere"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|3e5d77bae3",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "wrong-fact"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|e3e6a8f4d0",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|ace9c692d0",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|9b973dd96d",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|247258ae92",
+      "i": 9,
+      "verdict": "caught-elsewhere",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|5c4648160a",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|5f99d23e84",
+      "i": 11,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|567a792e48",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|1aa657c19c",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|c730dcf330",
+      "i": 15,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|3a1655510a",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|d9f59a4865",
+      "i": 17,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|282ea3f3b3",
+      "i": 18,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|c57a500007",
+      "i": 19,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|4c3d84245a",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|c6dc1b7980",
+      "i": 21,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|b012401b56",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|cc10b84c89",
+      "i": 23,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|9e3ecc10cd",
+      "i": 24,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|015e818b53",
+      "i": 25,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|a85adb3cca",
+      "i": 26,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|be9669b82a",
+      "i": 27,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|d1515fb7f6",
+      "i": 28,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|144773b2ac",
+      "i": 29,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|e59803532a",
+      "i": 30,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|4ab8c18a19",
+      "i": 31,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|c874d274fb",
+      "i": 33,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|6a025b1baf",
+      "i": 34,
+      "verdict": "ungraded",
+      "flags": [
+        "locate-conflict"
+      ],
+      "neon": "caught-elsewhere"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|568bb59d98",
+      "i": 35,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|7f4ab382b5",
+      "i": 36,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|bef9b69744",
+      "i": 37,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 04|v2|fac7070071",
+      "i": 38,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|de3ab83384",
+      "i": 0,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|d5f3e88993",
+      "i": 1,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|db034c431e",
+      "i": 2,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|6a43066ce5",
+      "i": 3,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|7eac3ba811",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|96ee4bf270",
+      "i": 5,
+      "verdict": "caught-elsewhere",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|0afb6639cb",
+      "i": 6,
+      "verdict": "caught-elsewhere",
+      "flags": [],
+      "neon": "caught-elsewhere"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|313ad35099",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|df8b4b8b1d",
+      "i": 9,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|91d9cfa42e",
+      "i": 10,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|a9cc45d3b8",
+      "i": 11,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|d1f30db86f",
+      "i": 12,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|6fedd0516f",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|2ea0d52d8c",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|b162cd428d",
+      "i": 15,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|c6358543c0",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|6761ee7591",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|db608bb409",
+      "i": 18,
+      "verdict": "wrong-fact",
+      "flags": [
+        "bible-gap-name"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|f194d53f39",
+      "i": 19,
+      "verdict": "wrong-fact",
+      "flags": [
+        "bible-gap-name"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|c90f6bba7f",
+      "i": 20,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|57fca9887f",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|111c38e9a8",
+      "i": 23,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|e1f8a5542c",
+      "i": 24,
+      "verdict": "off-brief",
+      "flags": [],
+      "neon": "off-brief"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|37abd8239f",
+      "i": 25,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "true-minor"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|985a890827",
+      "i": 27,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|d4698e91fe",
+      "i": 28,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|f3070b9917",
+      "i": 29,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|0cf44437b0",
+      "i": 33,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "wrong-fact"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|aded68df60",
+      "i": 35,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|df6f91eafc",
+      "i": 36,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound",
+        "bible-gap-name"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v2|c3948ecf17",
+      "i": 37,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|3f6c6714be",
+      "i": 0,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|f835153809",
+      "i": 1,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|9800a5b673",
+      "i": 2,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|449c0f3b70",
+      "i": 3,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|6060e2fefa",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|7344998b69",
+      "i": 5,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|9482c41fa5",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|1097d54465",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|0444281465",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|cbd5cdb2d4",
+      "i": 9,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "wrong-fact"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|4781220697",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|8dd24d88b6",
+      "i": 11,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|0ee16fa2bd",
+      "i": 12,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|798016c64e",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|3e2721bd28",
+      "i": 14,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|3debb38356",
+      "i": 15,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|dba252ea27",
+      "i": 16,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|e8e585b4ab",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|9a4637fe81",
+      "i": 18,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ],
+      "neon": "wrong-fact"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|a6f5f5102e",
+      "i": 19,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "wrong-fact"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|5c10a0305e",
+      "i": 20,
+      "verdict": "ungraded",
+      "flags": [
+        "locate-conflict"
+      ],
+      "neon": "not-in-clip"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|2be05c1bcc",
+      "i": 21,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|dc647ba05f",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|9d3171ed36",
+      "i": 24,
+      "verdict": "off-brief",
+      "flags": [
+        "compound"
+      ],
+      "neon": "off-brief"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|e69ba0f9ee",
+      "i": 25,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|1320d5e2a6",
+      "i": 26,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|d17cd99764",
+      "i": 27,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|a9e9de4256",
+      "i": 28,
+      "verdict": "wrong-fact",
+      "flags": [
+        "bible-gap-name"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|e05c919a63",
+      "i": 29,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|810ae1fa82",
+      "i": 30,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|c32c3e66d8",
+      "i": 31,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|f47c2af8bd",
+      "i": 32,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|39b89b1444",
+      "i": 33,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|6337d49bf4",
+      "i": 34,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|9b567c43e9",
+      "i": 35,
+      "verdict": "wrong-fact",
+      "flags": [
+        "bible-gap-name"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v3|d39bb05a1a",
+      "i": 36,
+      "verdict": "wrong-fact",
+      "flags": [
+        "bible-gap-name"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|0972fedf3d",
+      "i": 0,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|d837745f07",
+      "i": 1,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|a3195c285d",
+      "i": 2,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|03f0cdcf4c",
+      "i": 3,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|a7db46c4f8",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|254b3c1fea",
+      "i": 5,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|221677d92d",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|925fe671a7",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|7f177d2dce",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|add104710f",
+      "i": 9,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|ebc4f233b9",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|35ccf75405",
+      "i": 11,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|7690d97c79",
+      "i": 12,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|1bc1e288db",
+      "i": 13,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|6984fa618a",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|86291e7a8c",
+      "i": 15,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|4de58b503d",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|5c7ac241cf",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|66ab457760",
+      "i": 18,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|77f2d5ba0b",
+      "i": 19,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|6570ecbd79",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|8c9052443e",
+      "i": 21,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|1e6794c97e",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|8be0f79503",
+      "i": 23,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|92fda1f184",
+      "i": 24,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|6814ae4f64",
+      "i": 25,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|f663b430fd",
+      "i": 26,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|d51847a279",
+      "i": 27,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|6765092fda",
+      "i": 28,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|2372660910",
+      "i": 29,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|c47affe170",
+      "i": 30,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "true-minor"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|d40e7589be",
+      "i": 31,
+      "verdict": "off-brief",
+      "flags": [],
+      "neon": "off-brief"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|fd62d909a8",
+      "i": 32,
+      "verdict": "caught-elsewhere",
+      "flags": [
+        "near-strategist"
+      ],
+      "neon": "caught-elsewhere"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|85d2140450",
+      "i": 33,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound",
+        "bible-gap-name"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|cbba16d06c",
+      "i": 34,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|8f8a6c26b0",
+      "i": 35,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|6199940239",
+      "i": 36,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|97fa6ed773",
+      "i": 37,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|54f03af54d",
+      "i": 38,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|6fc4638f51",
+      "i": 39,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|56954710ab",
+      "i": 40,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Bound to the Demon King|Episode 06|v4|cc370d38c8",
+      "i": 41,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|11210fb879",
+      "i": 1,
+      "verdict": "caught-elsewhere",
+      "flags": [
+        "compound",
+        "near-strategist"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|6019b4e4dd",
+      "i": 3,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|1cc13d88c3",
+      "i": 4,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|203e3329e0",
+      "i": 5,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|b4d663599d",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|9ab04c559c",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|56fa06fd8f",
+      "i": 8,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|728f965d7f",
+      "i": 9,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|631ac5caed",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|985adaa9da",
+      "i": 11,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|d4d3536f0d",
+      "i": 12,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|aceb85b228",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|19adb7c872",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|286ab216d2",
+      "i": 15,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|4408e7fa37",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|a3a3c3de79",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|00b89616c9",
+      "i": 18,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|9489cccf86",
+      "i": 19,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|fbeb607e16",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|c6ee35678e",
+      "i": 21,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|239306465a",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|54b20e25af",
+      "i": 23,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|b66d66ed91",
+      "i": 24,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|45cb8df9f1",
+      "i": 25,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|09139f4ed5",
+      "i": 26,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|87c11e0c9d",
+      "i": 27,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|5cf5a885ee",
+      "i": 28,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|f05c0ccf3d",
+      "i": 29,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|079f80a946",
+      "i": 30,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|0a06d16b79",
+      "i": 31,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|5cee9b7995",
+      "i": 32,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|b09c63625d",
+      "i": 33,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|93e9bd98f0",
+      "i": 34,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|1a95d8b413",
+      "i": 35,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|bd9f432da5",
+      "i": 36,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|f31edd6c25",
+      "i": 37,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v1|16aea30603",
+      "i": 38,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|aba65250ea",
+      "i": 0,
+      "verdict": "off-brief",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|257c396b2e",
+      "i": 1,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|4f8a830952",
+      "i": 2,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|09f1072cd0",
+      "i": 3,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|6f4137ea46",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|0582173ba7",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|f27627623f",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|99adb0398e",
+      "i": 9,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|a6f9ae4a34",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|d3b03996dc",
+      "i": 11,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|d4692f75bb",
+      "i": 12,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|76f0d0458b",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|ece04647ad",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|25b10243cb",
+      "i": 15,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|f3a2d52ca9",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|05760ba47d",
+      "i": 17,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|56555137f8",
+      "i": 18,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|ef69d37a31",
+      "i": 19,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|8ab1c02164",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|4e6449553f",
+      "i": 21,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|fc47eba79a",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|91bb5c5fbc",
+      "i": 23,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|64c0425a1c",
+      "i": 24,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|e759438601",
+      "i": 25,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|8ad21fe2ec",
+      "i": 26,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|9c3be13525",
+      "i": 27,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|e9127ef262",
+      "i": 28,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|1fdb42d624",
+      "i": 29,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|104d2b4ebb",
+      "i": 30,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|a1c1ddb820",
+      "i": 31,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|e111390f00",
+      "i": 32,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|440c8ae5a5",
+      "i": 33,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|d5a5966df0",
+      "i": 34,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|4a1e98d320",
+      "i": 35,
+      "verdict": "ungraded",
+      "flags": [
+        "locate-conflict"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|bbd4fd350d",
+      "i": 36,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|c4f097e1ea",
+      "i": 37,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v2|94ee650f5f",
+      "i": 38,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|1b28cea4eb",
+      "i": 0,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|39bf1a8ec3",
+      "i": 1,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|6fb73b1289",
+      "i": 2,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|312a546016",
+      "i": 3,
+      "verdict": "caught-elsewhere",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|9e9e492308",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|bd6f9a61b0",
+      "i": 5,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|dad4445501",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|77bcb727dc",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|758415eb20",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|d6c2550b04",
+      "i": 9,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|bd1bda9cda",
+      "i": 10,
+      "verdict": "caught-elsewhere",
+      "flags": [
+        "near-strategist"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|d93bdb36e8",
+      "i": 11,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|43eb1636ba",
+      "i": 12,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|a073505c25",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|4bce4cc2a4",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|0b95a76382",
+      "i": 15,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|f17d9a72a4",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|7e754af52f",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|5e1b8dee51",
+      "i": 18,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|9aaaf22644",
+      "i": 19,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|2bae2fe6fc",
+      "i": 20,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|9f50403e09",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|1a103ec453",
+      "i": 23,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|7803feef8a",
+      "i": 24,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|bd0cd6ccc8",
+      "i": 25,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|dfd8de969a",
+      "i": 27,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|6ec7cdaede",
+      "i": 28,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|514d86ed4a",
+      "i": 29,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|99e8bc9feb",
+      "i": 30,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|c51b935062",
+      "i": 31,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|30a13f0139",
+      "i": 32,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|28973dd696",
+      "i": 34,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|223b1a9700",
+      "i": 35,
+      "verdict": "ungraded",
+      "flags": [
+        "locate-conflict"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|a17856c8bd",
+      "i": 36,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|80e64e5ac7",
+      "i": 37,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|990982936c",
+      "i": 39,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v3|9463ba8e80",
+      "i": 40,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|262d5dfb70",
+      "i": 0,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|3349309232",
+      "i": 1,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|eb8cfd2676",
+      "i": 2,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|4250ab2630",
+      "i": 3,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|99de6c63f7",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|c43b076615",
+      "i": 5,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|d47a4f30b3",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|9b9fdfa3f7",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|3527beaec5",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|e0c72310e2",
+      "i": 9,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|2712de43aa",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|70f21ce605",
+      "i": 11,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|cda1479587",
+      "i": 12,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|3de4840840",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|d86eb92be8",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|fdc1287bb9",
+      "i": 15,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|8e674cb7dd",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|9889264e0a",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|70dd7b6261",
+      "i": 18,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|c5439cbcfb",
+      "i": 19,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|58a44d8cf1",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|d0cf075bfd",
+      "i": 21,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|2a7cfa9f9c",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|3969bed6e3",
+      "i": 23,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|883bcbf7b6",
+      "i": 25,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|a057c495c7",
+      "i": 26,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|fbe9f3c48a",
+      "i": 27,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|315eb7e44a",
+      "i": 28,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|5bd1921633",
+      "i": 29,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|2c5a39055d",
+      "i": 30,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|1545e2cac8",
+      "i": 31,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "wrong-fact"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|d45f90ed03",
+      "i": 32,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ],
+      "neon": "wrong-fact"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|fc72fa9908",
+      "i": 33,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "true-minor"
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|3d042feaa4",
+      "i": 34,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|122928f6b4",
+      "i": 35,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|b98e7e27fb",
+      "i": 36,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|4de78067fa",
+      "i": 37,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|ea1aeedbfc",
+      "i": 38,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "Everyone But Her|Episode 12|v4|4dee225be7",
+      "i": 39,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|77c8e65bf9",
+      "i": 0,
+      "verdict": "off-brief",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|e03ed32243",
+      "i": 1,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|c4ec2a8d8c",
+      "i": 2,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|6c50d89960",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|18dcc68766",
+      "i": 5,
+      "verdict": "caught-elsewhere",
+      "flags": [
+        "compound"
+      ],
+      "neon": "caught-elsewhere"
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|69c54f19a9",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|8459e8c4e4",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|aa292258c9",
+      "i": 8,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|bf8c7c1914",
+      "i": 9,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|46c15c40f7",
+      "i": 11,
+      "verdict": "ungraded",
+      "flags": [
+        "locate-conflict"
+      ]
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|e7a9bea046",
+      "i": 12,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|42f9f76400",
+      "i": 14,
+      "verdict": "wrong-fact",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|85f59044e5",
+      "i": 15,
+      "verdict": "wrong-fact",
+      "flags": [],
+      "neon": "true-minor"
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|33c155acc9",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Haunted Crew|Episode 01|v2|136db1908c",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|bad63be41f",
+      "i": 1,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|86eac4ed7f",
+      "i": 4,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|9668e53441",
+      "i": 5,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|1657b37ed2",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|3bf319dad0",
+      "i": 7,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|a709735a60",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|164faeb422",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|3d5df53b88",
+      "i": 11,
+      "verdict": "not-in-cut",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|3925e0c3c5",
+      "i": 12,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|6b500964d2",
+      "i": 13,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|bc7962371a",
+      "i": 14,
+      "verdict": "caught-elsewhere",
+      "flags": [
+        "near-strategist"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|fbc79c33f5",
+      "i": 15,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|d862e7abe2",
+      "i": 16,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "true-minor"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|01ab8469c2",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "duplicate"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|16f02d5e77",
+      "i": 19,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|74ff612f06",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|1a5f4ff00f",
+      "i": 21,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|5dcb7eaf53",
+      "i": 22,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|ddbdc73559",
+      "i": 23,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|369666c660",
+      "i": 24,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|9edfea71a4",
+      "i": 25,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|90d7ac3eed",
+      "i": 26,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|6433ad986a",
+      "i": 27,
+      "verdict": "duplicate",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|11f2305d57",
+      "i": 28,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|f164eada76",
+      "i": 29,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|a16115c363",
+      "i": 30,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|3a1eb427fa",
+      "i": 31,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|d2ed1ae6ba",
+      "i": 32,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|249ba8db7c",
+      "i": 33,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|890b6045f2",
+      "i": 35,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|298a006478",
+      "i": 36,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|03f6902709",
+      "i": 37,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|261dad843f",
+      "i": 38,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|29e5898006",
+      "i": 40,
+      "verdict": "true-minor",
+      "flags": [],
+      "neon": "true-minor"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|33a20702bc",
+      "i": 41,
+      "verdict": "caught-elsewhere",
+      "flags": [
+        "near-strategist"
+      ],
+      "neon": "caught-elsewhere"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|23a1def6f1",
+      "i": 42,
+      "verdict": "real-missed",
+      "flags": [],
+      "neon": "real-missed"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|fec38398d1",
+      "i": 43,
+      "verdict": "off-brief",
+      "flags": [],
+      "neon": "off-brief"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v1|da9201b25b",
+      "i": 44,
+      "verdict": "off-brief",
+      "flags": [],
+      "neon": "off-brief"
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|dd40195dd7",
+      "i": 0,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|0430c1256d",
+      "i": 1,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|2eba466334",
+      "i": 2,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|6976362027",
+      "i": 3,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|5d5225d3b2",
+      "i": 4,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|083095bbfe",
+      "i": 5,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|fba6a0e665",
+      "i": 6,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|c0078ce5d0",
+      "i": 7,
+      "verdict": "wrong-fact",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|d48ba025f0",
+      "i": 8,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|3e8a3b6530",
+      "i": 9,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|9c84a6afd9",
+      "i": 10,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|e525b7961e",
+      "i": 11,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|fc92782f60",
+      "i": 12,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|97592e8718",
+      "i": 13,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|24157fd05e",
+      "i": 14,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|1c7709962f",
+      "i": 15,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|d670f90759",
+      "i": 16,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|c5d5f1fc08",
+      "i": 17,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|468edb9b7f",
+      "i": 18,
+      "verdict": "mislocated",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|30c104299c",
+      "i": 20,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|0ccf0187b8",
+      "i": 21,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|0eb104577f",
+      "i": 23,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|e9bcbad746",
+      "i": 24,
+      "verdict": "off-brief",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|8cbcceb326",
+      "i": 25,
+      "verdict": "true-minor",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|1f52a0d231",
+      "i": 26,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|1579e91690",
+      "i": 27,
+      "verdict": "real-missed",
+      "flags": [
+        "compound"
+      ]
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|ced5929481",
+      "i": 28,
+      "verdict": "real-missed",
+      "flags": []
+    },
+    {
+      "id": "The Villain's Therapist|Episode 01|v2|05b4bf4311",
+      "i": 29,
+      "verdict": "real-missed",
+      "flags": []
+    }
+  ]
+}

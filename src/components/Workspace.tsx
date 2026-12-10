@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { noteId, setDecision, useDecisions, type Decision } from "@/lib/decisions";
-import { CATEGORY_LABEL, tc, type AINote, type CarryItem, type Episode, type RealNote, type Series } from "@/lib/catalog";
+import { CATEGORY_LABEL, tc, type AINote, type CarryItem, type Episode, type Fixed, type FixedRow, type RealNote, type Series } from "@/lib/catalog";
 
 type Tab = "ai" | "real" | "compare" | "carry" | "series";
 type Mark = { time: number; key: string; sev?: string };
@@ -69,13 +69,15 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
   const matchByA = useMemo(() => new Map(version.matches.map((m) => [m.a, m.h])), [version.matches]);
   const matchByH = useMemo(() => new Map(version.matches.map((m) => [m.h, m.a])), [version.matches]);
   const carry = version.carry;
+  const fixed = version.fixed ?? null;
 
   const marks: Mark[] = useMemo(() => {
     if (tab === "real") return real.map((n, i) => ({ time: n.time, key: `r${i}`, sev: n.sev }));
+    if (tab === "carry" && fixed) return fixed.ledger.map((r, i) => ({ time: r.at ?? -1, key: `c${i}` })).filter((m) => m.time >= 0).sort((a, b) => a.time - b.time);
     if (tab === "carry" && carry) return carry.items.filter((c) => c.newTime != null).map((c) => ({ time: c.newTime!, key: `c${c.i}` }));
     if (tab === "compare") return [...real.map((n, i) => ({ time: n.time, key: `r${i}` })), ...ai.map((n, i) => ({ time: n.time, key: `a${i}` }))].sort((a, b) => a.time - b.time);
     return ai.map((n, i) => ({ time: n.time, key: `a${i}`, sev: n.sev }));
-  }, [tab, real, ai, carry]);
+  }, [tab, real, ai, carry, fixed]);
 
   // the note under the playhead: last mark at or before now, within 4s
   const activeKey = useMemo(() => {
@@ -105,13 +107,14 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
       else if (k === "n") { const m = marks.find((m) => m.time > v.currentTime + 0.1); if (m) seek(m.time); }
       else if (k === "p") { const m = [...marks].reverse().find((m) => m.time < v.currentTime - 0.3); seek(m ? m.time : 0); }
       else if ((k === "y" || k === "x") && activeKey?.startsWith("a")) {
-        const id = noteId(episode.series, episode.episode, version.v, Number(activeKey.slice(1)));
+        const i = Number(activeKey.slice(1));
+        const id = aiNoteId(episode.series, episode.episode, version.v, ai[i], i);
         setDecision(id, k === "y" ? "keep" : "dismiss");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [marks, seek, activeKey, episode.series, episode.episode, version.v]);
+  }, [marks, seek, activeKey, episode.series, episode.episode, version.v, ai]);
 
   const edges = useMemo(() => [0, ...version.cuts, version.duration], [version.cuts, version.duration]);
   const shotIndex = useMemo(() => { let i = 0; while (i < version.cuts.length && version.cuts[i] <= now) i++; return i; }, [version.cuts, now]);
@@ -123,7 +126,8 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
     if (r) seek(((clientX - r.left) / r.width) * version.duration);
   };
 
-  const counts = { ai: ai.length, real: real.length, compare: version.matches.length, carry: carry?.items.length ?? 0 };
+  const counts = { ai: ai.length, real: real.length, compare: version.matches.length, carry: fixed ? fixed.N : carry?.items.length ?? 0 };
+  const from = fixed?.from ?? carry?.from;
 
   return (
     <main className="ws">
@@ -131,6 +135,12 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
         <div className="ws-title">
           <h1>{episode.series}</h1>
           <p>{episode.episode}, cut v{version.v} of {last}</p>
+          {(version.format || fixed) && (
+            <p className="cut-facts">
+              {version.format && <span data-s={version.format.status}>{version.format.status === "within" ? "Runtime within the brief" : `Runtime ${version.format.status} the brief`}: {version.format.text.replace(/^runtime /, "")}</span>}
+              {fixed && <button type="button" className="linkish" onClick={() => setTab("carry")}>{fixed.headline}</button>}
+            </p>
+          )}
         </div>
         <nav className="versions" aria-label="Cuts">
           {episode.versions.map((v) => (
@@ -182,7 +192,7 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
               ["ai", "AI review", counts.ai],
               ["real", "Strategists", counts.real],
               ...(real.length && hasAI ? [["compare", "Side by side", counts.compare]] : []),
-              ...(carry ? [["carry", `From v${carry.from}`, counts.carry]] : []),
+              ...(fixed || carry ? [["carry", `Fixed since v${from}`, counts.carry]] : []),
               ["series", "Series", null],
             ] as [Tab, string, number | null][]
           ).map(([t, label, n]) => (
@@ -195,7 +205,8 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
           {tab === "ai" && <AIList seriesName={episode.series} episodeName={episode.episode} version={version.v} ai={ai} summary={version.ai?.summary} model={version.ai?.model} real={real} matchByA={matchByA} activeKey={activeKey} seek={seek} />}
           {tab === "real" && <RealList real={real} ai={ai} matchByH={matchByH} activeKey={activeKey} seek={seek} hasAI={hasAI} />}
           {tab === "compare" && <Compare real={real} ai={ai} matches={version.matches} activeKey={activeKey} seek={seek} hasAI={hasAI} />}
-          {tab === "carry" && carry && <Carry carry={carry} activeKey={activeKey} seek={seek} />}
+          {tab === "carry" && fixed && <FixedView fixed={fixed} version={version.v} seriesName={episode.series} episodeName={episode.episode} activeKey={activeKey} seek={seek} />}
+          {tab === "carry" && !fixed && carry && <Carry carry={carry} activeKey={activeKey} seek={seek} />}
           {tab === "series" && <SeriesPanel series={series} />}
         </div>
       </section>
@@ -223,12 +234,12 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
             </div>
           </div>
         )}
-        {tab === "carry" && carry && (
+        {tab === "carry" && (fixed || carry) && (
           <div className="tl-row">
-            <span className="label">From v{carry.from}</span>
+            <span className="label">From v{from}</span>
             <div className="lane">
-              {carry.items.filter((c) => c.newTime != null).map((c) => (
-                <button key={c.i} type="button" className="tick" style={{ left: pct(c.newTime!) }} data-active={activeKey === `c${c.i}`} onClick={() => seek(c.newTime!)} aria-label={`Note from v${carry.from} now at ${tc(c.newTime!)}`} />
+              {marks.map((m) => (
+                <button key={m.key} type="button" className="tick" style={{ left: pct(m.time) }} data-active={activeKey === m.key} onClick={() => seek(m.time)} aria-label={`Note from v${from} now at ${tc(m.time)}`} />
               ))}
               <span className="playhead" style={{ left: pct(now) }} />
             </div>
@@ -279,9 +290,28 @@ export function csvCell(x0: string) {
 }
 const SEV_TEXT: Record<string, string> = { must: "Must fix", should: "Should fix", nit: "Polish" };
 
+const CHECK_TEXT: Record<string, string> = { confirmed: "Seen on the clip", unconfirmed: "Not confirmed on the clip", rejected: "Clip check disagrees", unchecked: "" };
+const GRADE_TEXT: Record<string, string> = {
+  "real-missed": "Real issue the strategists did not write down",
+  "caught-elsewhere": "Strategists raised it at another moment",
+  "true-minor": "True, minor",
+  "wrong-fact": "Wrong fact (character, line or bible)",
+  "off-brief": "Off brief: against the strategists' direction",
+  duplicate: "Repeats an earlier AI note",
+  mislocated: "Right issue, wrong moment",
+  "not-in-cut": "Not in the cut",
+  ungraded: "Could not be graded",
+};
+const COST_TEXT: Record<string, string> = { edit: "edit only", revoice: "needs a re-voice", regenerate: "needs a regenerated shot" };
+const NOISE = new Set(["wrong-fact", "off-brief", "duplicate", "not-in-cut"]);
+type View = "top10" | "top20" | "all";
+// stable id when the note has one (survives re-ordering); index id for older runs
+export const aiNoteId = (series: string, episode: string, v: number, n: AINote, i: number) => (n.id ? `${series}|${episode}|v${v}|${n.id}` : noteId(series, episode, v, i));
+
 function AIList({ seriesName, episodeName, version, ai, summary, model, real, matchByA, activeKey, seek }: { seriesName: string; episodeName: string; version: number; ai: AINote[]; summary?: string; model?: string; real: RealNote[]; matchByA: Map<number, number>; activeKey: string | null; seek: (t: number) => void }) {
   const decisions = useDecisions();
   const [hideDismissed, setHideDismissed] = useState(false);
+  const [view, setView] = useState<View>(ai.length > 14 ? "top10" : "all");
   const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
   if (!ai.length)
     return (
@@ -290,16 +320,22 @@ function AIList({ seriesName, episodeName, version, ai, summary, model, real, ma
         <p className="small muted">Reviews are generated offline with <code>node scripts/review.ts</code>, then exported into this build.</p>
       </div>
     );
-  const id = (i: number) => noteId(seriesName, episodeName, version, i);
+  const id = (i: number) => aiNoteId(seriesName, episodeName, version, ai[i], i);
   const dec = (i: number): Decision | undefined => decisions[id(i)];
   const kept = ai.filter((_, i) => dec(i) === "keep").length;
   const dismissed = ai.filter((_, i) => dec(i) === "dismiss").length;
   const left = ai.length - kept - dismissed;
   const title = `${seriesName}, ${episodeName}, cut v${version}`;
+  // Top views: the highest-ranked notes that no check argues against, shown in time order
+  const doubtful = (n: AINote) => n.check?.status === "rejected" || (n.grade ? NOISE.has(n.grade.verdict) : false);
+  const ranked = ai.map((n, i) => ({ n, i })).filter(({ n }) => !doubtful(n)).sort((x, y) => (y.n.rank ?? 0) - (x.n.rank ?? 0));
+  const limit = view === "top10" ? 10 : view === "top20" ? 20 : Infinity;
+  const shown = view === "all" ? ai.map((n, i) => ({ n, i })) : ranked.slice(0, limit).sort((x, y) => x.n.time - y.n.time);
+  const hiddenDoubtful = ai.length - ranked.length;
 
   const copy = async () => {
-    const lines = ai.map((n, i) => ({ n, i })).filter(({ i }) => dec(i) !== "dismiss").map(({ n }) =>
-      `${tc(n.time)}  ${n.sev ? `[${SEV_TEXT[n.sev]}] ` : ""}${n.text}${n.fix ? `\n        Fix: ${n.fix}` : ""}`);
+    const lines = shown.filter(({ i }) => dec(i) !== "dismiss").map(({ n }) =>
+      `${tc(n.time)}  ${n.sev ? `[${SEV_TEXT[n.sev]}] ` : ""}${n.text}${n.fix ? `\n        Fix${n.fixV2 ? ` (${COST_TEXT[n.fixV2.cost] ?? n.fixV2.cost})` : ""}: ${n.fix}` : ""}`);
     try {
       await navigator.clipboard.writeText(`${title}: AI notes\n\n${lines.join("\n\n")}\n`);
       setCopied("done");
@@ -307,10 +343,10 @@ function AIList({ seriesName, episodeName, version, ai, summary, model, real, ma
     window.setTimeout(() => setCopied("idle"), 2500);
   };
   const download = () => {
-    const head = ["series", "episode", "cut", "time", "seconds", "severity", "kinds", "note", "fix", "decision", "strategist_match"];
+    const head = ["series", "episode", "cut", "time", "seconds", "severity", "kinds", "note", "fix", "fix_cost", "clip_check", "model_grade", "decision", "strategist_match"];
     const rows = ai.map((n, i) => {
       const h = matchByA.get(i);
-      return [seriesName, episodeName, `v${version}`, tc(n.time), n.time.toFixed(1), n.sev ? SEV_TEXT[n.sev] : "", (n.cats ?? []).map((c) => CATEGORY_LABEL[c] ?? c).join("; "), n.text, n.fix ?? "", dec(i) ?? "", h != null && real[h] ? real[h].text : ""];
+      return [seriesName, episodeName, `v${version}`, tc(n.time), n.time.toFixed(1), n.sev ? SEV_TEXT[n.sev] : "", (n.cats ?? []).map((c) => CATEGORY_LABEL[c] ?? c).join("; "), n.text, n.fix ?? "", n.fixV2?.cost ?? "", n.check?.status ?? "", n.grade?.verdict ?? (h != null ? "matches a strategist note" : ""), dec(i) ?? "", h != null && real[h] ? real[h].text : ""];
     });
     const csv = [head, ...rows].map((r) => r.map((c) => csvCell(String(c))).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -330,36 +366,63 @@ function AIList({ seriesName, episodeName, version, ai, summary, model, real, ma
         </div>
       )}
       <div className="toolbar">
-        <p className="tally" aria-live="polite">
-          {left === ai.length ? `${ai.length} notes to go through` : left === 0 ? `All ${ai.length} done: ${kept} kept, ${dismissed} dismissed` : `${kept} kept, ${dismissed} dismissed, ${left} to go`}
-        </p>
+        <div className="seg" role="group" aria-label="How many notes">
+          {(["top10", "top20", "all"] as View[]).map((v) => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{v === "top10" ? "Top 10" : v === "top20" ? "Top 20" : `All ${ai.length}`}</button>
+          ))}
+        </div>
         <div className="actions">
           {dismissed > 0 && (
             <button type="button" className="btn btn--quiet" aria-pressed={hideDismissed} onClick={() => setHideDismissed((x) => !x)}>
               {hideDismissed ? "Show dismissed" : "Hide dismissed"}
             </button>
           )}
-          <button type="button" className="btn btn--quiet" onClick={copy}>{copied === "done" ? "Copied" : copied === "failed" ? "Copy failed" : "Copy notes"}</button>
+          <button type="button" className="btn btn--quiet" onClick={copy}>{copied === "done" ? "Copied" : copied === "failed" ? "Copy failed" : view === "all" ? "Copy notes" : "Copy these notes"}</button>
           <button type="button" className="btn btn--quiet" onClick={download}>Download CSV</button>
         </div>
+        <p className="tally" aria-live="polite">
+          {view !== "all" && hiddenDoubtful > 0 ? `Ranked by severity, agreement between passes and the clip check. ${hiddenDoubtful} notes a check argues against are only in All. ` : ""}
+          {left === ai.length ? `${ai.length} notes to go through.` : left === 0 ? `All ${ai.length} done: ${kept} kept, ${dismissed} dismissed.` : `${kept} kept, ${dismissed} dismissed, ${left} to go.`}
+        </p>
       </div>
-      {ai.map((n, i) => {
+      {shown.map(({ n, i }) => {
         const h = matchByA.get(i);
         const d = dec(i);
         if (hideDismissed && d === "dismiss") return null;
+        const voice = n.src === "audio" || n.cats?.includes("voice-audio");
+        const check = n.check?.status && n.check.status !== "unchecked" ? n.check.status : null;
+        const hasWhy = !!(n.evidence?.length || n.check?.why || n.grade);
         return (
-          <article key={i} className="note" data-key={`a${i}`} data-active={activeKey === `a${i}`} data-decision={d}>
+          <article key={i} className="note" data-key={`a${i}`} data-active={activeKey === `a${i}`} data-decision={d} data-doubt={doubtful(n) || undefined}>
             <button type="button" className="at" onClick={() => seek(n.time)}>{tc(n.time)}</button>
             <div className="body">
               <p className="text">{n.text}</p>
-              {n.fix && d !== "dismiss" && <p className="fix">{n.fix}</p>}
+              {n.fix && d !== "dismiss" && <p className="fix">{n.fixV2 && <span className="cost" data-cost={n.fixV2.cost}>{COST_TEXT[n.fixV2.cost] ?? n.fixV2.cost}</span>}{n.fix}</p>}
               <div className="note-foot">
-                <Meta cats={n.cats} sev={n.sev} extra={n.src === "audio" ? "from the audio pass" : undefined} />
+                <Meta cats={n.cats} sev={n.sev} extra={[n.shot ? `shot ${n.shot}` : "", voice && n.speaker ? `${n.speaker} speaking` : "", n.src === "audio" ? "from the audio pass" : ""].filter(Boolean).join(" · ") || undefined} />
                 <div className="decide" role="group" aria-label={`Note at ${tc(n.time)}`}>
                   <button type="button" aria-pressed={d === "keep"} onClick={() => setDecision(id(i), d === "keep" ? null : "keep")}>{d === "keep" ? "Kept" : "Keep"}</button>
                   <button type="button" aria-pressed={d === "dismiss"} onClick={() => setDecision(id(i), d === "dismiss" ? null : "dismiss")}>{d === "dismiss" ? "Dismissed" : "Dismiss"}</button>
                 </div>
               </div>
+              {(check || h != null || n.grade) && d !== "dismiss" && (
+                <div className="signals">
+                  {h != null && <span data-s="match">Strategists wrote this too</span>}
+                  {check && <span data-s={check}>{CHECK_TEXT[check]}</span>}
+                  {n.grade && <span data-s={NOISE.has(n.grade.verdict) ? "noise" : "useful"}>{GRADE_TEXT[n.grade.verdict] ?? n.grade.verdict}</span>}
+                </div>
+              )}
+              {hasWhy && d !== "dismiss" && (
+                <details className="why">
+                  <summary>What the checks saw</summary>
+                  <ul>
+                    {n.evidence?.map((e, k) => <li key={k}><span className="muted">{e.kind === "measure" ? "Measured" : e.kind === "line" ? "Line" : "Frame"}{e.at != null ? ` at ${tc(e.at)}` : ""}: </span>{e.ref.startsWith("#") ? `shot ${e.ref.slice(1)}` : e.ref}</li>)}
+                    {n.check?.why && <li><span className="muted">Clip check: </span>{n.check.why}</li>}
+                    {n.grade?.seen && <li><span className="muted">Grader saw: </span>{n.grade.seen}</li>}
+                  </ul>
+                  <p className="small muted">Model checks, not a person. Notes the strategists also wrote are graded by the match instead.</p>
+                </details>
+              )}
               {h != null && real[h] && d !== "dismiss" && (
                 <p className="echo"><span>Strategist at {tc(real[h].time)}: </span>{real[h].text}</p>
               )}
@@ -472,6 +535,65 @@ function Carry({ carry, activeKey, seek }: { carry: NonNullable<Episode["version
   );
 }
 
+const FIX_STATE: Record<FixedRow["state"], string> = { fixed: "Fixed", cut: "Cut from the episode", changed: "Changed, your call", open: "Still there", unknown: "Not found" };
+const FIX_ORDER: FixedRow["state"][] = ["open", "changed", "fixed", "cut", "unknown"];
+
+function FixedView({ fixed, version, seriesName, episodeName, activeKey, seek }: { fixed: Fixed; version: number; seriesName: string; episodeName: string; activeKey: string | null; seek: (t: number) => void }) {
+  const decisions = useDecisions();
+  const c = fixed.counts;
+  const parts = [
+    { k: "fixed", n: c.fixed + c.cutSatisfying, label: "fixed" },
+    { k: "changed", n: c.changed, label: "changed, your call" },
+    { k: "open", n: c.open, label: "still there" },
+    { k: "unknown", n: c.unknown + (c.cut - c.cutSatisfying), label: "cut or not found" },
+  ].filter((p) => p.n > 0);
+  const total = parts.reduce((t, p) => t + p.n, 0) || 1;
+  const rows = fixed.ledger.map((r, i) => ({ r, i }));
+  const fid = (i: number) => `fx|${seriesName}|${episodeName}|v${version}|${i}`;
+  return (
+    <>
+      <div className="summary">
+        <span className="label">Notes from v{fixed.from}, re-checked on v{version}</span>
+        {fixed.headline}.
+        <div className="bar" role="img" aria-label={parts.map((p) => `${p.n} ${p.label}`).join(", ")}>
+          {parts.map((p) => <span key={p.k} data-s={p.k} style={{ flexGrow: p.n }} title={`${p.n} ${p.label}`} />)}
+        </div>
+        <span className="label">{fixed.range}. {Math.round(fixed.coverage * 100)}% of v{fixed.from}&apos;s footage is reused in v{version}{fixed.confidence !== "normal" ? `, ${fixed.confidence}` : ""}. {Math.round(fixed.measuredShare * 100)}% of states are measured (lines, shot lengths, pauses, levels); the rest come from a clip check or need your eye.</span>
+      </div>
+      {FIX_ORDER.map((st) => {
+        const list = rows.filter(({ r }) => r.state === st).sort((x, y) => (x.r.at ?? 1e9) - (y.r.at ?? 1e9));
+        if (!list.length) return null;
+        return (
+          <div key={st}>
+            <div className="group-head"><h2 className="status" data-s={st}>{FIX_STATE[st]}</h2><span className="count muted">{list.length}</span></div>
+            {list.map(({ r, i }) => {
+              const d = decisions[fid(i)];
+              return (
+                <article key={i} className="note" data-key={`c${i}`} data-active={activeKey === `c${i}`}>
+                  {r.at != null ? <button type="button" className="at" onClick={() => seek(r.at!)}>{tc(r.at)}</button> : <span className="at" aria-label="No longer in this cut">gone</span>}
+                  <div className="body">
+                    <p className="text"><span className="muted">v{r.from} at {tc(r.time)}: </span>{r.text}</p>
+                    <p className="evidence">{r.evidence}</p>
+                    <div className="note-foot">
+                      <div className="meta"><span>{r.kind === "measured" ? "measured" : r.kind === "clip" ? "clip check" : r.kind === "none" ? "needs your eye" : r.kind}</span><span>{r.test.replace(/[:+]/g, " ").replace(/-/g, " ")}</span></div>
+                      {(st === "changed" || st === "open" || st === "fixed") && (
+                        <div className="decide" role="group" aria-label="Your call">
+                          <button type="button" aria-pressed={d === "keep"} onClick={() => setDecision(fid(i), d === "keep" ? null : "keep")}>{d === "keep" ? "Marked fixed" : "Fixed"}</button>
+                          <button type="button" aria-pressed={d === "dismiss"} onClick={() => setDecision(fid(i), d === "dismiss" ? null : "dismiss")}>{d === "dismiss" ? "Marked open" : "Still open"}</button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 function SeriesPanel({ series }: { series: Series }) {
   return (
     <div className="series-panel">
@@ -500,6 +622,42 @@ function SeriesPanel({ series }: { series: Series }) {
           </ul>
         </div>
       )}
+      {series.castAudit && <CastAudit audit={series.castAudit} />}
+      {series.canon && (
+        <div>
+          <div className="group-head"><h2>Bible check</h2><span className="count muted">{series.canon.rules.length} rules compiled from the series bible, each with its source line</span></div>
+          {series.canon.conflicts.length ? (
+            <ul className="rules">
+              {series.canon.conflicts.map((c, i) => (
+                <li key={i}>
+                  <span><b>{c.who === "strategist" ? "Strategist note" : "AI note"}{c.episode ? `, ${c.episode} v${c.v} at ${c.at}` : ""}: </b>{c.text}</span>
+                  <span className="src">Bible: “{c.quote}” {c.who === "strategist" ? "The note may be a deliberate change of direction: your call." : "The AI enforced or broke the bible against the strategists' direction."}</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="muted small">No note on these episodes conflicts with the bible.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const ISSUE_TEXT: Record<string, string> = { "no-sheet": "No reference sheet", "no-bible-entry": "Sheet but no bible entry", "name-mismatch": "Name differs between files", "bible-conflict": "Sheet contradicts the bible", "unused-sheet": "Sheet not linked to anyone", "low-res": "Low resolution", faceless: "No usable face", "multi-person": "Several people, no labels" };
+
+function CastAudit({ audit }: { audit: NonNullable<Series["castAudit"]> }) {
+  const withIssues = audit.filter((c) => c.issues.length);
+  const n = audit.reduce((t, c) => t + c.issues.length, 0);
+  return (
+    <div>
+      <div className="group-head"><h2>Cast folder</h2><span className="count muted">{n} problems across {withIssues.length} of {audit.length} characters, each checked by eye</span></div>
+      <ul className="rules">
+        {withIssues.map((c) => (
+          <li key={c.name}>
+            <span><b>{c.name}</b>{!c.inBible ? " (not in the bible)" : ""}{c.aliases.length ? <span className="muted">, written in notes as {c.aliases.map((a) => `“${a}”`).join(", ")}</span> : null}</span>
+            {c.issues.map((i, k) => <span key={k} className="src">{ISSUE_TEXT[i.kind] ?? i.kind.replace(/-/g, " ")}: {i.detail}</span>)}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

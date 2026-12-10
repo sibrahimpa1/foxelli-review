@@ -13,14 +13,50 @@ export type AINote = { time: number; end?: number; cats: string[]; sev: "must" |
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 
-function castImage(series: string, rel: string): string {
-  const src = join(DATA, series, rel);
-  const small = join(CACHE, "cast", series, rel.replace(/\//g, "_"));
+function castImage(series: string, rel: string, size: "sheet" | "face" | "body" = "sheet"): string {
+  const crop = rel.startsWith("/");
+  const src = crop ? rel : join(DATA, series, rel);
+  // sheet keeps the v1 cache name; crops get a prefix so they never collide with it
+  const name = crop ? `${size}_${src.split("/").slice(-2).join("_")}` : rel.replace(/\//g, "_");
+  const small = join(CACHE, "cast", series, name);
+  // face: 256px on the short side (W5.2 unit check: no face under 200px); sheet and body: 384px wide
+  const vf = size === "face" ? "scale='if(gt(iw,ih),-2,256)':'if(gt(iw,ih),256,-2)'" : "scale=384:-2";
   if (!existsSync(small)) {
     execFileSync("mkdir", ["-p", join(CACHE, "cast", series)]);
-    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, "-vf", "scale=384:-2", "-q:v", "4", small]);
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, "-vf", vf, "-q:v", "4", small]);
   }
   return fileDataUrl(small, "image/jpeg");
+}
+
+// W5.2: cast references as face crops (256px) plus one body crop per character, from every sheet, when
+// scripts/cast.ts provides castCrops(series). A whole sheet at 384px leaves a face at ~60-80px.
+// Falls back to the v1 behaviour (first whole sheet per character, 384px) when cast.ts is missing,
+// returns nothing, or --whole-sheets is passed, so earlier runs stay reproducible from the call cache.
+export async function castParts(series: string): Promise<Part[]> {
+  const s = loadSeries(series);
+  const parts: Part[] = [];
+  if (!process.argv.includes("--whole-sheets")) {
+    try {
+      const mod: any = await import("./cast.ts");
+      const crops: { character: string; file: string; kind: "face" | "body"; path: string }[] = typeof mod.castCrops === "function" ? await mod.castCrops(series) : [];
+      const usable = crops.filter((c) => c.path && existsSync(c.path));
+      if (usable.length) {
+        const bodyDone = new Set<string>();
+        for (const c of usable) {
+          if (c.kind === "body") { if (bodyDone.has(c.character)) continue; bodyDone.add(c.character); }
+          parts.push({ type: "text", text: `Cast reference: ${c.character} (${c.kind}, from ${c.file})` }, { type: "image_url", image_url: { url: castImage(series, c.path, c.kind) } });
+        }
+        return parts;
+      }
+    } catch { /* cast.ts not there yet: whole-sheet fallback */ }
+  }
+  const seen = new Set<string>();
+  for (const ri of s.reference_images) {
+    if (seen.has(ri.character) || !existsSync(join(DATA, series, ri.image))) continue;
+    seen.add(ri.character);
+    parts.push({ type: "text", text: `Cast reference: ${ri.character}` }, { type: "image_url", image_url: { url: castImage(series, ri.image) } });
+  }
+  return parts;
 }
 
 export function shotTable(series: string, episode: string, v: number): string {
@@ -80,12 +116,7 @@ export async function reviewCut(o: { model: string; series: string; episode: str
   const content: Part[] = [
     { type: "video_url", video_url: { url: fileDataUrl(join(MEDIA, o.series, o.episode, `v${o.v}.mp4`), "video/mp4") } },
   ];
-  const seen = new Set<string>();
-  for (const ri of s.reference_images) {
-    if (seen.has(ri.character) || !existsSync(join(DATA, o.series, ri.image))) continue;
-    seen.add(ri.character);
-    content.push({ type: "text", text: `Cast reference: ${ri.character}` }, { type: "image_url", image_url: { url: castImage(o.series, ri.image) } });
-  }
+  content.push(...(await castParts(o.series)));
   content.push({ type: "text", text: buildPrompt(o) });
   const r = await chat({ model: o.model, content, json: true, temperature: 0.5, tag: o.tag, reasoning: o.reasoning });
   const out = parseJSON<{ summary: string; notes: AINote[] }>(r.text);

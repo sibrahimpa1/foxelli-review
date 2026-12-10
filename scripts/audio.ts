@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, tc, pool, MEDIA, CACHE } from "./lib.ts";
+import { untrusted } from "./prompts/untrusted.ts";
 import { shotTable, evalCuts, type AINote } from "./review.ts";
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -68,10 +69,10 @@ async function audioCut(model: string, series: string, episode: string, v: numbe
   const prompt = `You are a senior story strategist at a studio that makes vertical AI-generated microdramas, reviewing the soundtrack of cut v${v} of "${series}", ${episode}.
 
 # Series bible
-${bible}
+${untrusted("series bible", bible)}
 
 # Characters
-${chars}
+${untrusted("characters", chars)}
 
 # Shot list (picture cuts, to anchor timecodes)
 ${shotTable(series, episode, v)}
@@ -82,12 +83,12 @@ ${silences.join("\n") || "none"}
 # Measured loudness per second (LUFS, momentary; dialogue usually sits around -20 to -16)
 ${loud.join(", ")}
 
-# House review guide
-${guide}
+# House review guide (distilled by a model from strategist notes)
+${untrusted("house guide", guide)}
 
 ${TASK}`;
   const r = await chat({
-    model, tag, json: true, temperature: 0.4,
+    model, tag, json: true, temperature: 0.4, promptId: "audio",
     content: [
       { type: "input_audio", input_audio: { data: readFileSync(mp3).toString("base64"), format: "mp3" } },
       { type: "text", text: prompt },
