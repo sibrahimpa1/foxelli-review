@@ -2,6 +2,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { readJSON, writeJSON, CACHE, OUT } from "./lib.ts";
+import { spent, ledgerRows } from "./lib.ts";
 
 const runs = readdirSync(join(CACHE, "runs")).filter((r) => existsSync(join(CACHE, "runs", r, "_summary.json")));
 const reviewers = runs.map((r) => readJSON<any>(join(CACHE, "runs", r, "_summary.json"))).filter((s) => s.cuts >= 12);
@@ -27,7 +28,7 @@ const notesTracked = t2.reduce((s, d) => s + d.items.length, 0);
 const buckets: Record<string, number> = {};
 for (const d of t2) for (const it of d.items) buckets[it.final] = (buckets[it.final] ?? 0) + 1;
 
-const spend = readJSON<any>(join(CACHE, "spend.json"));
+const spend = { total: spent(), runs: ledgerRows() };
 const byTag: Record<string, number> = {};
 for (const r of spend.runs) { const k = String(r.tag).split(":")[0]; byTag[k] = +(((byTag[k] ?? 0) + r.cost).toFixed(3)); }
 

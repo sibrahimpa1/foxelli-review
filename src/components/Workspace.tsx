@@ -272,7 +272,11 @@ function Meta({ cats, sev, extra }: { cats?: string[]; sev?: string; extra?: str
   );
 }
 
-function csvCell(x: string) { return /[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; }
+// Spreadsheet-safe cell: text starting with = + - @ (or tab / CR) is prefixed so Excel and Sheets never run it as a formula.
+export function csvCell(x0: string) {
+  const x = /^[=+\-@\t\r]/.test(x0) ? `'${x0}` : x0;
+  return /[",\n\r]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x;
+}
 const SEV_TEXT: Record<string, string> = { must: "Must fix", should: "Should fix", nit: "Polish" };
 
 function AIList({ seriesName, episodeName, version, ai, summary, model, real, matchByA, activeKey, seek }: { seriesName: string; episodeName: string; version: number; ai: AINote[]; summary?: string; model?: string; real: RealNote[]; matchByA: Map<number, number>; activeKey: string | null; seek: (t: number) => void }) {
