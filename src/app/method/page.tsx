@@ -34,7 +34,19 @@ export default function Method() {
   const t = r.tracking.runs.find((x) => x.run === "t2");
   const t1 = r.tracking.runs.find((x) => x.run === "t1");
   const closed = (r.tracking.buckets.resolved ?? 0) + (r.tracking.buckets.cut ?? 0);
-  const cats = Object.entries(shipped.byCategory);
+  // per kind, from the shipped review on the cuts that have strategist notes (main kind = first tag)
+  const kindMap = new Map<string, { kind: string; real: number; caught: number; ai: number; aiOnly: number }>();
+  const K = (k: string) => kindMap.get(k) ?? kindMap.set(k, { kind: k, real: 0, caught: 0, ai: 0, aiOnly: 0 }).get(k)!;
+  let kindCuts = 0;
+  for (const ep of catalog.episodes) for (const v of ep.versions) {
+    if (!v.real.length || !v.ai) continue;
+    kindCuts++;
+    const hit = new Set(v.matches.map((m) => m.h)), used = new Set(v.matches.map((m) => m.a));
+    v.real.forEach((n, i) => { const k = K(n.cats?.[0] ?? "other"); k.real++; if (hit.has(i)) k.caught++; });
+    v.ai.notes.forEach((n, i) => { const k = K(n.cats?.[0] ?? "other"); k.ai++; if (!used.has(i)) k.aiOnly++; });
+  }
+  const kinds = [...kindMap.values()].sort((a, b) => b.real - a.real || b.ai - a.ai);
+  const kindTotal = kinds.reduce((t, k) => ({ real: t.real + k.real, caught: t.caught + k.caught, ai: t.ai + k.ai, aiOnly: t.aiOnly + k.aiOnly }), { real: 0, caught: 0, ai: 0, aiOnly: 0 });
   const perCut = shipped.cost / 12;
 
   return (
@@ -85,18 +97,18 @@ export default function Method() {
 
       <section className="section" aria-labelledby="models">
         <h2 id="models">Models and passes</h2>
-        <div className="table-scroll"><table className="sheet">
+        <div className="table-scroll"><table className="sheet sheet--stack">
           <thead><tr><th>Setup</th><th className="num">Same note</th><th className="num">Same moment</th><th className="num">Notes caught</th><th className="num">AI notes</th><th className="num">Time error</th><th className="num">Cost, 12 cuts</th></tr></thead>
           <tbody>
             {revs.map((x) => (
               <tr key={x.run}>
                 <td>{RUN_LABEL[x.run] ?? x.run}</td>
-                <td className="num">{pc(x.recall)}</td>
-                <td className="num">{pc(x.recallWithRelated)}</td>
-                <td className="num">{x.matched} of {x.real}</td>
-                <td className="num">{x.ai}</td>
-                <td className="num">{x.medianTimeErr}s</td>
-                <td className="num">${x.cost.toFixed(2)}</td>
+                <td className="num" data-label="Same note">{pc(x.recall)}</td>
+                <td className="num" data-label="Same moment">{pc(x.recallWithRelated)}</td>
+                <td className="num" data-label="Notes caught">{x.matched} of {x.real}</td>
+                <td className="num" data-label="AI notes">{x.ai}</td>
+                <td className="num" data-label="Time error">{x.medianTimeErr}s</td>
+                <td className="num" data-label="Cost, 12 cuts">${x.cost.toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
@@ -105,13 +117,31 @@ export default function Method() {
 
       <section className="section" aria-labelledby="cats">
         <h2 id="cats">By kind of note, shipped setup</h2>
-        <div className="table-scroll"><table className="sheet">
-          <thead><tr><th>Kind of note</th><th className="num">Strategist notes</th><th className="num">AI also raised</th><th className="num">Recall</th></tr></thead>
+        <p className="muted" style={{ maxWidth: "70ch" }}>On the {kindCuts} cuts that have strategist notes. Each note counts under its main kind. &ldquo;Only the AI&rdquo; are AI notes with no matching strategist note: some are real problems nobody wrote down, some are noise. They have not been graded yet.</p>
+        <div className="table-scroll"><table className="sheet sheet--stack">
+          <thead><tr><th>Kind of note</th><th className="num">Strategist notes</th><th className="num">AI caught</th><th className="num">Recall</th><th className="num">AI notes</th><th className="num">Only the AI</th></tr></thead>
           <tbody>
-            {cats.map(([k, v]) => { const [h, n] = v.split("/").map(Number); return (
-              <tr key={k}><td>{CATEGORY_LABEL[k] ?? k}</td><td className="num">{n}</td><td className="num">{h}</td><td className="num">{pc(h / n)}</td></tr>
-            ); })}
+            {kinds.map((k) => (
+              <tr key={k.kind}>
+                <td>{CATEGORY_LABEL[k.kind] ?? k.kind}</td>
+                <td className="num" data-label="Strategist notes">{k.real}</td>
+                <td className="num" data-label="AI caught">{k.caught}</td>
+                <td className="num" data-label="Recall">{k.real ? pc(k.caught / k.real) : "–"}</td>
+                <td className="num" data-label="AI notes">{k.ai}</td>
+                <td className="num" data-label="Only the AI">{k.aiOnly}</td>
+              </tr>
+            ))}
           </tbody>
+          <tfoot>
+            <tr>
+              <td>All kinds</td>
+              <td className="num" data-label="Strategist notes">{kindTotal.real}</td>
+              <td className="num" data-label="AI caught">{kindTotal.caught}</td>
+              <td className="num" data-label="Recall">{pc(kindTotal.caught / kindTotal.real)}</td>
+              <td className="num" data-label="AI notes">{kindTotal.ai}</td>
+              <td className="num" data-label="Only the AI">{kindTotal.aiOnly}</td>
+            </tr>
+          </tfoot>
         </table></div>
       </section>
 
