@@ -350,7 +350,7 @@ function AIList({ seriesName, episodeName, version, ai, summary, model, real, ma
               <p className="text">{n.text}</p>
               {n.fix && d !== "dismiss" && <p className="fix">{n.fix}</p>}
               <div className="note-foot">
-                <Meta cats={n.cats} sev={n.sev} />
+                <Meta cats={n.cats} sev={n.sev} extra={n.src === "audio" ? "from the audio pass" : undefined} />
                 <div className="decide" role="group" aria-label={`Note at ${tc(n.time)}`}>
                   <button type="button" aria-pressed={d === "keep"} onClick={() => setDecision(id(i), d === "keep" ? null : "keep")}>{d === "keep" ? "Kept" : "Keep"}</button>
                   <button type="button" aria-pressed={d === "dismiss"} onClick={() => setDecision(id(i), d === "dismiss" ? null : "dismiss")}>{d === "dismiss" ? "Dismissed" : "Dismiss"}</button>

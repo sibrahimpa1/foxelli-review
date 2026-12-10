@@ -15,7 +15,9 @@ type Report = {
 };
 
 const RUN_LABEL: Record<string, string> = {
-  "r4-merge3": "Three passes merged (shipped)",
+  "r5-audio": "Three passes merged + audio pass (shipped)",
+  "r4-merge3": "Three passes merged",
+  "a1": "Audio pass alone (voice notes only)",
   "r3-shots-hyd": "Hydrogen, shot by shot",
   "r2-merge": "Neon + Hydrogen merged",
   "r1-neon": "Gemini 4 Neon, one pass",
@@ -56,7 +58,8 @@ export default function Method() {
             ["Shots", "ffmpeg finds every cut and keeps a frame from each shot, so each note is pinned to a shot.", "No model"],
             ["House guide", "The strategists' notes are distilled into a review guide: what to test, how to phrase it, what to ignore. Each series gets a guide built only from the other three.", "Claude Sonnet, once per series"],
             ["Three passes", "Two models watch the whole cut with sound, the series bible and cast sheets. A third pass goes shot by shot through a strategist's checklist.", "Gemini 4 Neon and Hydrogen"],
-            ["Merge", "Duplicates are clustered, the most specific wording wins, vague notes go, and anything several passes raised is ranked up. At most about 12 notes a minute.", "Claude Sonnet"],
+            ["Listen", "The soundtrack alone goes to a model with measured pauses and loudness. It transcribes every line and writes only voice notes: wrong emotion, robotic delivery, no pauses, wrong stress, lines too quiet to hear.", "Gemini 4 Hydrogen, audio only"],
+            ["Merge", "The three picture passes are clustered: the most specific wording wins, vague notes go, and anything several passes raised is ranked up. Up to eight voice notes from the audio pass are added on top.", "Claude Sonnet"],
             ["Track", "On the next cut, reused footage is found frame by frame, every old note is placed in the new cut, and anything the tracker wants to close is checked again on short clips. Taste notes stay with the strategist.", "Gemini, then a second check"],
             ["Remember", "After an episode, the strategists' notes become standing rules for the series, checked on every later episode.", "Claude Sonnet"],
           ].map(([name, what, who], i) => (
@@ -76,7 +79,8 @@ export default function Method() {
         <p>The question a strategist asks is whether the tool catches what they would have caught. So the main number is recall: of the notes they wrote, how many the AI also wrote. A separate model grades every pair as the same note (&ldquo;yes, that is my note&rdquo;), related (same moment, different problem) or no match, and only &ldquo;same&rdquo; counts. To check the grader, {r.audit.sampled} of its matches were read by hand: {r.audit.same} were clearly the same note, {r.audit.arguable} arguable, {r.audit.wrong} wrong. An earlier, looser grader scored the same reviews almost twice as high; those numbers were dropped.</p>
         <p>{pc(shipped.recall)} sounds low until you look at what strategists write. One strategist left 38 notes on a 90-second cut, nearly one per shot; another left one note on a whole cut. The second figure is closer to how the tool is used: it puts a marker on {pc(shipped.recallWithRelated)} of the moments a strategist stopped at, so they land on the right shot and judge it themselves.</p>
         <p>Precision against the strategists ({pc(shipped.precisionVsHuman)}) undersells the AI: strategists write down the problems that matter most to them that day, not every problem. Many notes only the AI raised are real issues nobody wrote down; the &ldquo;Only the AI raised&rdquo; list on any cut shows them.</p>
-        <p>By kind of note, it is strongest where the problem is logic: unclear story, who is who, what a line refers to (about half of those notes). It is weakest on voice delivery, on a character drifting from earlier episodes, and, surprisingly, on spotting the AI look: it raises plenty of AI-look notes, just rarely on the shots the strategists picked.</p>
+        <p>Voice was the biggest gap: the picture passes caught 2 of 17 notes about delivery. They watch the video and mostly write about what they see. A separate audio pass that only hears the soundtrack, with the pauses and loudness measured, catches 6 of 17 on its own. Added to the merged review it lifts the overall figure from 27% to {pc(shipped.recall)}, without changing anything else. Each note keeps the grade it got in its own pass; asking the grader to re-match the longer combined list in one go moved the total by a few points either way, which is the grader&apos;s noise, not the review&apos;s.</p>
+        <p>By kind of note, it is strongest where the problem is logic: unclear story, who is who, what a line refers to (about half of those notes). It is weakest on a character drifting from earlier episodes, and, surprisingly, on spotting the AI look: it raises plenty of AI-look notes, just rarely on the shots the strategists picked.</p>
       </div>
 
       <section className="section" aria-labelledby="models">

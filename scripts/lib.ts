@@ -54,7 +54,7 @@ export const tc = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).pa
 
 // ---------- OpenRouter with a spend ledger ----------
 const LEDGER = join(CACHE, "spend.json");
-const BUDGET = 25; // account credit is the real limit: keep headroom for other projects
+const BUDGET = 29; // account credit is the real limit: keep headroom for other projects (raised for the audio pass, user approved)
 export function spent(): number {
   return existsSync(LEDGER) ? readJSON<{ total: number }>(LEDGER).total : 0;
 }
@@ -68,7 +68,8 @@ function record(model: string, cost: number, tag: string) {
 export type Part =
   | { type: "text"; text: string }
   | { type: "image_url"; image_url: { url: string } }
-  | { type: "video_url"; video_url: { url: string } };
+  | { type: "video_url"; video_url: { url: string } }
+  | { type: "input_audio"; input_audio: { data: string; format: "mp3" | "wav" } };
 
 export const fileDataUrl = (p: string, mime: string) =>
   `data:${mime};base64,${readFileSync(p).toString("base64")}`;

@@ -2,7 +2,7 @@ import raw from "@/data/catalog.json";
 
 export type Severity = "must" | "should" | "nit";
 export type RealNote = { time: number; text: string; cats?: string[]; sev?: Severity; replies?: string[] };
-export type AINote = { time: number; end?: number; cats?: string[]; sev?: Severity; text: string; fix?: string };
+export type AINote = { time: number; end?: number; cats?: string[]; sev?: Severity; text: string; fix?: string; src?: "audio" };
 export type CarryItem = {
   i: number;
   newTime: number | null;

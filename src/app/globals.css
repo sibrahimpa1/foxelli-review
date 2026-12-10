@@ -218,7 +218,7 @@ kbd { font-family: var(--font-body); font-size: var(--text-xs); padding: 0 var(-
 .figures > div { display: grid; gap: var(--space-xs); padding: var(--space-lg) var(--space-lg) var(--space-lg) 0; }
 .figures > div + div { padding-left: var(--space-lg); border-left: var(--rule-hair) solid var(--color-rule); }
 @media (max-width: 40rem) { .figures { grid-template-columns: minmax(0, 1fr); } .figures > div + div { padding-left: 0; border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); } }
-.pipeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+.pipeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
 .pipeline li { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--space-xs); padding: var(--space-md) var(--space-md) var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
 .pipeline .n { font-family: var(--font-display); font-weight: 200; font-size: var(--text-3xl); line-height: 1; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .pipeline h3 { font-size: var(--text-xl); font-weight: 400; text-transform: uppercase; }

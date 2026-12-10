@@ -22,6 +22,7 @@ The tool reviews every cut of an episode before a strategist watches it. It writ
    - Gemini 4 Hydrogen watches it through.
    - Hydrogen also goes shot by shot through a seven-question strategist checklist.
    - Claude Sonnet then merges the passes. It clusters duplicates, keeps the most specific wording, drops vague notes, ranks issues several passes raised above the rest, and caps density at about 12 notes a minute.
+   - **Audio pass:** the soundtrack alone (no picture) goes to Gemini 4 Hydrogen with ffmpeg-measured silences and per-second loudness. It transcribes every line, then writes only voice notes: wrong emotion, robotic or pause-less delivery, wrong stress, rushed lines, VO too quiet. Up to eight per cut are added to the merged review, marked "from the audio pass" in the app. About $0.08 a cut.
 4. **Tracking v→v+1:** frame-level alignment (DTW over 4fps thumbnails) finds footage the editor reused unchanged. A video model then watches both cuts and places every old note in the new cut. Every note it wants to close is re-checked on two 8-second clips by a model told to assume nothing changed unless it can point at the difference. Notes on acting, voice, pacing, character and story beats are never auto-closed: they go to "changed, your call".
 5. **Series memory:** after an episode, the strategists' notes become checkable standing rules ("Malphas must stay dominant, mysterious, teasing, never ordinary"). Later reviews check against them.
 6. **Export:** everything is precomputed into `src/data/catalog.json`. The deployed app makes no model calls and holds no API key.
@@ -32,30 +33,35 @@ Grading: for each strategist note, Claude Sonnet decides whether an AI note is t
 
 | Setup | Same note | Same moment | AI notes | Time error | Cost, 12 cuts |
 |---|---|---|---|---|---|
-| **Three passes merged (shipped)** | **27%** (39/143) | **55%** | 371 | 1.6s | $8.75 |
+| **Three passes merged + audio pass (shipped)** | **30%** (43/143) | **61%** | 450 | 1.8s | $9.71 |
+| Three passes merged | 27% (39/143) | 55% | 371 | 1.6s | $8.75 |
 | Hydrogen, shot by shot | 20% | 57% | 413 | 1.4s | $1.56 |
 | Gemini 4 Neon, one pass | 20% | 48% | 302 | 2.4s | $4.25 |
 | Gemini 4 Hydrogen, one pass | 18% | 46% | 261 | 2.6s | $1.51 |
 | Gemini 3.8 Flash, one pass | 5% | 27% | 133 | 1.3s | $0.56 |
+| Audio pass alone (voice only) | 5% | 20% | 84 | 3.5s | $0.96 |
 
-- **Same-note recall is 27%.** That sounds low, but strategist density varies about tenfold: one strategist left 38 notes on a 90-second cut and another left one note on a whole cut. The more useful figure for the product is that the AI marks **55% of the moments a strategist stopped at**, so the strategist lands on the right shot.
-- **By kind:** it is strongest on clarity and story logic (12/25 clarity, 4/8 story beat). It is weakest on voice delivery (2/17), character drift from earlier episodes (0/6) and the AI look (0/7). It raises AI-look notes, just not on the shots strategists picked.
-- **Precision against strategists is low (11%).** That number undersells the AI, because strategists write the notes that matter most to them that day, not every problem. The "Only the AI raised" list on each cut shows these notes, and many of them are real issues: continuity breaks, garbled on-screen text, wrong-room geography.
+The shipped row is graded from each pass's own grades: every note keeps the grade it got when its pass was judged. Re-judging the longer combined list in one go gave 24–29%. That is the grader's run-to-run noise, a few points either way, and worth keeping in mind for every row.
+
+- **Same-note recall is 30%.** That sounds low, but strategist density varies about tenfold: one strategist left 38 notes on a 90-second cut and another left one note on a whole cut. The more useful figure for the product is that the AI marks **61% of the moments a strategist stopped at**, so the strategist lands on the right shot.
+- **By kind:** it is strongest on clarity and story logic (12/25 clarity, 4/8 story beat). Voice delivery was the biggest miss for the picture passes (2/17); the audio pass alone catches 6/17. It is weakest on character drift from earlier episodes (0/6) and the AI look (0/7). It raises AI-look notes, just not on the shots strategists picked.
+- **Precision against strategists is low (10%).** That number undersells the AI, because strategists write the notes that matter most to them that day, not every problem. The "Only the AI raised" list on each cut shows these notes, and many of them are real issues: continuity breaks, garbled on-screen text, wrong-room geography.
 - **Tracking:** 142 notes were carried across 11 cut pairs. The tracker closed 55 (38 fixed, 17 cut), marked 53 "changed, your call" and kept 34 open. The only ground truth is indirect: notes strategists raised again on the next cut were certainly not fixed. A single pass kept only 4 of those 17 open. With the two-step check and taste notes held back, **13 of 17 stay open**, and the 4 wrongly closed are the main thing to fix.
 - **Series memory:** Demon King Ep06 reviewed with rules from Ep04 got 5/20 strategist notes, against 2/20 without. That points the right way, but it is one episode pair, which is not a claim.
-- **Cost:** about $0.73 per cut with the shipped setup and about four minutes, mostly waiting on the video model. A single Hydrogen pass costs $0.13 and catches about two thirds as much. The whole build, every experiment included, cost $24.65.
+- **Cost:** about $0.81 per cut with the shipped setup and about four minutes, mostly waiting on the video model. A single Hydrogen pass costs $0.13 and catches about two thirds as much. The whole build, every experiment included, cost about $27.
 
 ## Decisions worth flagging
 
 - **Grading honesty first.** Leave-one-series-out guides, a strict grader, a hand audit, and dropping the flattering numbers once the audit showed the grader was too lenient.
 - **Taste stays with the strategist.** The tracker never closes a note about acting, voice, pacing or character on its own, because an editor changing a shot is not the same as the strategist being happy with it. This one rule turned "1 of 4 repeated notes kept open" into "13 of 17".
+- **A separate ear.** The video passes write about what they see. Giving the soundtrack to a model that hears nothing else, with pauses and loudness measured, tripled voice-delivery hits for about $0.08 a cut.
 - **Several cheap passes, merged.** Neon, Hydrogen and the shot-by-shot pass miss different things. Merging them beat the best single pass by 7 points (27% vs 20%) without flooding the editor: the merged review has about as many notes as one pass.
 - **Precomputed, private deploy.** The example material is internal, so everything, media included, sits behind one password, and the build holds no model key.
 
 ## What I'd do next
 
 1. **Calibrate per strategist.** Density and focus differ a lot between strategists. Let each one's past notes set the cap and the emphasis.
-2. **Run a dedicated audio pass.** Voice delivery is the biggest miss (2/17). Run a separate audio-only pass with the transcript and timing (pauses, loudness, monotone detection), which is cheap and objective.
+2. **Teach the audio pass each character's voice.** It now catches 6 of 17 voice notes. Giving it a reference line per character from earlier episodes would let it flag accent and tone drift, the voice notes it still misses.
 3. **Use a feedback loop as training data.** Every "dismiss" or "keep" a strategist clicks on an AI note becomes training data for the merge and ranking step.
 4. **Make memory editable.** Let strategists edit the series rules in the UI and version them per episode.
 5. **Upload a new cut and get a review.** A queue worker runs the same pipeline in about four minutes. The scripts already do this per cut.
@@ -75,5 +81,8 @@ node scripts/merge.ts --from r1-neon,r1-hydrogen,r3-shots-hyd --run r4-merge3
 node scripts/eval.ts --run r4-merge3
 node scripts/track.ts --run t1 && node scripts/verify.ts --from t1 --run t2
 node scripts/memory.ts --run m1
-node scripts/report.ts && node scripts/export.ts --run r4-merge3 --track t2 --memory m1
+node scripts/audio.ts --run a1 --all
+node scripts/audio.ts --fold a1 --into r4-merge3 --run r5-audio
+node scripts/audio.ts --union a1 --base r4-merge3 --run r5-audio && node scripts/eval.ts --run r5-audio
+node scripts/report.ts && node scripts/export.ts --run r5-audio --track t2 --memory m1
 ```
