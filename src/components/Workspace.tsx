@@ -320,7 +320,7 @@ function RealList({ real, ai, matchByH, activeKey, seek, hasAI }: { real: RealNo
             <button type="button" className="at" onClick={() => seek(n.time)}>{tc(n.time)}</button>
             <div className="body">
               <p className="text">{n.text}</p>
-              {n.replies?.map((r, k) => <p key={k} className="fix" style={{ ["--x" as string]: 0 }}>{r}</p>)}
+              {n.replies?.map((r, k) => <p key={k} className="reply">{r}</p>)}
               <Meta cats={n.cats} sev={n.sev} extra={hasAI ? (a != null ? `AI caught it at ${tc(ai[a].time)}` : "AI missed it") : undefined} />
             </div>
           </article>
@@ -385,7 +385,7 @@ function Carry({ carry, activeKey, seek }: { carry: NonNullable<Episode["version
       </div>
       {order.map((s) => by(s).length > 0 && (
         <div key={s}>
-          <div className="group-head"><h2>{STATUS_TEXT[s]}</h2><span className="count muted">{by(s).length}</span></div>
+          <div className="group-head"><h2 className="status" data-s={s}>{STATUS_TEXT[s]}</h2><span className="count muted">{by(s).length}</span></div>
           {by(s).map((c) => (
             <article key={c.i} className="note" data-key={`c${c.i}`} data-active={activeKey === `c${c.i}`}>
               {c.newTime != null
@@ -393,8 +393,8 @@ function Carry({ carry, activeKey, seek }: { carry: NonNullable<Episode["version
                 : <span className="at" aria-label="No longer in this cut">gone</span>}
               <div className="body">
                 <p className="text"><span className="muted">v{carry.from} at {tc(carry.notes[c.i].time)}: </span>{carry.notes[c.i].text}</p>
-                <p className="fix" style={{ ["--x" as string]: 0 }}>{c.verify?.why ?? c.evidence}</p>
-                <div className="meta"><span className="status" data-s={c.final}>{STATUS_TEXT[c.final]}</span>{c.cats?.map((k) => <span key={k}>{CATEGORY_LABEL[k] ?? k}</span>)}</div>
+                <p className="evidence">{c.verify?.why ?? c.evidence}</p>
+                <div className="meta">{c.cats?.map((k) => <span key={k}>{CATEGORY_LABEL[k] ?? k}</span>)}</div>
               </div>
             </article>
           ))}

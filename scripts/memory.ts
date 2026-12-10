@@ -5,25 +5,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listEpisodes, chat, parseJSON, writeJSON, readJSON, pool, CACHE } from "./lib.ts";
 import { reviewCut } from "./review.ts";
+import { buildMemory, memoryText, type Memory } from "./memlib.ts";
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
-export type Memory = { series: string; fromEpisodes: string[]; rules: { rule: string; kind: "character" | "look" | "storytelling" | "audio" | "format"; who?: string; source: string }[] };
-
-export async function buildMemory(series: string, episodes: ReturnType<typeof listEpisodes>, tag: string): Promise<Memory> {
-  const notes = episodes.flatMap((ep) => ep.versions.flatMap((v) => v.notes.map((n) => `[${ep.episode} v${v.version}] ${n.text.replace(/\n/g, " / ")}${n.replies?.length ? ` (reply: ${n.replies.join(" / ")})` : ""}`)));
-  const r = await chat({
-    model: "anthropic/claude-sonnet-5.5", json: true, temperature: 0.2, tag,
-    content: `These are strategist notes on earlier episodes of the series "${series}". Extract the durable rules a reviewer must check on FUTURE episodes of this series: how a character must look, move and speak; recurring storytelling standards; audio/VO standards; on-screen text format.
-Skip one-off fixes that only make sense for that scene (a specific line change, a specific prop). Merge duplicates. Each rule is a checkable sentence. 6-15 rules.
-Return {"rules":[{"rule":"...","kind":"character|look|storytelling|audio|format","who":"character name if any","source":"the note it came from, verbatim, shortened"}]}
-
-Notes:\n${notes.join("\n")}`,
-  });
-  return { series, fromEpisodes: episodes.map((e) => e.episode), rules: parseJSON<{ rules: Memory["rules"] }>(r.text).rules };
-}
-
-export const memoryText = (m: Memory) => m.rules.map((r) => `- ${r.who ? `${r.who}: ` : ""}${r.rule} (from ${m.fromEpisodes.join(", ")}: "${r.source}")`).join("\n");
-
 if (import.meta.url === `file://${process.argv[1]}`) {
   const run = arg("run", "m1")!;
   const eps = listEpisodes();

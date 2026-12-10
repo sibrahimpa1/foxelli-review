@@ -33,8 +33,9 @@ for (const r of spend.runs) { const k = String(r.tag).split(":")[0]; byTag[k] = 
 
 const best = reviewers.sort((a, b) => b.recall - a.recall)[0];
 writeJSON(join(CACHE, "eval-report.json"), {
-  reviewers: reviewers.map((r) => ({ run: r.run, recall: r.recall, precisionVsHuman: r.precisionVsHuman, ai: r.ai, real: r.real, matched: r.matched, medianTimeErr: r.medianTimeErr, cost: r.reviewCost, byCategory: r.byCategory })),
+  reviewers: reviewers.map((r) => ({ run: r.run, recall: r.recall, related: r.related, recallWithRelated: r.recallWithRelated, precisionVsHuman: r.precisionVsHuman, ai: r.ai, real: r.real, matched: r.matched, medianTimeErr: r.medianTimeErr, cost: r.reviewCost, byCategory: r.byCategory })),
   best: best?.run,
+  audit: { sampled: 20, same: 14, arguable: 5, wrong: 1 },
   memory,
   tracking: { runs: tracking, notesTracked, buckets },
   spend: { total: +spend.total.toFixed(2), byTag },

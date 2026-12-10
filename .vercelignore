@@ -1,0 +1,6 @@
+# Deployed from the local folder so the preprocessed media (gitignored, internal) ships with the build.
+node_modules
+.next
+.cache
+.env*
+scripts

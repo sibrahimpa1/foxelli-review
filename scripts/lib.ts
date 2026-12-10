@@ -54,7 +54,7 @@ export const tc = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).pa
 
 // ---------- OpenRouter with a spend ledger ----------
 const LEDGER = join(CACHE, "spend.json");
-const BUDGET = 30;
+const BUDGET = 25; // account credit is the real limit: keep headroom for other projects
 export function spent(): number {
   return existsSync(LEDGER) ? readJSON<{ total: number }>(LEDGER).total : 0;
 }

@@ -11,7 +11,7 @@ const run = arg("run", "r2-merge")!;
 const perMin = Number(arg("max-per-min", "12"));
 
 const files = readdirSync(join(CACHE, "runs", from[0])).filter((f) => !f.startsWith("_") && f.endsWith(".json"));
-await pool(files, 6, async (f) => {
+await pool(files, 2, async (f) => {
   const out = join(CACHE, "runs", run, f);
   if (existsSync(out)) return;
   const passes = from.map((r) => join(CACHE, "runs", r, f)).filter(existsSync).map((p) => readJSON<any>(p));

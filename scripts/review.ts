@@ -30,7 +30,23 @@ export function shotTable(series: string, episode: string, v: number): string {
   return edges.slice(0, -1).map((s, i) => `#${i + 1} ${tc(s)}-${tc(edges[i + 1])} (${(edges[i + 1] - s).toFixed(1)}s)`).join("\n") + `\nduration ${tc(dur)}`;
 }
 
-export function buildPrompt(o: { series: string; episode: string; v: number; guide: string; memory?: string; prevCutNotes?: string }) {
+const WATCH_TASK = `# Task
+Watch the whole cut. For every moment that would make a strategist stop the video, write one note at the start time of the problem shot. Cover all categories: ${Object.keys(CATEGORIES).join(", ")}.
+- Aim for the density their strategists use on a first cut: roughly one note per 4-6 seconds of problems, fewer on a clean cut. Quality over quantity: every note must be something a strategist would defend.`;
+
+const SHOT_TASK = `# Task
+Review the cut shot by shot, in order, the way a strategist scrubs a rough cut. For EACH shot in the shot list, run these tests:
+1. Can a viewer with no context tell who this is, where we are and what is happening? Is the character introduced (face seen) before their name card?
+2. Does the shot do a job? If removing it loses nothing, it is a dead frame.
+3. Is it the right shot: close-up vs wide (too many wides or backs in a row?), whose camera/POV is this, is anything in the centre of the frame, is the angle readable?
+4. Does it flow from the previous shot: continuity of place, props, emotion; is the cut too abrupt, is the shot too short to land or too long?
+5. Does the picture show what the line or VO is saying at that moment?
+6. Acting and voice for the line in this shot: right emotion and intensity, natural delivery, audible?
+7. Does it look AI-generated or physically wrong?
+Write a note for every shot that fails a test, one note per problem, at the shot's start (or the exact moment inside it). Then add scene-level notes: missing beats, weak ending, unclear logic.
+Rough cuts get many notes: strategists often leave a note on most shots of a first cut. Do not hold back on small clarity or framing problems, but every note must point at something concrete in that shot.`;
+
+export function buildPrompt(o: { series: string; episode: string; v: number; guide: string; memory?: string; prevCutNotes?: string; mode?: "watch" | "shots" }) {
   const s = loadSeries(o.series);
   const bible = Object.entries(s.bible).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
   const chars = s.characters.map((c) => `- ${c.name}: ${c.description}`).join("\n");
@@ -49,19 +65,17 @@ ${shotTable(o.series, o.episode, o.v)}
 # House review guide (how this studio's strategists review)
 ${o.guide}
 ${o.memory ? `\n# Series memory (what strategists asked for on earlier episodes of this series; check this cut against it)\n${o.memory}\n` : ""}${o.prevCutNotes ? `\n# Notes already given on the previous cut of this episode (do not repeat ones that are now fixed; do repeat ones still visible)\n${o.prevCutNotes}\n` : ""}
-# Task
-Watch the whole cut. For every moment that would make a strategist stop the video, write one note at the start time of the problem shot. Cover all categories: ${Object.keys(CATEGORIES).join(", ")}.
+${o.mode === "shots" ? SHOT_TASK : WATCH_TASK}
 - Be specific to what is on screen and in the audio: name the character, the object, the line.
 - Write like the guide's example notes: short, direct, lowercase is fine, a fix when the fix is obvious, a question when the viewer would be confused.
 - Do not praise. Do not comment on music, grade or anything the guide says they ignore.
-- Aim for the density their strategists use on a first cut: roughly one note per 4-6 seconds of problems, fewer on a clean cut. Quality over quantity: every note must be something a strategist would defend.
 - time is in seconds from the start of THIS cut, accurate to the shot (use the shot list).
 
 Return JSON only:
 {"summary":"two sentences: overall verdict and the single biggest problem","notes":[{"time":12.4,"end":14.1,"cats":["clarity"],"sev":"must|should|nit","text":"the note as the strategist would write it","fix":"optional concrete fix"}]}`;
 }
 
-export async function reviewCut(o: { model: string; series: string; episode: string; v: number; guide: string; memory?: string; prevCutNotes?: string; tag: string; reasoning?: "low" | "medium" | "high" }) {
+export async function reviewCut(o: { model: string; series: string; episode: string; v: number; guide: string; memory?: string; prevCutNotes?: string; tag: string; reasoning?: "low" | "medium" | "high"; mode?: "watch" | "shots" }) {
   const s = loadSeries(o.series);
   const content: Part[] = [
     { type: "video_url", video_url: { url: fileDataUrl(join(MEDIA, o.series, o.episode, `v${o.v}.mp4`), "video/mp4") } },
@@ -106,7 +120,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         // product mode: what the tool would know when this cut lands
         const earlier = listEpisodes().filter((e) => e.series === ep.series && e.episode < ep.episode);
         if (earlier.length) {
-          const { buildMemory, memoryText } = await import("./memory.ts");
+          const { buildMemory, memoryText } = await import("./memlib.ts");
           const mf = join(CACHE, "memory", "before", `${ep.series}|${ep.episode}.json`);
           const m = existsSync(mf) ? readJSON<any>(mf) : await buildMemory(ep.series, earlier, "memory:before");
           writeJSON(mf, m);
@@ -115,7 +129,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const prev = ep.versions.filter((x) => x.version < v && x.notes.length).pop();
         if (prev) prevCutNotes = `Notes on v${prev.version}:\n` + prev.notes.map((n) => `- ${tc(n.time)} ${n.text.replace(/\n/g, " / ")}`).join("\n");
       }
-      const r = await reviewCut({ model, series: ep.series, episode: ep.episode, v, guide, memory, prevCutNotes, tag: `review:${run}`, reasoning });
+      const r = await reviewCut({ model, series: ep.series, episode: ep.episode, v, guide, memory, prevCutNotes, tag: `review:${run}`, reasoning, mode: arg("mode") as any });
       writeJSON(f, { model, run, series: ep.series, episode: ep.episode, v, secs: (Date.now() - t0) / 1000, ...r });
       console.log(`${ep.series} ${ep.episode} v${v}: ${r.notes.length} notes $${r.cost.toFixed(3)} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     } catch (e) { console.log(`FAIL ${ep.series} ${ep.episode} v${v}: ${(e as Error).message.slice(0, 200)}`); }
