@@ -1,0 +1,106 @@
+// AI review of one cut: video + series bible + cast + shot list + house guide (+ optional series memory).
+// Usage: node scripts/review.ts --model google/gemini-4-neon --run r1 [--only "Haunted"] [--memory]
+import { readFileSync, existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import {
+  listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, fileDataUrl, shots, tc, pool,
+  DATA, MEDIA, CACHE, OUT, type Part, type Episode,
+} from "./lib.ts";
+import { CATEGORIES } from "./style.ts";
+
+export type AINote = { time: number; end?: number; cats: string[]; sev: "must" | "should" | "nit"; text: string; fix?: string };
+
+const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
+
+function castImage(series: string, rel: string): string {
+  const src = join(DATA, series, rel);
+  const small = join(CACHE, "cast", series, rel.replace(/\//g, "_"));
+  if (!existsSync(small)) {
+    execFileSync("mkdir", ["-p", join(CACHE, "cast", series)]);
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", src, "-vf", "scale=384:-2", "-q:v", "4", small]);
+  }
+  return fileDataUrl(small, "image/jpeg");
+}
+
+export function shotTable(series: string, episode: string, v: number): string {
+  const b = shots(series, episode, v);
+  const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", join(MEDIA, series, episode, `v${v}.mp4`)]).toString());
+  const edges = [0, ...b, dur];
+  return edges.slice(0, -1).map((s, i) => `#${i + 1} ${tc(s)}-${tc(edges[i + 1])} (${(edges[i + 1] - s).toFixed(1)}s)`).join("\n") + `\nduration ${tc(dur)}`;
+}
+
+export function buildPrompt(o: { series: string; episode: string; v: number; guide: string; memory?: string; prevCutNotes?: string }) {
+  const s = loadSeries(o.series);
+  const bible = Object.entries(s.bible).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+  const chars = s.characters.map((c) => `- ${c.name}: ${c.description}`).join("\n");
+  return `You are a senior story strategist at a studio that makes vertical 9:16 AI-generated microdramas. An editor uploaded cut v${o.v} of "${o.series}", ${o.episode}. Watch it with sound, like the strategist who will approve or bounce it, and leave timecoded notes the editor can act on.
+
+# Series bible
+${bible}
+
+# Characters
+${chars}
+(Reference images of the cast follow the video, labelled by name. Use them to check the right character is on screen and looks like themselves.)
+
+# Shot list for this cut (detected cuts; use it to anchor timecodes to the exact shot)
+${shotTable(o.series, o.episode, o.v)}
+
+# House review guide (how this studio's strategists review)
+${o.guide}
+${o.memory ? `\n# Series memory (what strategists asked for on earlier episodes of this series; check this cut against it)\n${o.memory}\n` : ""}${o.prevCutNotes ? `\n# Notes already given on the previous cut of this episode (do not repeat ones that are now fixed; do repeat ones still visible)\n${o.prevCutNotes}\n` : ""}
+# Task
+Watch the whole cut. For every moment that would make a strategist stop the video, write one note at the start time of the problem shot. Cover all categories: ${Object.keys(CATEGORIES).join(", ")}.
+- Be specific to what is on screen and in the audio: name the character, the object, the line.
+- Write like the guide's example notes: short, direct, lowercase is fine, a fix when the fix is obvious, a question when the viewer would be confused.
+- Do not praise. Do not comment on music, grade or anything the guide says they ignore.
+- Aim for the density their strategists use on a first cut: roughly one note per 4-6 seconds of problems, fewer on a clean cut. Quality over quantity: every note must be something a strategist would defend.
+- time is in seconds from the start of THIS cut, accurate to the shot (use the shot list).
+
+Return JSON only:
+{"summary":"two sentences: overall verdict and the single biggest problem","notes":[{"time":12.4,"end":14.1,"cats":["clarity"],"sev":"must|should|nit","text":"the note as the strategist would write it","fix":"optional concrete fix"}]}`;
+}
+
+export async function reviewCut(o: { model: string; series: string; episode: string; v: number; guide: string; memory?: string; prevCutNotes?: string; tag: string; reasoning?: "low" | "medium" | "high" }) {
+  const s = loadSeries(o.series);
+  const content: Part[] = [
+    { type: "video_url", video_url: { url: fileDataUrl(join(MEDIA, o.series, o.episode, `v${o.v}.mp4`), "video/mp4") } },
+  ];
+  const seen = new Set<string>();
+  for (const ri of s.reference_images) {
+    if (seen.has(ri.character) || !existsSync(join(DATA, o.series, ri.image))) continue;
+    seen.add(ri.character);
+    content.push({ type: "text", text: `Cast reference: ${ri.character}` }, { type: "image_url", image_url: { url: castImage(o.series, ri.image) } });
+  }
+  content.push({ type: "text", text: buildPrompt(o) });
+  const r = await chat({ model: o.model, content, json: true, temperature: 0.5, tag: o.tag, reasoning: o.reasoning });
+  const out = parseJSON<{ summary: string; notes: AINote[] }>(r.text);
+  out.notes = (out.notes ?? []).filter((n) => Number.isFinite(n.time)).sort((a, b) => a.time - b.time);
+  return { ...out, cost: r.cost };
+}
+
+// Cuts that have real notes = the eval set.
+export function evalCuts(only?: string) {
+  const cuts: { ep: Episode; v: number }[] = [];
+  for (const ep of listEpisodes()) for (const v of ep.versions) if (v.notes.length && (!only || `${ep.series} ${ep.episode}`.includes(only))) cuts.push({ ep, v: v.version });
+  return cuts;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const model = arg("model", "google/gemini-4-neon")!;
+  const run = arg("run", "r0")!;
+  const reasoning = arg("reasoning") as any;
+  const cuts = evalCuts(arg("only"));
+  const dir = join(CACHE, "runs", run);
+  await pool(cuts, 4, async ({ ep, v }) => {
+    const f = join(dir, `${ep.series}|${ep.episode}|v${v}.json`);
+    if (existsSync(f)) return;
+    const guide = readFileSync(join(CACHE, "guides", `${ep.series}.md`), "utf8");
+    const t0 = Date.now();
+    try {
+      const r = await reviewCut({ model, series: ep.series, episode: ep.episode, v, guide, tag: `review:${run}`, reasoning });
+      writeJSON(f, { model, run, series: ep.series, episode: ep.episode, v, secs: (Date.now() - t0) / 1000, ...r });
+      console.log(`${ep.series} ${ep.episode} v${v}: ${r.notes.length} notes $${r.cost.toFixed(3)} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+    } catch (e) { console.log(`FAIL ${ep.series} ${ep.episode} v${v}: ${(e as Error).message.slice(0, 200)}`); }
+  });
+}

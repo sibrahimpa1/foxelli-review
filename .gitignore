@@ -44,3 +44,4 @@ next-env.d.ts
 # local data and generated media (internal Foxelli material, never committed)
 /data
 /.cache
+/public/media
