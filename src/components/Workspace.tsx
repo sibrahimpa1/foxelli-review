@@ -176,7 +176,7 @@ function CutView({ episode, series, version, last }: { episode: Episode; series:
             [
               ["ai", "AI review", counts.ai],
               ["real", "Strategists", counts.real],
-              ["compare", "Side by side", counts.compare],
+              ...(real.length && hasAI ? [["compare", "Side by side", counts.compare]] : []),
               ...(carry ? [["carry", `From v${carry.from}`, counts.carry]] : []),
               ["series", "Series", null],
             ] as [Tab, string, number | null][]
@@ -279,7 +279,7 @@ function AIList({ version, ai, summary, model, real, matchByA, activeKey, seek }
     <>
       {summary && (
         <div className="summary">
-          <span className="label">Verdict, {ai.length} notes{model ? `, ${model.split("/")[1]}` : ""}</span>
+          <span className="label">Verdict, {ai.length} notes{model ? `, ${model.startsWith("merge(") ? `${model.split("+").length} passes merged` : model.split("/").pop()}` : ""}</span>
           {summary}
         </div>
       )}
@@ -421,7 +421,7 @@ function SeriesPanel({ series }: { series: Series }) {
       </div>
       {series.memory && (
         <div>
-          <div className="group-head"><h2>Series memory</h2><span className="count muted">{series.memory.rules.length} rules from {series.memory.fromEpisodes.join(" and ")}</span></div>
+          <div className="group-head"><h2>Series memory</h2><span className="count muted">{series.memory.rules.length} standing rules for the next episode, learned from the notes on {series.memory.fromEpisodes.join(" and ")}</span></div>
           <ul className="rules">
             {series.memory.rules.map((r, i) => (
               <li key={i}>

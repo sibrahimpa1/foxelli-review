@@ -58,7 +58,7 @@ export default function Method() {
         <p>The question a strategist asks is whether the tool catches what they would have caught. So the main number is recall: of the notes they wrote, how many the AI also wrote. A separate model grades every pair as the same note (&ldquo;yes, that is my note&rdquo;), related (same moment, different problem) or no match, and only &ldquo;same&rdquo; counts. To check the grader, {r.audit.sampled} of its matches were read by hand: {r.audit.same} were clearly the same note, {r.audit.arguable} arguable, {r.audit.wrong} wrong. An earlier, looser grader scored the same reviews almost twice as high; those numbers were dropped.</p>
         <p>{pc(shipped.recall)} sounds low until you look at what strategists write. One strategist left 38 notes on a 90-second cut, nearly one per shot; another left one note on a whole cut. The second figure is closer to how the tool is used: it puts a marker on {pc(shipped.recallWithRelated)} of the moments a strategist stopped at, so they land on the right shot and judge it themselves.</p>
         <p>Precision against the strategists ({pc(shipped.precisionVsHuman)}) undersells the AI: strategists write down the problems that matter most to them that day, not every problem. Many notes only the AI raised are real issues nobody wrote down; the &ldquo;Only the AI raised&rdquo; list on any cut shows them.</p>
-        <p>Where it is weak is clear by kind of note: voice delivery and acting are hard to judge from compressed video, and composition is often taste. It is strongest on clarity, dead frames, dialogue and logic.</p>
+        <p>By kind of note, it is strongest where the problem is logic: unclear story, who is who, what a line refers to (about half of those notes). It is weakest on voice delivery, on a character drifting from earlier episodes, and, surprisingly, on spotting the AI look: it raises plenty of AI-look notes, just rarely on the shots the strategists picked.</p>
       </div>
 
       <section className="section" aria-labelledby="models">
@@ -114,7 +114,7 @@ export default function Method() {
       <section className="section" aria-labelledby="cost">
         <h2 id="cost">Cost</h2>
         <div className="prose">
-          <p>Reviewing one cut with the shipped setup (three video passes run in parallel, then a merge) costs about ${perCut.toFixed(2)} in model calls and takes about four minutes. A single pass costs a third of that and catches about two thirds as much. Tracking one cut against the previous one costs about the same. Building everything on this site, including every experiment, cost ${r.spend.total.toFixed(2)}.</p>
+          <p>Reviewing one cut with the shipped setup (three video passes run in parallel, then a merge) costs about ${perCut.toFixed(2)} in model calls and takes about four minutes. A single Hydrogen pass costs about $0.13 and catches about two thirds as much. Tracking one cut against the previous one costs about the same. Building everything on this site, including every experiment, cost ${r.spend.total.toFixed(2)}.</p>
           <p><Link href="/">Back to the episodes</Link></p>
         </div>
       </section>
