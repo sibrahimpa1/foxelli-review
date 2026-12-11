@@ -80,7 +80,7 @@ export async function prepare(file: string, p: Probe, dir: string): Promise<Prep
     maps.push("-map", "[ax]");
   }
   const args = ["-nostdin", "-hide_banner", "-y", ...SAFE_INPUT, "-i", file, "-t", String(Math.min(LIMITS.maxSeconds, p.duration + 3)), "-filter_complex", graph,
-    ...maps, "-c:v", "libx264", "-preset", "veryfast", "-crf", "32", "-pix_fmt", "yuv420p", ...(p.hasAudio ? ["-c:a", "aac", "-b:a", "48k", "-ac", "1"] : []), "-movflags", "+faststart", proxy];
+    ...maps, "-c:v", "libx264", "-preset", "veryfast", "-crf", "32", "-force_key_frames", "expr:gte(t,n_forced*2)", "-pix_fmt", "yuv420p", ...(p.hasAudio ? ["-c:a", "aac", "-b:a", "48k", "-ac", "1"] : []), "-movflags", "+faststart", proxy];
   if (audio) args.push("-map", "[az]", "-ac", "1", "-ar", "16000", "-b:a", "32k", audio);
   const { stderr } = await run(FFMPEG, args, 180_000);
   const sceneLog = await readFile(scenes, "utf8").catch(() => "");
@@ -157,8 +157,10 @@ export function chunkPlan(duration: number) {
   return Array.from({ length: n }, (_, i) => ({ start: Math.max(0, i * len - SHAPE.chunkOverlap), end: Math.min(duration, (i + 1) * len + SHAPE.chunkOverlap) }));
 }
 
+// Stream copy, no re-encode: the proxy has a keyframe every 2 s, so a chunk starts at most 2 s early, and the
+// model reads the time from the burnt-in bar rather than from the chunk's own clock.
 export async function cutChunk(proxy: string, start: number, end: number, out: string) {
-  await run(FFMPEG, ["-nostdin", "-v", "error", "-y", "-ss", start.toFixed(3), "-i", proxy, "-t", (end - start).toFixed(3), "-c:v", "libx264", "-preset", "veryfast", "-crf", "32", "-c:a", "aac", "-b:a", "48k", "-ac", "1", "-movflags", "+faststart", out], 60_000);
+  await run(FFMPEG, ["-nostdin", "-v", "error", "-y", "-ss", start.toFixed(3), "-i", proxy, "-t", (end - start).toFixed(3), "-c", "copy", "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", out], 30_000);
   return out;
 }
 

@@ -31,6 +31,7 @@ export class Gateway {
 
   get costUsd() { return this.spent; }
   get callCount() { return this.calls; }
+  get hasKey() { return Boolean(this.o.apiKey); }
 
   private estimate(step: StepConfig, content: Part[], mediaSeconds: number) {
     const chars = content.reduce((a, p) => a + (p.type === "text" ? p.text.length : 0), 0);

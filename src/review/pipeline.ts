@@ -58,6 +58,8 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
       const s0 = Date.now();
       const c0 = gw.costUsd;
       try {
+        // no key: fail every view at once instead of cutting clips no model will see
+        if (!gw.hasKey) throw new Error("no model key configured");
         const notes = await fn();
         views.push({ source, notes });
         const st = { name, ok: true, ms: Date.now() - s0, costUsd: gw.costUsd - c0, notes: notes.length };
