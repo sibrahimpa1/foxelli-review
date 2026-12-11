@@ -15,17 +15,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
+        <a className="skip" href="#content">Skip to content</a>
         <header className="topbar">
           <Link href="/" className="wordmark" aria-label="Cut review, new review">
             Cut review
           </Link>
           <nav aria-label="Main">
-            <Link href="/">Review</Link>
-            <Link href="/examples">Examples</Link>
+            <Link href="/">New review</Link>
+            <Link href="/reviews">Reviews</Link>
             <Link href="/method">How it works</Link>
           </nav>
         </header>
-        {children}
+        <div id="content">{children}</div>
       </body>
     </html>
   );

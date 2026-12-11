@@ -174,3 +174,14 @@ export async function slowedClip(file: string, start: number, end: number, out: 
 }
 
 export const dataUrl = async (p: string, mime: string) => `data:${mime};base64,${(await readFile(p)).toString("base64")}`;
+
+// A small copy for the list of reviews: 480 px wide, a keyframe every second so a click on a note lands at once.
+// The original is never kept. Runs while the model views are out, so it adds no time to a review.
+export async function playbackCopy(file: string, out: string, p: Probe) {
+  await run(FFMPEG, ["-nostdin", "-v", "error", "-y", ...SAFE_INPUT, "-i", file, "-map", "0:v:0", ...(p.hasAudio ? ["-map", "0:a:0"] : []),
+    "-vf", "scale=480:-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p", "-force_key_frames", "expr:gte(t,n_forced*1)",
+    ...(p.hasAudio ? ["-c:a", "aac", "-b:a", "96k", "-ac", "2"] : []), "-movflags", "+faststart", "-f", "mp4", out], 240_000);
+}
+export async function poster(file: string, at: number, out: string) {
+  await run(FFMPEG, ["-nostdin", "-v", "error", "-y", "-ss", at.toFixed(2), ...SAFE_INPUT, "-i", file, "-frames:v", "1", "-vf", "scale=240:-2", "-q:v", "5", "-f", "mjpeg", out], 30_000);
+}

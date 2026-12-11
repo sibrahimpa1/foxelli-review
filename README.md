@@ -76,8 +76,8 @@ Results, all read from files in `evals/`:
 - **Access:** the site sits behind one password (`src/proxy.ts`). Only the login page and a health check that returns no data are public.
 - **Uploads:**
   - Files go from the browser straight to a **private** Vercel Blob store, with a 15-minute token, video types only and a 400 MB cap.
-  - The file is deleted when the review ends, and a 1-day expiry removes anything left over.
-  - Results keep notes and measurements, never footage.
+  - The uploaded file is deleted when the review ends, and a 1-day expiry removes anything left over.
+  - Each review keeps its notes, its measurements, a 480 px playback copy and one poster frame in the same private store, so it can be reopened from the Reviews page without the file. The copy expires after 30 days, and "Delete review" removes all of it at once.
 - **Input checks:**
   - Size, length (from the header and from the decode), codec and resolution are checked before any model call.
   - ffmpeg runs with argument arrays, timeouts and a whitelist of protocols and containers, so a playlist renamed `.mp4` cannot read files or fetch URLs.

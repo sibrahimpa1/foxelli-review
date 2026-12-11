@@ -20,7 +20,8 @@ const LABEL: Record<string, string> = {
   "v3-f": "Video only: whole episode, watch + shot-by-shot + sound",
   "v3-c": "Video only: the same views on 55 s pieces",
   "v3-d": "Video only: pieces, medium reasoning",
-  "v3-h": "Video only: pieces, merge fixed (live)",
+  "v3-h": "Video only: pieces, merge fixed (v3.1)",
+  "v32": "Video only: pieces, five passes, medium reasoning (live)",
 };
 const DEFECT: Record<string, string> = {
   "volume-jump": "Volume up 10 dB for 3 s", "audio-cut": "Sound cut off for 2 s", clipping: "Clipped audio", freeze: "Frozen picture, 1 s",
@@ -48,10 +49,11 @@ export default function Method() {
             ["Check", `Size, length, codec and resolution are read before anything else. Over ${LIMITS.maxBytes / 1e6} MB or ${LIMITS.maxSeconds / 60} minutes is refused, and so is a file whose header lies about its length.`, "ffprobe, $0"],
             ["Measure", "One decode writes everything: a 360 px copy with the time burnt into a bar above the picture, every cut, loudness every half second, silences, frozen and black frames, and sudden changes inside a shot.", "ffmpeg, $0"],
             ["Detect", "Plain rules over the measurements: a volume jump across a cut or inside a shot, sound cut off mid-line, dead air, a freeze, black frames, a flash shot. Exact times, and no text in the video can argue with them.", "code, $0"],
-            ["Watch", `The copy goes to the model in ${SHAPE.chunkSeconds} s pieces that overlap by ${SHAPE.chunkOverlap} s, twice: once as a viewer and once shot by shot against a strategist checklist. On video alone, whole-episode passes found 5% of the strategist notes in the middle three fifths of an episode and 16% at the ends; on pieces, 21% and 24%.`, STEPS.watch.model],
-            ["Listen", "The soundtrack alone, with the measured silences: every line transcribed, notes only on delivery, timing and mix.", STEPS.audio.model],
+            ["Watch", `The copy goes to the model in ${SHAPE.chunkSeconds} s pieces that overlap by ${SHAPE.chunkOverlap} s. Each piece is watched four times in parallel: once as a viewer, twice shot by shot (every shot gets a verdict on clarity, framing, timing, purpose and look), and once for voice and acting. On video alone, whole-episode passes found 5% of the strategist notes in the middle three fifths of an episode and 16% at the ends; on pieces the middle no longer falls behind.`, STEPS.watch.model],
+            ["Compare", "For character consistency and continuity the model first writes down, shot by shot, who is on screen, what they wear, the place, the light and the props. A second, text-only step reads that log for the whole episode and reports what changed without a reason.", STEPS.ledger.model],
+            ["Listen", "The soundtrack alone, with the measured silences: every line transcribed, notes on delivery, timing and mix.", STEPS.audio.model],
             ["Look closer", `Up to ${SHAPE.slowedWindows} of the sudden changes inside shots are replayed at quarter speed with the original time burnt in, so a 3-frame glitch becomes 12 frames.`, STEPS.slowed.model],
-            ["Merge", `Notes from different views within 2 s and of one category become one note. Sound-only notes need a picture view or a measurement behind them. At most one note per ${SHAPE.secondsPerNote} s, critical capped at ${Math.round(SHAPE.criticalShare * 100)}%, each timecode moved into the shot it is about. The rest stays visible under “more findings”, outside the review and the export.`, "code, $0"],
+            ["Merge", `Notes of one category within 2 s become one note, and so do two notes within 1 s that say the same thing under different categories. A measurement no pass mentions stays under “more findings” unless it is critical. Critical is capped at ${Math.round(SHAPE.criticalShare * 100)}%, and each timecode is moved into the shot it is about. Tighter limits on the number of notes were tried and dropped: each removed found issues as fast as it removed notes.`, "code, $0"]
           ].map(([name, what, who], i) => (
             <li key={name}>
               <span className="n">{String(i + 1).padStart(2, "0")}</span>
@@ -67,7 +69,7 @@ export default function Method() {
         <h2>Limits that hold whatever the model does</h2>
         <p>At most {LIMITS.maxCalls} model calls and ${LIMITS.maxCostUsd.toFixed(2)} per review, reserved before each call; {Math.round(LIMITS.deadlineMs / 1000)} s per review, after which the views that returned are merged and the rest are listed as missing. One retry on a rate limit or server error, none after a timeout, one repair attempt when the output misses the schema. Every output is checked against a strict schema before it is used.</p>
         <h2>What leaves the server</h2>
-        <p>The 360 px copy, its pieces, the quarter-speed windows and a low-bitrate soundtrack go to Google&apos;s model through OpenRouter, with training and retention refused on every request. The uploaded file is deleted when the review ends (a one-day expiry catches anything missed); the result keeps notes and measurements only. The player and the evidence frames use your own file in the browser.</p>
+        <p>The 360 px copy, its pieces, the quarter-speed windows and a low-bitrate soundtrack go to Google&apos;s model through OpenRouter, with training and retention refused on every request. The uploaded file is deleted when the review ends (a one-day expiry catches anything missed). The notes, the measurements and a 480 px playback copy stay in private storage behind the password, so a review can be reopened from the list; the copy expires after 30 days and a review can be deleted at any time.</p>
       </div>
 
       <section className="section" aria-labelledby="ablation">

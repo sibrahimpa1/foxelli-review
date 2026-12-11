@@ -6,13 +6,13 @@
 // instances never overwrite each other and a sum is one list call.
 import { createHash, randomBytes } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, open, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { del, get, list, put } from "@vercel/blob";
 import { LIMITS } from "./config.ts";
 import type { CallCache } from "./gateway.ts";
-import type { ReviewResult } from "./schema.ts";
+import { summarize, type ReviewResult, type ReviewSummary } from "./schema.ts";
 
 export const USE_BLOB = Boolean(process.env.BLOB_READ_WRITE_TOKEN) && process.env.REVIEW_STORE_BACKEND !== "disk";
 const ROOT = process.env.REVIEW_STORE || (process.env.VERCEL ? join(tmpdir(), "cut-review") : join(process.cwd(), ".cache", "v3"));
@@ -57,10 +57,77 @@ export async function getResult(id: string): Promise<ReviewResult | null> {
   if (USE_BLOB) return (await blobJson<ReviewResult>(`results/${id}.json`)) ?? null;
   try { return JSON.parse(await readFile(join(dir("results"), `${id}.json`), "utf8")); } catch { return null; }
 }
+// The full result, plus a small summary so the list of reviews is one listing and a few tiny reads.
 export async function putResult(r: ReviewResult) {
-  if (USE_BLOB) { await blobPut(`results/${r.id}.json`, JSON.stringify(r)); return; }
+  const summary = JSON.stringify(summarize(r));
+  if (USE_BLOB) { await Promise.all([blobPut(`results/${r.id}.json`, JSON.stringify(r)), blobPut(`history/${r.id}.json`, summary)]); return; }
   await mkdir(dir("results"), { recursive: true });
+  await mkdir(dir("history"), { recursive: true });
   await writeFile(join(dir("results"), `${r.id}.json`), JSON.stringify(r));
+  await writeFile(join(dir("history"), `${r.id}.json`), summary);
+}
+
+// ---- the list of reviews ----
+const idsIn = async (d: string) => (USE_BLOB ? (await blobNames(`${d}/`)).map((p) => p.slice(d.length + 1)) : await readdir(dir(d)).catch(() => [] as string[]))
+  .map((n) => n.replace(/\.json$/, "")).filter((n) => ID.test(n));
+async function readSummary(id: string): Promise<ReviewSummary | undefined> {
+  if (USE_BLOB) return blobJson<ReviewSummary>(`history/${id}.json`);
+  try { return JSON.parse(await readFile(join(dir("history"), `${id}.json`), "utf8")); } catch { return undefined; }
+}
+export async function listReviews(limit = 60): Promise<ReviewSummary[]> {
+  const [have, results] = await Promise.all([idsIn("history"), idsIn("results")]);
+  // reviews stored before the list existed get their summary the first time the list is opened
+  const missing = results.filter((id) => !have.includes(id)).slice(0, 40);
+  await Promise.all(missing.map(async (id) => { const r = await getResult(id); if (r) await putResult(r); }));
+  const rows = (await Promise.all([...new Set([...have, ...missing])].map(readSummary))).filter((x): x is ReviewSummary => !!x && ID.test(x.id));
+  return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+}
+export async function deleteReview(id: string) {
+  if (!ID.test(id)) return;
+  if (USE_BLOB) { await del([`results/${id}.json`, `history/${id}.json`, `media/${id}.mp4`, `thumbs/${id}.jpg`]).catch(() => {}); return; }
+  await Promise.all([join(dir("results"), `${id}.json`), join(dir("history"), `${id}.json`), join(dir("media"), `${id}.mp4`), join(dir("thumbs"), `${id}.jpg`)].map((p) => rm(p, { force: true })));
+}
+
+// ---- playback copy and poster ----
+// A 480 px copy and one frame stay next to the notes so a review can be reopened from the list without the
+// file. Private storage behind the password; the copy expires after MEDIA_DAYS. The original is never kept.
+export const KEEP_MEDIA = process.env.REVIEW_KEEP_MEDIA !== "0";
+export const MEDIA_DAYS = 30;
+const mediaFile = (kind: "media" | "thumbs", id: string) => { if (!ID.test(id)) throw new Error("bad id"); return kind === "media" ? `media/${id}.mp4` : `thumbs/${id}.jpg`; };
+export async function putMedia(kind: "media" | "thumbs", id: string, from: string) {
+  const name = mediaFile(kind, id);
+  if (!USE_BLOB) { await mkdir(dir(kind), { recursive: true }); await copyFile(from, join(ROOT, name)); return; }
+  const opts = { access: "private" as const, addRandomSuffix: false, allowOverwrite: true, contentType: kind === "media" ? "video/mp4" : "image/jpeg" };
+  const body = await readFile(from);
+  try { await put(name, body, { ...opts, ttlDays: MEDIA_DAYS }); } catch { await put(name, body, opts); }
+}
+export async function hasMedia(id: string) {
+  if (!ID.test(id)) return false;
+  if (USE_BLOB) return (await blobNames(`media/${id}`)).length > 0;
+  try { await stat(join(ROOT, mediaFile("media", id))); return true; } catch { return false; }
+}
+// Serves a byte range, so the player can seek without downloading the whole copy.
+export async function readMedia(kind: "media" | "thumbs", id: string, range: string | null): Promise<Response | null> {
+  if (!ID.test(id)) return null;
+  const type = kind === "media" ? "video/mp4" : "image/jpeg";
+  const base = { "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600" };
+  if (USE_BLOB) {
+    const r = await get(mediaFile(kind, id), { access: "private", ...(range ? { headers: { range } } : {}) }).catch(() => null);
+    if (!r || r.statusCode !== 200) return null;
+    const cr = r.headers.get("content-range"), len = r.headers.get("content-length");
+    return new Response(r.stream, { status: cr ? 206 : 200, headers: { ...base, ...(cr ? { "Content-Range": cr } : {}), ...(len ? { "Content-Length": len } : {}) } });
+  }
+  const path = join(ROOT, mediaFile(kind, id));
+  let size: number;
+  try { size = (await stat(path)).size; } catch { return null; }
+  const m = range?.match(/bytes=(\d*)-(\d*)/);
+  const start = m?.[1] ? Math.min(Number(m[1]), size - 1) : 0;
+  const end = m?.[2] ? Math.min(Number(m[2]), size - 1) : m ? Math.min(start + 4 * 1024 * 1024, size - 1) : size - 1;
+  const fh = await open(path);
+  const buf = Buffer.alloc(end - start + 1);
+  await fh.read(buf, 0, buf.length, start);
+  await fh.close();
+  return new Response(buf, { status: m ? 206 : 200, headers: { ...base, "Content-Length": String(buf.length), ...(m ? { "Content-Range": `bytes ${start}-${end}/${size}` } : {}) } });
 }
 
 // ---- counters: markers named <value>_<random> under a prefix ----
@@ -132,11 +199,3 @@ export function uploadPath(upload: string) {
   return join(dir("uploads"), upload);
 }
 export const removeUpload = (upload: string) => rm(uploadPath(upload), { force: true });
-
-// Local-only: keep a playable copy of reviewed files so a result page can be reopened. Never in production.
-export const KEEP_MEDIA = process.env.NODE_ENV !== "production" && !process.env.VERCEL && process.env.REVIEW_KEEP_MEDIA !== "0";
-export function mediaPath(id: string) {
-  if (!ID.test(id)) throw new Error("bad id");
-  return join(dir("media"), `${id}.mp4`);
-}
-export async function hasMedia(id: string) { try { await stat(mediaPath(id)); return true; } catch { return false; } }

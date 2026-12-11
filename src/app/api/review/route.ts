@@ -1,18 +1,37 @@
-import { copyFile, mkdir } from "node:fs/promises";
-import { dirname } from "node:path";
+import { mkdtemp, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { playbackCopy, poster, probe } from "@/review/media.ts";
 import { reviewEpisode, ReviewRefused } from "@/review/pipeline.ts";
 import { PIPELINE_VERSION } from "@/review/config.ts";
-import { callCache, discardBlobUpload, fetchBlobUpload, getResult, KEEP_MEDIA, mediaPath, putResult, removeUpload, uploadPath, USE_BLOB } from "@/review/storage.ts";
+import { callCache, discardBlobUpload, fetchBlobUpload, getResult, hasMedia, KEEP_MEDIA, putMedia, putResult, removeUpload, uploadPath, USE_BLOB } from "@/review/storage.ts";
 import { addSpend, lock, sameOrigin, spendOk } from "@/review/guard.ts";
 import type { Progress, ReviewResult } from "@/review/schema.ts";
 
 export const maxDuration = 300; // Vercel Hobby maximum; the pipeline stops itself at 270 s
 
+// The uploaded file's name is shown in the list of reviews: keep the last path part, no control characters.
+const cleanName = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, "").split(/[\\/]/).pop()!.trim().slice(0, 120);
+
+// A 480 px playback copy and one poster frame, so the review can be reopened from the list without the file.
+async function keepMedia(file: string, id: string) {
+  const dir = await mkdtemp(join(tmpdir(), "media-"));
+  try {
+    const p = await probe(file, (await stat(file)).size);
+    const mp4 = join(dir, "play.mp4"), jpg = join(dir, "poster.jpg");
+    await playbackCopy(file, mp4, p);
+    await poster(mp4, Math.min(p.duration * 0.2, 10), jpg).then(() => putMedia("thumbs", id, jpg)).catch(() => {});
+    await putMedia("media", id, mp4);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
 // One request runs the review and streams progress as NDJSON, ending with the result.
 // The id is the sha256 the server computed from the bytes it received, never a client value.
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return Response.json({ error: "Cross-site request refused." }, { status: 403 });
-  const body = (await req.json().catch(() => ({}))) as { upload?: string; id?: string; blob?: string };
+  const body = (await req.json().catch(() => ({}))) as { upload?: string; id?: string; blob?: string; name?: string };
+  const name = cleanName(body.name);
+  const t0 = Date.now();
   // local: an upload id from /api/upload; Vercel: the private Blob pathname the browser uploaded to
   const blob = USE_BLOB ? String(body.blob ?? "") : "";
   let upload = USE_BLOB ? "" : String(body.upload ?? "");
@@ -36,16 +55,32 @@ export async function POST(req: Request) {
         const file = uploadPath(upload);
         const cached = await getResult(sha);
         // an incomplete review (a view failed) or one made by an older pipeline is never served from storage
-        if (cached && cached.partial.length === 0 && cached.version === PIPELINE_VERSION) { send({ type: "stage", stage: "cached", detail: "Reviewed before: returning the stored result" }); send({ type: "result", result: cached }); return; }
+        if (cached && cached.partial.length === 0 && cached.version === PIPELINE_VERSION) {
+          send({ type: "stage", stage: "cached", detail: "Reviewed before: returning the stored result" });
+          if (name && !cached.name) { cached.name = name; await putResult(cached); }
+          if (KEEP_MEDIA && !(await hasMedia(sha))) { send({ type: "stage", stage: "media", detail: "Saving a playback copy" }); await keepMedia(file, sha).catch(() => {}); }
+          send({ type: "result", result: cached });
+          return;
+        }
         const running = lock.get(sha) as Promise<ReviewResult> | undefined;
         if (running) { send({ type: "stage", stage: "waiting", detail: "This file is already being reviewed" }); send({ type: "result", result: await running }); return; }
         if (!(await spendOk())) throw new Error("The daily review budget is spent. Try again tomorrow.");
-        const job = reviewEpisode(file, { id: sha, cache: callCache, onProgress: (p) => p.type !== "result" && send(p), signal: req.signal });
+        // the playback copy is encoded while the model views are out, so it adds no time
+        let media: Promise<void> | undefined;
+        const job = reviewEpisode(file, { id: sha, cache: callCache, signal: req.signal, onProgress: (p) => {
+          if (p.type === "stage" && p.stage === "views" && KEEP_MEDIA) media ??= keepMedia(file, sha).catch(() => {});
+          if (p.type !== "result") send(p);
+        } });
         lock.set(sha, job);
         const result = await job;
         await addSpend(result.costUsd);
+        if (name) result.name = name;
         await putResult(result);
-        if (KEEP_MEDIA) { await mkdir(dirname(mediaPath(sha)), { recursive: true }); await copyFile(file, mediaPath(sha)); }
+        if (KEEP_MEDIA) {
+          media ??= keepMedia(file, sha).catch(() => {});
+          // never past the function limit: a review without its playback copy is still a review
+          await Promise.race([media, new Promise<void>((r) => setTimeout(r, Math.max(5_000, 290_000 - (Date.now() - t0))))]);
+        }
         send({ type: "result", result });
       } catch (e) {
         send({ type: "error", message: e instanceof ReviewRefused ? e.message : `Review failed: ${(e as Error).message.slice(0, 200)}` });

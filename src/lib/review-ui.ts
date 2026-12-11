@@ -1,0 +1,54 @@
+// Formatting and labels shared by the upload, result and list screens. Client-safe: no data imports.
+import type { Note } from "@/review/schema";
+
+export const CATS = ["Character consistency", "Continuity", "Visual defects", "Audio", "Story", "Editing", "Performance"];
+
+export const tc = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+export const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+export const money = (x: number) => `$${x.toFixed(x < 0.1 ? 3 : 2)}`;
+export const secs = (ms: number) => (ms < 60_000 ? `${Math.round(ms / 1000)} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
+
+const one = new Intl.PluralRules("en");
+export const count = (n: number, noun: string) => `${n} ${one.select(n) === "one" ? noun : `${noun}s`}`;
+
+const stamp = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : stamp.format(d); };
+
+// The passes of the pipeline, in the words a strategist would use. Server names look like "shots2 1/2".
+const PASS: Record<string, string> = {
+  watch: "Viewer pass",
+  shots: "Shot by shot",
+  shots2: "Shot by shot, second look",
+  voice: "Voice and acting",
+  visual: "Picture check",
+  audio: "Sound only",
+  slowed: "Slow motion",
+  "character and continuity": "Characters and continuity",
+  gap: "Second look",
+  verify: "Verification",
+};
+export function passLabel(name: string) {
+  const m = name.match(/^(.*?)(?: (\d+)\/(\d+))?$/);
+  const base = PASS[m?.[1] ?? name] ?? name;
+  return m?.[2] ? `${base}, part ${m[2]} of ${m[3]}` : base;
+}
+
+// Why a note can be trusted, shown only when it adds something: a measurement, or several passes agreeing.
+export function backing(n: Note): string | null {
+  if (n.sources.includes("detector")) return n.why.replace(/^measured\s*/i, "Measured: ");
+  const passes = n.sources.length;
+  return passes > 1 ? `${passes} passes agree` : null;
+}
+
+// Spreadsheet-safe CSV: a cell starting with = + - @ is prefixed so it cannot run as a formula.
+export function toCsv(notes: Note[]) {
+  const cell = (s: string) => { const v = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; return `"${v.replace(/"/g, '""')}"`; };
+  return ["timecode,category,severity,description", ...notes.map((n) => [n.timecode, n.category, n.severity, n.text].map(cell).join(","))].join("\n");
+}
+export function download(name: string, body: string, type: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

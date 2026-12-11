@@ -152,6 +152,7 @@ export type ViewStatus = { name: string; ok: boolean; ms: number; costUsd: numbe
 
 export type ReviewResult = {
   id: string; // sha256 of the uploaded bytes
+  name?: string; // the uploaded file's name, for the list of reviews
   version: string; // pipeline version
   createdAt: string;
   file: { duration: number; width: number; height: number; bytes: number };
@@ -166,6 +167,19 @@ export type ReviewResult = {
   trace: TraceRow[];
   verify?: { id: string; real: boolean; reason: string }[]; // second-round verdicts, when the verify step ran
 };
+
+// One row in the list of reviews: small enough to load 60 at once.
+export type ReviewSummary = {
+  id: string; name: string; createdAt: string; version: string;
+  duration: number; shots: number; notes: number; critical: number;
+  categories: Record<string, number>; costUsd: number; ms: number; partial: boolean;
+};
+export const summarize = (r: ReviewResult): ReviewSummary => ({
+  id: r.id, name: r.name || "Untitled episode", createdAt: r.createdAt, version: r.version,
+  duration: r.file.duration, shots: r.counts.shots, notes: r.notes.length, critical: r.notes.filter((n) => n.severity === "critical").length,
+  categories: r.notes.reduce<Record<string, number>>((a, n) => ({ ...a, [n.category]: (a[n.category] ?? 0) + 1 }), {}),
+  costUsd: r.costUsd, ms: r.ms, partial: r.partial.length > 0,
+});
 
 export type Progress =
   | { type: "stage"; stage: string; detail?: string }
