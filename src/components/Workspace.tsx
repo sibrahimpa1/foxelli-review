@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { noteId, setDecision, useDecisions, type Decision } from "@/lib/decisions";
-import { CATEGORY_LABEL, tc, type AINote, type CarryItem, type Episode, type Fixed, type FixedRow, type RealNote, type Series } from "@/lib/catalog";
+import { CATEGORY_LABEL, tc } from "@/lib/format";
+import type { AINote, CarryItem, Episode, Fixed, FixedRow, RealNote, Series } from "@/lib/catalog";
 
 type Tab = "ai" | "real" | "compare" | "carry" | "series";
 type Mark = { time: number; key: string; sev?: string };
