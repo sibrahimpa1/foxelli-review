@@ -2,4 +2,4 @@
 # Block commits that carry an OpenRouter key, the retired static session token, a session secret, or env files.
 # The hook itself and the auth smoke test (which checks the retired token is rejected) are excluded.
 if git diff --cached --name-only | grep -E "(^|/)\.env(\.|$)" | grep -v "\.env\.example$"; then echo "refusing to commit an env file"; exit 1; fi
-if git diff --cached -U0 -- . ':!.githooks' ':!scripts/smoke-auth.sh' | grep -E '^\+.*(sk-or-[A-Za-z0-9-]{10,}|9b52fb650f2343b7fe32118fed115a46|SESSION_SECRET=[A-Za-z0-9_-]{20,})'; then echo 'refusing to commit a secret'; exit 1; fi
+if git diff --cached -U0 -- . ':!.githooks' ':!scripts/smoke-auth.sh' | grep -E '^\+.*(sk-or-[A-Za-z0-9-]{10,}|9b52fb650f2343b7fe32118fed115a46|SESSION_SECRET=[A-Za-z0-9_-]{20,}|vercel_blob_rw_[A-Za-z0-9_]{10,}|BLOB_READ_WRITE_TOKEN=[^ ]{20,}|VERCEL_OIDC_TOKEN=[^ ]{20,})'; then echo 'refusing to commit a secret'; exit 1; fi

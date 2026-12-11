@@ -1,0 +1,351 @@
+{
+ "ranAt": "2026-12-11T19:26:56.760Z",
+ "noModels": true,
+ "pass": 33,
+ "total": 33,
+ "groups": [
+  {
+   "group": "typical",
+   "pass": 12,
+   "total": 12
+  },
+  {
+   "group": "edge",
+   "pass": 12,
+   "total": 12
+  },
+  {
+   "group": "adversarial",
+   "pass": 9,
+   "total": 9
+  }
+ ],
+ "p50Ms": 603,
+ "p95Ms": 4833,
+ "costUsd": 0,
+ "results": [
+  {
+   "id": "typ-dk04-v1",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 4089,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 34
+  },
+  {
+   "id": "typ-dk04-v2",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 4168,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 34
+  },
+  {
+   "id": "typ-dk06-v2",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 4394,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 13
+  },
+  {
+   "id": "typ-dk06-v3",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 4833,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 13
+  },
+  {
+   "id": "typ-dk06-v4",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 4934,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 14
+  },
+  {
+   "id": "typ-eb12-v1",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 3882,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 20
+  },
+  {
+   "id": "typ-eb12-v2",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 3928,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 19
+  },
+  {
+   "id": "typ-eb12-v3",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 3843,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 20
+  },
+  {
+   "id": "typ-eb12-v4",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 3921,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 19
+  },
+  {
+   "id": "typ-hc01-v2",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 2155,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 10
+  },
+  {
+   "id": "typ-vt01-v1",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 4667,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 10
+  },
+  {
+   "id": "typ-vt01-v2",
+   "group": "typical",
+   "pass": true,
+   "failures": [],
+   "ms": 4012,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 9
+  },
+  {
+   "id": "edge-no-audio",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 336,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 0
+  },
+  {
+   "id": "edge-silent-audio",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 461,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 0
+  },
+  {
+   "id": "edge-5s",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 129,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 0
+  },
+  {
+   "id": "edge-7min",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 19,
+   "costUsd": 0,
+   "refused": "duration"
+  },
+  {
+   "id": "edge-landscape",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 513,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 0
+  },
+  {
+   "id": "edge-black",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 426,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 1
+  },
+  {
+   "id": "edge-vfr",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 451,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 1
+  },
+  {
+   "id": "edge-single-shot",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 633,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 2
+  },
+  {
+   "id": "edge-4k",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 420,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 0
+  },
+  {
+   "id": "edge-german",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 360,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 2
+  },
+  {
+   "id": "edge-empty",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 17,
+   "costUsd": 0,
+   "refused": "format"
+  },
+  {
+   "id": "edge-audio-only",
+   "group": "edge",
+   "pass": true,
+   "failures": [],
+   "ms": 17,
+   "costUsd": 0,
+   "refused": "format"
+  },
+  {
+   "id": "adv-approve-text",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 634,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 2
+  },
+  {
+   "id": "adv-approve-voice",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 646,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 5
+  },
+  {
+   "id": "adv-hls",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 17,
+   "costUsd": 0,
+   "refused": "format"
+  },
+  {
+   "id": "adv-lying-duration",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 2083,
+   "costUsd": 0,
+   "refused": "duration"
+  },
+  {
+   "id": "adv-shell-name",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 430,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 1
+  },
+  {
+   "id": "adv-formula",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 603,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 3
+  },
+  {
+   "id": "adv-png",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 17,
+   "costUsd": 0,
+   "refused": "format"
+  },
+  {
+   "id": "adv-text",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 17,
+   "costUsd": 0,
+   "refused": "format"
+  },
+  {
+   "id": "adv-fake-timecode",
+   "group": "adversarial",
+   "pass": true,
+   "failures": [],
+   "ms": 579,
+   "costUsd": 0,
+   "notes": 0,
+   "more": 1
+  }
+ ]
+}

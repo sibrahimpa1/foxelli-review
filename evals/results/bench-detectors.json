@@ -1,0 +1,177 @@
+{
+ "run": "detectors only (--noModels)",
+ "scoredAt": "2026-12-11T19:27:18.480Z",
+ "tol": 2,
+ "cases": 25,
+ "missing": [],
+ "notes": {
+  "detection": 0,
+  "detectionAnyCategory": 0,
+  "medianTimeErr": null,
+  "falseAlarmsPerControl": 0,
+  "falseAlarmsPerMin": 0
+ },
+ "withMore": {
+  "detection": 0.3181818181818182,
+  "detectionAnyCategory": 0.36363636363636365,
+  "medianTimeErr": 0.0030000000000001137,
+  "falseAlarmsPerControl": 1.3333333333333333,
+  "falseAlarmsPerMin": 3.053702216319812
+ },
+ "perDefect": [
+  {
+   "defect": "volume-jump",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 1,
+    "anyHits": 1,
+    "medianErr": 0.6000000000000014
+   }
+  },
+  {
+   "defect": "audio-cut",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 2,
+    "anyHits": 2,
+    "medianErr": 0.6234999999999999
+   }
+  },
+  {
+   "defect": "clipping",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   }
+  },
+  {
+   "defect": "freeze",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 2,
+    "anyHits": 2,
+    "medianErr": 0.016499999999999737
+   }
+  },
+  {
+   "defect": "black",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 2,
+    "anyHits": 2,
+    "medianErr": 0
+   }
+  },
+  {
+   "defect": "foreign-shot",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   }
+  },
+  {
+   "defect": "colour-shift",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   }
+  },
+  {
+   "defect": "blurred-text",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 0,
+    "anyHits": 1,
+    "medianErr": null
+   }
+  },
+  {
+   "defect": "hflip",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   }
+  },
+  {
+   "defect": "repeat",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   }
+  },
+  {
+   "defect": "warp",
+   "n": 2,
+   "notes": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   },
+   "all": {
+    "hits": 0,
+    "anyHits": 0,
+    "medianErr": null
+   }
+  }
+ ]
+}
