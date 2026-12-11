@@ -6,3 +6,5 @@ node_modules
 scripts
 tests
 public/media
+# the measured guides stay local; production reads the live one from REVIEW_GUIDE_B64
+src/review/guides/private
