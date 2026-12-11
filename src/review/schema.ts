@@ -53,7 +53,7 @@ export const ViewNote = z.strictObject({
   t: z.number().describe("seconds from the start of the episode, read from the timecode bar above the picture"),
   kind: z.enum(KINDS),
   severity: z.enum(SEVERITIES),
-  text: z.string().describe("one sentence, at most 25 words"),
+  text: z.string().describe("one sentence, at most 35 words"),
   fix: z.string().describe("the obvious fix in at most 10 words, or an empty string"),
 });
 export type ViewNote = z.infer<typeof ViewNote>;

@@ -3,13 +3,15 @@
 const num = (k: string, d: number) => (process.env[k] ? Number(process.env[k]) : d);
 const str = <T extends string>(k: string, d: T) => (process.env[k] as T | undefined) ?? d;
 
-export const PIPELINE_VERSION = "v3.0";
+export const PIPELINE_VERSION = "v3.1";
 
 export type Reasoning = "low" | "medium" | "high";
 export type StepConfig = { model: string; temperature: number; maxTokens: number; reasoning: Reasoning; timeoutMs: number; why: string };
 
 const VIDEO_MODEL = str("REVIEW_VIDEO_MODEL", "google/gemini-4-hydrogen");
 const REASONING = str<Reasoning>("REVIEW_REASONING", "low");
+// Picture views wait for the audio transcript and get the whole episode's dialogue, so a 55 s part knows who is who.
+export const TRANSCRIPT_CONTEXT = str<string>("REVIEW_TRANSCRIPT", "off") === "on";
 
 export const STEPS: Record<"watch" | "shots" | "audio" | "slowed", StepConfig> = {
   watch: {

@@ -6,7 +6,7 @@ import { createReadStream } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LIMITS, PIPELINE_VERSION, STEPS } from "./config.ts";
+import { LIMITS, PIPELINE_VERSION, STEPS, TRANSCRIPT_CONTEXT } from "./config.ts";
 import { detect } from "./detectors.ts";
 import { Gateway, type CallCache, type Part } from "./gateway.ts";
 import { chunkPlan, cutChunk, dataUrl, prepare, probe, slowedClip } from "./media.ts";
@@ -77,8 +77,9 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
       const chunks = chunkPlan(p.duration);
       const jobs: Promise<void>[] = [];
       const heartbeat = setInterval(() => emit({ type: "heartbeat" }), 8000);
+      let audioDone: Promise<void> = Promise.resolve();
       if (audio) {
-        jobs.push(runView("audio", "audio", async () => {
+        jobs.push(audioDone = runView("audio", "audio", async () => {
           const out = await gw.json({
             step: "audio", promptId: PROMPT_IDS.audio, cfg: STEPS.audio, schema: AudioOutput, mediaSeconds: p.duration,
             content: [{ type: "text", text: COMMON + "\n\nThis call has sound only, no picture." }, { type: "input_audio", input_audio: { data: (await dataUrl(audio, "audio/mpeg")).split(",")[1], format: "mp3" } }, { type: "text", text: audioTask({ duration: p.duration, silences: signals.silences }) }],
@@ -93,7 +94,8 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
         for (const mode of ["watch", "shots"] as const) {
           jobs.push(runView(`${mode}${label}`, mode, async () => {
             const video: Part = { type: "video_url", video_url: { url: await dataUrl(await clip, "video/mp4") } };
-            const task = (mode === "watch" ? watchTask : shotsTask)({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots });
+            if (TRANSCRIPT_CONTEXT) await audioDone;
+            const task = (mode === "watch" ? watchTask : shotsTask)({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots, lines: TRANSCRIPT_CONTEXT ? lines : [] });
             const out = await gw.json({ step: `${mode}${label}`, promptId: PROMPT_IDS[mode], cfg: STEPS[mode], schema: ViewOutput, mediaSeconds: c.end - c.start, content: [{ type: "text", text: COMMON + "\n\n" + guide }, video, { type: "text", text: task }] });
             // a chunk reviews only its own part; drop notes the model placed outside it
             return out.notes.filter((n) => n.t >= c.start - 1 && n.t <= c.end + 1);

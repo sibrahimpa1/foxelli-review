@@ -1,1 +1,10 @@
 {"at":"2026-12-10T20:21:33.298Z","by":"eval.ts --repeats","run":"r5-audio","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":28}
+{"at":"2026-12-11T19:49:45.598Z","by":"eval.ts --repeats","run":"v3-b","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":15}
+{"at":"2026-12-11T19:59:33.079Z","by":"eval.ts --repeats","run":"v3-c","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":17}
+{"at":"2026-12-11T20:01:34.294Z","by":"eval.ts --repeats","run":"v3-e","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":15}
+{"at":"2026-12-11T20:02:14.508Z","by":"eval.ts --repeats","run":"v3-d","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":17}
+{"at":"2026-12-11T20:04:52.559Z","by":"eval.ts --repeats","run":"v3-c-more","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":21}
+{"at":"2026-12-11T20:07:27.292Z","by":"eval.ts --repeats","run":"v3-f","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":8}
+{"at":"2026-12-11T20:10:51.671Z","by":"eval.ts --repeats","run":"v3-g","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":11}
+{"at":"2026-12-11T20:13:45.617Z","by":"eval.ts --repeats","run":"v3-h","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":19}
+{"at":"2026-12-11T20:17:24.042Z","by":"eval.ts --repeats","run":"v3-i","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":17}

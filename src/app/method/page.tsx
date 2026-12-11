@@ -15,11 +15,12 @@ type Row = {
   timecodeMedian: { headline: number | null } | null; costPerReview: number | null;
 };
 const LABEL: Record<string, string> = {
-  "r1-hydrogen": "One whole-episode pass (Gemini 4 Hydrogen), all notes",
-  "r1-hydrogen-c5-clamp": "One pass, one note per 5 s, timecodes clamped into the shot",
-  "r5-audio": "Three picture passes + a sound-only pass, all notes",
-  "r5-audio-clamp": "Three passes + sound, timecodes clamped",
-  "r5-audio-c5-clamp": "Three passes + sound, one note per 5 s, clamped",
+  "r1-hydrogen": "Earlier, with series bible and cast images: one whole-episode pass",
+  "r5-audio-c5-clamp": "Earlier, with bible and cast: three passes + sound, one note per 5 s",
+  "v3-f": "Video only: whole episode, watch + shot-by-shot + sound",
+  "v3-c": "Video only: the same views on 55 s pieces",
+  "v3-d": "Video only: pieces, medium reasoning",
+  "v3-h": "Video only: pieces, merge fixed (live)",
 };
 const DEFECT: Record<string, string> = {
   "volume-jump": "Volume up 10 dB for 3 s", "audio-cut": "Sound cut off for 2 s", clipping: "Clipped audio", freeze: "Frozen picture, 1 s",
@@ -30,7 +31,7 @@ const pc = (x: number | null | undefined) => (x == null ? "–" : `${Math.round(
 const ci = (c: Ci) => (c.point == null ? "–" : `${pc(c.point)} (${pc(c.lo)}–${pc(c.hi)})`);
 
 export default function Method() {
-  const rows = (ablation.rows as unknown as Row[]).filter((r) => LABEL[r.variant] || r.run.startsWith("v3"));
+  const rows = (ablation.rows as unknown as Row[]).filter((r) => LABEL[r.variant]);
   const per = bench.perDefect as { defect: string; n: number; all: { hits: number; medianErr: number | null } }[];
   const groups = cases.groups as { group: string; pass: number; total: number }[];
   return (
@@ -47,7 +48,7 @@ export default function Method() {
             ["Check", `Size, length, codec and resolution are read before anything else. Over ${LIMITS.maxBytes / 1e6} MB or ${LIMITS.maxSeconds / 60} minutes is refused, and so is a file whose header lies about its length.`, "ffprobe, $0"],
             ["Measure", "One decode writes everything: a 360 px copy with the time burnt into a bar above the picture, every cut, loudness every half second, silences, frozen and black frames, and sudden changes inside a shot.", "ffmpeg, $0"],
             ["Detect", "Plain rules over the measurements: a volume jump across a cut or inside a shot, sound cut off mid-line, dead air, a freeze, black frames, a flash shot. Exact times, and no text in the video can argue with them.", "code, $0"],
-            ["Watch", `The copy goes to the model in ${SHAPE.chunkSeconds} s pieces that overlap by ${SHAPE.chunkOverlap} s, twice: once as a viewer and once shot by shot against a strategist checklist. Whole-episode passes found 23% of the strategist notes in the middle three fifths of an episode against 51% at the ends.`, STEPS.watch.model],
+            ["Watch", `The copy goes to the model in ${SHAPE.chunkSeconds} s pieces that overlap by ${SHAPE.chunkOverlap} s, twice: once as a viewer and once shot by shot against a strategist checklist. On video alone, whole-episode passes found 5% of the strategist notes in the middle three fifths of an episode and 16% at the ends; on pieces, 21% and 24%.`, STEPS.watch.model],
             ["Listen", "The soundtrack alone, with the measured silences: every line transcribed, notes only on delivery, timing and mix.", STEPS.audio.model],
             ["Look closer", `Up to ${SHAPE.slowedWindows} of the sudden changes inside shots are replayed at quarter speed with the original time burnt in, so a 3-frame glitch becomes 12 frames.`, STEPS.slowed.model],
             ["Merge", `Notes from different views within 2 s and of one category become one note. Sound-only notes need a picture view or a measurement behind them. At most one note per ${SHAPE.secondsPerNote} s, critical capped at ${Math.round(SHAPE.criticalShare * 100)}%, each timecode moved into the shot it is about. The rest stays visible under “more findings”, outside the review and the export.`, "code, $0"],

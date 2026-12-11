@@ -40,7 +40,7 @@ This is a fixed workflow, not an agent. The steps are known in advance, run in p
 | Where | What |
 |---|---|
 | `src/review/config.ts` | Every model, temperature, `max_tokens`, reasoning level and limit, each with its reason |
-| `src/review/prompts.ts` | Prompts with ids (`watch.v3`, `shots.v3`, `audio.v3`, `slowed.v3`); the id and a hash go on every trace row |
+| `src/review/prompts.ts` | Prompts with ids (`watch.v4`, `shots.v4`, `audio.v4`, `slowed.v3`); the id and a hash go on every trace row |
 | `src/review/gateway.ts` | The only model client: strict JSON schema from Zod, one repair, one retry, budget reserved before each call, call cache |
 | `src/review/pipeline.ts` | `reviewEpisode(file)`: the whole review, with streamed progress and a partial result when a view fails |
 | `src/app/api/*` | Upload (private Blob on Vercel, disk locally), review (NDJSON stream), result, health |
@@ -64,11 +64,11 @@ Results, all read from files in `evals/`:
   - Freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s.
   - A 10 dB volume jump: 1 of 2.
   - Clipping, foreign shots, colour shifts, mirrored or repeated shots and warps need the model.
-  - The measurements raise 3 false alarms per minute, so a measurement alone never enters the review.
+  - Long holds and flash shots cause most false alarms, so they stay under "more findings". Measured sound defects, freezes and black frames fill the review after the model views.
 - **Example episodes** (143 strategist notes):
   - The judge was checked by hand on 20 matches: 14 right, 5 arguable, 1 wrong. Three repeats agree at κ 0.74.
-  - One whole-episode pass finds 18% of strategist notes. Three passes plus a sound-only pass find 33% (95% CI 24–44%).
-  - With one note per 5 s and timecodes clamped into the shot: 32% found, 19% of AI notes judged not real, median timecode error 1.06 s.
+  - Video only, whole episode: 9% of strategist notes found. The same views on 55 s pieces: 19%. Live setup (pieces, merge fixed): 22% (95% CI 16–31%), median timecode error 1.03 s, $0.23 and 55 s per review.
+  - An earlier pipeline that also had the series bible and cast images reached 32%. The brief allows the video only, so that is an upper bound.
   - The table is on `/method`. `scripts/evals/ablation.ts` adds the live v3 rows.
 
 ## Security and data
@@ -94,9 +94,9 @@ Results, all read from files in `evals/`:
 
 ## Cost and speed
 
-- A review of a 1.5–2.5 min episode makes 8–10 model calls.
-- The offline three-pass pipeline cost $0.70 and took 164 s (median) per noted cut. `pnpm eval` prints the v3 cost and time per review, and every result shows them.
-- At 1,000 reviews a day that is about $700 a day before caching. A file that was already reviewed returns its stored result at $0.
+- A review of a 1.5–2.5 min episode makes 6–10 model calls.
+- The live pipeline costs $0.23 and takes 55 s (median; p90 115 s) per review on the 12 noted cuts. Every result shows its own cost and time.
+- At 1,000 reviews a day that is about $230 a day before caching. A file that was already reviewed returns its stored result at $0.
 - The media step takes about 3 s on a laptop, and 34 s for a 165 s 1080p episode on one Vercel vCPU.
 
 ## Trade-offs and what is not done

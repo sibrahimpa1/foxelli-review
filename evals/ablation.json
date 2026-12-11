@@ -1,541 +1,1504 @@
 {
-  "generatedAt": "2026-12-11T18:49:11.440Z",
-  "note": "From cached judge labels only (brief.ts). Intervals: 95% cut-clustered bootstrap, {point, lo, hi}. S = 40*recall + 25*(1 - FP). First cuts = first noted cut per episode.",
-  "rows": [
-    {
-      "variant": "r1-hydrogen-c5-clamp",
-      "run": "r1-hydrogen",
-      "matches": "single",
-      "ceiling": 5,
-      "timecode": "clamped",
-      "aiNotes": {
-        "all": 256,
-        "first": 98
-      },
-      "recall": {
-        "all": {
-          "point": 0.175,
-          "lo": 0.097,
-          "hi": 0.27
-        },
-        "first": {
-          "point": 0.179,
-          "lo": 0.078,
-          "hi": 0.325
-        }
-      },
-      "fpStrict": {
-        "all": {
-          "point": 0.902,
-          "lo": 0.837,
-          "hi": 0.955
-        },
-        "first": {
-          "point": 0.827,
-          "lo": 0.717,
-          "hi": 0.914
-        }
-      },
-      "fpLenient": {
-        "all": {
-          "point": 0.758,
-          "lo": 0.631,
-          "hi": 0.86
-        },
-        "first": {
-          "point": 0.571,
-          "lo": 0.408,
-          "hi": 0.734
-        }
-      },
-      "fpJudged": {
-        "all": {
-          "point": null,
-          "lo": null,
-          "hi": null
-        },
-        "first": {
-          "point": null,
-          "lo": null,
-          "hi": null
-        }
-      },
-      "S": {
-        "strict": {
-          "all": {
-            "point": 9.434,
-            "lo": 5.435,
-            "hi": 14.384
-          },
-          "first": {
-            "point": 11.495,
-            "lo": 5.288,
-            "hi": 18.721
-          }
-        },
-        "lenient": {
-          "all": {
-            "point": 13.048,
-            "lo": 8.825,
-            "hi": 18.246
-          },
-          "first": {
-            "point": 17.872,
-            "lo": 11.778,
-            "hi": 24.47
-          }
-        },
-        "judged": {
-          "all": {
-            "point": null,
-            "lo": null,
-            "hi": null
-          },
-          "first": {
-            "point": null,
-            "lo": null,
-            "hi": null
-          }
-        }
-      },
-      "timecodeMedian": {
-        "headline": 1.773,
-        "raw": 2.56,
-        "clamped": 1.773,
-        "within2sHeadline": 0.56
-      },
-      "costPerReview": 0.122,
-      "wallP50": 75.2,
-      "costSource": ".cache/runs/r1-hydrogen/*.json cost, secs",
-      "generatedAt": "2026-12-11T18:48:48.767Z"
+ "generatedAt": "2026-12-11T20:17:37.731Z",
+ "note": "From cached judge labels only (brief.ts). Intervals: 95% cut-clustered bootstrap, {point, lo, hi}. S = 40*recall + 25*(1 - FP). First cuts = first noted cut per episode.",
+ "rows": [
+  {
+   "variant": "r1-hydrogen-c5-clamp",
+   "run": "r1-hydrogen",
+   "matches": "single",
+   "ceiling": 5,
+   "timecode": "clamped",
+   "aiNotes": {
+    "all": 256,
+    "first": 98
+   },
+   "recall": {
+    "all": {
+     "point": 0.175,
+     "lo": 0.097,
+     "hi": 0.27
     },
-    {
-      "variant": "r1-hydrogen",
-      "run": "r1-hydrogen",
-      "matches": "single",
-      "ceiling": null,
-      "timecode": "raw",
-      "aiNotes": {
-        "all": 261,
-        "first": 103
-      },
-      "recall": {
-        "all": {
-          "point": 0.182,
-          "lo": 0.111,
-          "hi": 0.27
-        },
-        "first": {
-          "point": 0.189,
-          "lo": 0.097,
-          "hi": 0.325
-        }
-      },
-      "fpStrict": {
-        "all": {
-          "point": 0.9,
-          "lo": 0.836,
-          "hi": 0.953
-        },
-        "first": {
-          "point": 0.825,
-          "lo": 0.721,
-          "hi": 0.908
-        }
-      },
-      "fpLenient": {
-        "all": {
-          "point": 0.751,
-          "lo": 0.62,
-          "hi": 0.859
-        },
-        "first": {
-          "point": 0.563,
-          "lo": 0.407,
-          "hi": 0.734
-        }
-      },
-      "fpJudged": {
-        "all": {
-          "point": null,
-          "lo": null,
-          "hi": null
-        },
-        "first": {
-          "point": null,
-          "lo": null,
-          "hi": null
-        }
-      },
-      "S": {
-        "strict": {
-          "all": {
-            "point": 9.763,
-            "lo": 5.912,
-            "hi": 14.441
-          },
-          "first": {
-            "point": 11.948,
-            "lo": 6.463,
-            "hi": 18.721
-          }
-        },
-        "lenient": {
-          "all": {
-            "point": 13.499,
-            "lo": 9.148,
-            "hi": 18.377
-          },
-          "first": {
-            "point": 18.501,
-            "lo": 12.658,
-            "hi": 24.47
-          }
-        },
-        "judged": {
-          "all": {
-            "point": null,
-            "lo": null,
-            "hi": null
-          },
-          "first": {
-            "point": null,
-            "lo": null,
-            "hi": null
-          }
-        }
-      },
-      "timecodeMedian": {
-        "headline": 2.545,
-        "raw": 2.545,
-        "clamped": 1.753,
-        "within2sHeadline": 0.423
-      },
-      "costPerReview": 0.122,
-      "wallP50": 75.2,
-      "costSource": ".cache/runs/r1-hydrogen/*.json cost, secs",
-      "generatedAt": "2026-12-11T18:48:48.680Z"
-    },
-    {
-      "variant": "r5-audio-c5-clamp",
-      "run": "r5-audio",
-      "matches": "maj",
-      "ceiling": 5,
-      "timecode": "clamped",
-      "aiNotes": {
-        "all": 391,
-        "first": 158
-      },
-      "recall": {
-        "all": {
-          "point": 0.315,
-          "lo": 0.233,
-          "hi": 0.418
-        },
-        "first": {
-          "point": 0.347,
-          "lo": 0.231,
-          "hi": 0.5
-        }
-      },
-      "fpStrict": {
-        "all": {
-          "point": 0.885,
-          "lo": 0.825,
-          "hi": 0.936
-        },
-        "first": {
-          "point": 0.791,
-          "lo": 0.703,
-          "hi": 0.869
-        }
-      },
-      "fpLenient": {
-        "all": {
-          "point": 0.795,
-          "lo": 0.693,
-          "hi": 0.877
-        },
-        "first": {
-          "point": 0.658,
-          "lo": 0.453,
-          "hi": 0.787
-        }
-      },
-      "fpJudged": {
-        "all": {
-          "point": 0.193,
-          "lo": 0.133,
-          "hi": 0.259
-        },
-        "first": {
-          "point": 0.135,
-          "lo": 0.074,
-          "hi": 0.203
-        }
-      },
-      "S": {
-        "strict": {
-          "all": {
-            "point": 15.465,
-            "lo": 11.742,
-            "hi": 20.002
-          },
-          "first": {
-            "point": 19.116,
-            "lo": 14.8,
-            "hi": 25.104
-          }
-        },
-        "lenient": {
-          "all": {
-            "point": 17.703,
-            "lo": 13.896,
-            "hi": 22.18
-          },
-          "first": {
-            "point": 22.439,
-            "lo": 18.444,
-            "hi": 27.532
-          }
-        },
-        "judged": {
-          "all": {
-            "point": 32.757,
-            "lo": 28.629,
-            "hi": 37.662
-          },
-          "first": {
-            "point": 35.529,
-            "lo": 30.343,
-            "hi": 42.531
-          }
-        }
-      },
-      "timecodeMedian": {
-        "headline": 1.06,
-        "raw": 1.7,
-        "clamped": 1.06,
-        "within2sHeadline": 0.689
-      },
-      "costPerReview": 0.696,
-      "wallP50": 164.3,
-      "costSource": ".cache/runs/r5-audio/*.json cost, secs",
-      "generatedAt": "2026-12-11T18:47:13.765Z"
-    },
-    {
-      "variant": "r5-audio-clamp",
-      "run": "r5-audio",
-      "matches": "maj",
-      "ceiling": null,
-      "timecode": "clamped",
-      "aiNotes": {
-        "all": 450,
-        "first": 182
-      },
-      "recall": {
-        "all": {
-          "point": 0.329,
-          "lo": 0.242,
-          "hi": 0.444
-        },
-        "first": {
-          "point": 0.358,
-          "lo": 0.237,
-          "hi": 0.54
-        }
-      },
-      "fpStrict": {
-        "all": {
-          "point": 0.896,
-          "lo": 0.842,
-          "hi": 0.942
-        },
-        "first": {
-          "point": 0.813,
-          "lo": 0.745,
-          "hi": 0.886
-        }
-      },
-      "fpLenient": {
-        "all": {
-          "point": 0.798,
-          "lo": 0.7,
-          "hi": 0.876
-        },
-        "first": {
-          "point": 0.665,
-          "lo": 0.465,
-          "hi": 0.79
-        }
-      },
-      "fpJudged": {
-        "all": {
-          "point": 0.233,
-          "lo": 0.186,
-          "hi": 0.287
-        },
-        "first": {
-          "point": 0.192,
-          "lo": 0.151,
-          "hi": 0.253
-        }
-      },
-      "S": {
-        "strict": {
-          "all": {
-            "point": 15.758,
-            "lo": 11.906,
-            "hi": 20.698
-          },
-          "first": {
-            "point": 18.986,
-            "lo": 14.134,
-            "hi": 26.345
-          }
-        },
-        "lenient": {
-          "all": {
-            "point": 18.202,
-            "lo": 14.403,
-            "hi": 22.798
-          },
-          "first": {
-            "point": 22.695,
-            "lo": 18.71,
-            "hi": 28.918
-          }
-        },
-        "judged": {
-          "all": {
-            "point": 32.312,
-            "lo": 28.242,
-            "hi": 37.415
-          },
-          "first": {
-            "point": 34.514,
-            "lo": 29.374,
-            "hi": 42.235
-          }
-        }
-      },
-      "timecodeMedian": {
-        "headline": 1.07,
-        "raw": 1.73,
-        "clamped": 1.07,
-        "within2sHeadline": 0.702
-      },
-      "costPerReview": 0.696,
-      "wallP50": 164.3,
-      "costSource": ".cache/runs/r5-audio/*.json cost, secs",
-      "generatedAt": "2026-12-11T18:48:48.490Z"
-    },
-    {
-      "variant": "r5-audio",
-      "run": "r5-audio",
-      "matches": "maj",
-      "ceiling": null,
-      "timecode": "raw",
-      "aiNotes": {
-        "all": 450,
-        "first": 182
-      },
-      "recall": {
-        "all": {
-          "point": 0.329,
-          "lo": 0.242,
-          "hi": 0.444
-        },
-        "first": {
-          "point": 0.358,
-          "lo": 0.237,
-          "hi": 0.54
-        }
-      },
-      "fpStrict": {
-        "all": {
-          "point": 0.896,
-          "lo": 0.842,
-          "hi": 0.942
-        },
-        "first": {
-          "point": 0.813,
-          "lo": 0.745,
-          "hi": 0.886
-        }
-      },
-      "fpLenient": {
-        "all": {
-          "point": 0.798,
-          "lo": 0.7,
-          "hi": 0.876
-        },
-        "first": {
-          "point": 0.665,
-          "lo": 0.465,
-          "hi": 0.79
-        }
-      },
-      "fpJudged": {
-        "all": {
-          "point": 0.233,
-          "lo": 0.186,
-          "hi": 0.287
-        },
-        "first": {
-          "point": 0.192,
-          "lo": 0.151,
-          "hi": 0.253
-        }
-      },
-      "S": {
-        "strict": {
-          "all": {
-            "point": 15.758,
-            "lo": 11.906,
-            "hi": 20.698
-          },
-          "first": {
-            "point": 18.986,
-            "lo": 14.134,
-            "hi": 26.345
-          }
-        },
-        "lenient": {
-          "all": {
-            "point": 18.202,
-            "lo": 14.403,
-            "hi": 22.798
-          },
-          "first": {
-            "point": 22.695,
-            "lo": 18.71,
-            "hi": 28.918
-          }
-        },
-        "judged": {
-          "all": {
-            "point": 32.312,
-            "lo": 28.242,
-            "hi": 37.415
-          },
-          "first": {
-            "point": 34.514,
-            "lo": 29.374,
-            "hi": 42.235
-          }
-        }
-      },
-      "timecodeMedian": {
-        "headline": 1.73,
-        "raw": 1.73,
-        "clamped": 1.07,
-        "within2sHeadline": 0.596
-      },
-      "costPerReview": 0.696,
-      "wallP50": 164.3,
-      "costSource": ".cache/runs/r5-audio/*.json cost, secs",
-      "generatedAt": "2026-12-11T18:48:48.590Z"
+    "first": {
+     "point": 0.179,
+     "lo": 0.078,
+     "hi": 0.325
     }
-  ]
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.902,
+     "lo": 0.837,
+     "hi": 0.955
+    },
+    "first": {
+     "point": 0.827,
+     "lo": 0.717,
+     "hi": 0.914
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.758,
+     "lo": 0.631,
+     "hi": 0.86
+    },
+    "first": {
+     "point": 0.571,
+     "lo": 0.408,
+     "hi": 0.734
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 9.434,
+      "lo": 5.435,
+      "hi": 14.384
+     },
+     "first": {
+      "point": 11.495,
+      "lo": 5.288,
+      "hi": 18.721
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 13.048,
+      "lo": 8.825,
+      "hi": 18.246
+     },
+     "first": {
+      "point": 17.872,
+      "lo": 11.778,
+      "hi": 24.47
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 1.773,
+    "raw": 2.56,
+    "clamped": 1.773,
+    "within2sHeadline": 0.56
+   },
+   "costPerReview": 0.122,
+   "wallP50": 75.2,
+   "costSource": ".cache/runs/r1-hydrogen/*.json cost, secs",
+   "generatedAt": "2026-12-11T18:48:48.767Z"
+  },
+  {
+   "variant": "r1-hydrogen",
+   "run": "r1-hydrogen",
+   "matches": "single",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 261,
+    "first": 103
+   },
+   "recall": {
+    "all": {
+     "point": 0.182,
+     "lo": 0.111,
+     "hi": 0.27
+    },
+    "first": {
+     "point": 0.189,
+     "lo": 0.097,
+     "hi": 0.325
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.9,
+     "lo": 0.836,
+     "hi": 0.953
+    },
+    "first": {
+     "point": 0.825,
+     "lo": 0.721,
+     "hi": 0.908
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.751,
+     "lo": 0.62,
+     "hi": 0.859
+    },
+    "first": {
+     "point": 0.563,
+     "lo": 0.407,
+     "hi": 0.734
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 9.763,
+      "lo": 5.912,
+      "hi": 14.441
+     },
+     "first": {
+      "point": 11.948,
+      "lo": 6.463,
+      "hi": 18.721
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 13.499,
+      "lo": 9.148,
+      "hi": 18.377
+     },
+     "first": {
+      "point": 18.501,
+      "lo": 12.658,
+      "hi": 24.47
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 2.545,
+    "raw": 2.545,
+    "clamped": 1.753,
+    "within2sHeadline": 0.423
+   },
+   "costPerReview": 0.122,
+   "wallP50": 75.2,
+   "costSource": ".cache/runs/r1-hydrogen/*.json cost, secs",
+   "generatedAt": "2026-12-11T19:51:36.308Z"
+  },
+  {
+   "variant": "r5-audio-c5-clamp",
+   "run": "r5-audio",
+   "matches": "maj",
+   "ceiling": 5,
+   "timecode": "clamped",
+   "aiNotes": {
+    "all": 391,
+    "first": 158
+   },
+   "recall": {
+    "all": {
+     "point": 0.315,
+     "lo": 0.233,
+     "hi": 0.418
+    },
+    "first": {
+     "point": 0.347,
+     "lo": 0.231,
+     "hi": 0.5
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.885,
+     "lo": 0.825,
+     "hi": 0.936
+    },
+    "first": {
+     "point": 0.791,
+     "lo": 0.703,
+     "hi": 0.869
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.795,
+     "lo": 0.693,
+     "hi": 0.877
+    },
+    "first": {
+     "point": 0.658,
+     "lo": 0.453,
+     "hi": 0.787
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": 0.193,
+     "lo": 0.133,
+     "hi": 0.259
+    },
+    "first": {
+     "point": 0.135,
+     "lo": 0.074,
+     "hi": 0.203
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 15.465,
+      "lo": 11.742,
+      "hi": 20.002
+     },
+     "first": {
+      "point": 19.116,
+      "lo": 14.8,
+      "hi": 25.104
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 17.703,
+      "lo": 13.896,
+      "hi": 22.18
+     },
+     "first": {
+      "point": 22.439,
+      "lo": 18.444,
+      "hi": 27.532
+     }
+    },
+    "judged": {
+     "all": {
+      "point": 32.757,
+      "lo": 28.629,
+      "hi": 37.662
+     },
+     "first": {
+      "point": 35.529,
+      "lo": 30.343,
+      "hi": 42.531
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 1.06,
+    "raw": 1.7,
+    "clamped": 1.06,
+    "within2sHeadline": 0.689
+   },
+   "costPerReview": 0.696,
+   "wallP50": 164.3,
+   "costSource": ".cache/runs/r5-audio/*.json cost, secs",
+   "generatedAt": "2026-12-11T18:47:13.765Z"
+  },
+  {
+   "variant": "r5-audio-clamp",
+   "run": "r5-audio",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "clamped",
+   "aiNotes": {
+    "all": 450,
+    "first": 182
+   },
+   "recall": {
+    "all": {
+     "point": 0.329,
+     "lo": 0.242,
+     "hi": 0.444
+    },
+    "first": {
+     "point": 0.358,
+     "lo": 0.237,
+     "hi": 0.54
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.896,
+     "lo": 0.842,
+     "hi": 0.942
+    },
+    "first": {
+     "point": 0.813,
+     "lo": 0.745,
+     "hi": 0.886
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.798,
+     "lo": 0.7,
+     "hi": 0.876
+    },
+    "first": {
+     "point": 0.665,
+     "lo": 0.465,
+     "hi": 0.79
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": 0.233,
+     "lo": 0.186,
+     "hi": 0.287
+    },
+    "first": {
+     "point": 0.192,
+     "lo": 0.151,
+     "hi": 0.253
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 15.758,
+      "lo": 11.906,
+      "hi": 20.698
+     },
+     "first": {
+      "point": 18.986,
+      "lo": 14.134,
+      "hi": 26.345
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 18.202,
+      "lo": 14.403,
+      "hi": 22.798
+     },
+     "first": {
+      "point": 22.695,
+      "lo": 18.71,
+      "hi": 28.918
+     }
+    },
+    "judged": {
+     "all": {
+      "point": 32.312,
+      "lo": 28.242,
+      "hi": 37.415
+     },
+     "first": {
+      "point": 34.514,
+      "lo": 29.374,
+      "hi": 42.235
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 1.07,
+    "raw": 1.73,
+    "clamped": 1.07,
+    "within2sHeadline": 0.702
+   },
+   "costPerReview": 0.696,
+   "wallP50": 164.3,
+   "costSource": ".cache/runs/r5-audio/*.json cost, secs",
+   "generatedAt": "2026-12-11T18:48:48.490Z"
+  },
+  {
+   "variant": "r5-audio",
+   "run": "r5-audio",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 450,
+    "first": 182
+   },
+   "recall": {
+    "all": {
+     "point": 0.329,
+     "lo": 0.242,
+     "hi": 0.444
+    },
+    "first": {
+     "point": 0.358,
+     "lo": 0.237,
+     "hi": 0.54
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.896,
+     "lo": 0.842,
+     "hi": 0.942
+    },
+    "first": {
+     "point": 0.813,
+     "lo": 0.745,
+     "hi": 0.886
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.798,
+     "lo": 0.7,
+     "hi": 0.876
+    },
+    "first": {
+     "point": 0.665,
+     "lo": 0.465,
+     "hi": 0.79
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": 0.233,
+     "lo": 0.186,
+     "hi": 0.287
+    },
+    "first": {
+     "point": 0.192,
+     "lo": 0.151,
+     "hi": 0.253
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 15.758,
+      "lo": 11.906,
+      "hi": 20.698
+     },
+     "first": {
+      "point": 18.986,
+      "lo": 14.134,
+      "hi": 26.345
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 18.202,
+      "lo": 14.403,
+      "hi": 22.798
+     },
+     "first": {
+      "point": 22.695,
+      "lo": 18.71,
+      "hi": 28.918
+     }
+    },
+    "judged": {
+     "all": {
+      "point": 32.312,
+      "lo": 28.242,
+      "hi": 37.415
+     },
+     "first": {
+      "point": 34.514,
+      "lo": 29.374,
+      "hi": 42.235
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 1.73,
+    "raw": 1.73,
+    "clamped": 1.07,
+    "within2sHeadline": 0.596
+   },
+   "costPerReview": 0.696,
+   "wallP50": 164.3,
+   "costSource": ".cache/runs/r5-audio/*.json cost, secs",
+   "generatedAt": "2026-12-11T19:51:36.408Z"
+  },
+  {
+   "variant": "v3-b",
+   "run": "v3-b",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 326,
+    "first": 120
+   },
+   "recall": {
+    "all": {
+     "point": 0.168,
+     "lo": 0.097,
+     "hi": 0.24
+    },
+    "first": {
+     "point": 0.168,
+     "lo": 0.079,
+     "hi": 0.262
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.926,
+     "lo": 0.867,
+     "hi": 0.971
+    },
+    "first": {
+     "point": 0.867,
+     "lo": 0.74,
+     "hi": 0.954
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.794,
+     "lo": 0.678,
+     "hi": 0.884
+    },
+    "first": {
+     "point": 0.617,
+     "lo": 0.41,
+     "hi": 0.772
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 8.554,
+      "lo": 4.788,
+      "hi": 11.977
+     },
+     "first": {
+      "point": 10.07,
+      "lo": 4.536,
+      "hi": 15.179
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 11.851,
+      "lo": 7.954,
+      "hi": 15.542
+     },
+     "first": {
+      "point": 16.32,
+      "lo": 10.85,
+      "hi": 21.753
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 0.805,
+    "raw": 0.805,
+    "clamped": 0.662,
+    "within2sHeadline": 0.833
+   },
+   "costPerReview": 0.225,
+   "wallP50": 43,
+   "costSource": ".cache/runs/v3-b/*.json cost, secs",
+   "generatedAt": "2026-12-11T19:50:05.316Z"
+  },
+  {
+   "variant": "v3-c-more",
+   "run": "v3-c-more",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 570,
+    "first": 220
+   },
+   "recall": {
+    "all": {
+     "point": 0.252,
+     "lo": 0.203,
+     "hi": 0.331
+    },
+    "first": {
+     "point": 0.232,
+     "lo": 0.197,
+     "hi": 0.304
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.937,
+     "lo": 0.902,
+     "hi": 0.966
+    },
+    "first": {
+     "point": 0.9,
+     "lo": 0.818,
+     "hi": 0.947
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.865,
+     "lo": 0.799,
+     "hi": 0.919
+    },
+    "first": {
+     "point": 0.782,
+     "lo": 0.644,
+     "hi": 0.873
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 11.649,
+      "lo": 9.334,
+      "hi": 14.7
+     },
+     "first": {
+      "point": 11.763,
+      "lo": 9.569,
+      "hi": 14.374
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 13.447,
+      "lo": 11.069,
+      "hi": 16.076
+     },
+     "first": {
+      "point": 14.718,
+      "lo": 12.393,
+      "hi": 17.64
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 0.7,
+    "raw": 0.7,
+    "clamped": 0.768,
+    "within2sHeadline": 0.972
+   },
+   "costPerReview": 0.234,
+   "wallP50": 54.7,
+   "costSource": ".cache/runs/v3-c-more/*.json cost, secs",
+   "generatedAt": "2026-12-11T20:04:52.679Z"
+  },
+  {
+   "variant": "v3-c",
+   "run": "v3-c",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 347,
+    "first": 131
+   },
+   "recall": {
+    "all": {
+     "point": 0.189,
+     "lo": 0.129,
+     "hi": 0.289
+    },
+    "first": {
+     "point": 0.168,
+     "lo": 0.127,
+     "hi": 0.28
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.922,
+     "lo": 0.872,
+     "hi": 0.96
+    },
+    "first": {
+     "point": 0.878,
+     "lo": 0.803,
+     "hi": 0.937
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.798,
+     "lo": 0.695,
+     "hi": 0.883
+    },
+    "first": {
+     "point": 0.679,
+     "lo": 0.491,
+     "hi": 0.816
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 9.498,
+      "lo": 6.413,
+      "hi": 13.896
+     },
+     "first": {
+      "point": 9.79,
+      "lo": 7.199,
+      "hi": 14.322
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 12.596,
+      "lo": 9.243,
+      "hi": 16.8
+     },
+     "first": {
+      "point": 14.752,
+      "lo": 11.088,
+      "hi": 18.814
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 0.68,
+    "raw": 0.68,
+    "clamped": 0.715,
+    "within2sHeadline": 0.926
+   },
+   "costPerReview": 0.234,
+   "wallP50": 54.7,
+   "costSource": ".cache/runs/v3-c/*.json cost, secs",
+   "generatedAt": "2026-12-11T19:59:33.190Z"
+  },
+  {
+   "variant": "v3-d",
+   "run": "v3-d",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 398,
+    "first": 158
+   },
+   "recall": {
+    "all": {
+     "point": 0.21,
+     "lo": 0.164,
+     "hi": 0.271
+    },
+    "first": {
+     "point": 0.211,
+     "lo": 0.153,
+     "hi": 0.311
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.925,
+     "lo": 0.887,
+     "hi": 0.958
+    },
+    "first": {
+     "point": 0.873,
+     "lo": 0.805,
+     "hi": 0.928
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.812,
+     "lo": 0.72,
+     "hi": 0.891
+    },
+    "first": {
+     "point": 0.69,
+     "lo": 0.531,
+     "hi": 0.817
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 10.276,
+      "lo": 8.099,
+      "hi": 12.92
+     },
+     "first": {
+      "point": 11.586,
+      "lo": 9.358,
+      "hi": 15.391
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 13.103,
+      "lo": 10.408,
+      "hi": 15.939
+     },
+     "first": {
+      "point": 16.174,
+      "lo": 12.827,
+      "hi": 19.063
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 0.845,
+    "raw": 0.845,
+    "clamped": 0.841,
+    "within2sHeadline": 0.933
+   },
+   "costPerReview": 0.397,
+   "wallP50": 101.6,
+   "costSource": ".cache/runs/v3-d/*.json cost, secs",
+   "generatedAt": "2026-12-11T20:02:14.620Z"
+  },
+  {
+   "variant": "v3-e",
+   "run": "v3-e",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 316,
+    "first": 115
+   },
+   "recall": {
+    "all": {
+     "point": 0.161,
+     "lo": 0.116,
+     "hi": 0.233
+    },
+    "first": {
+     "point": 0.158,
+     "lo": 0.112,
+     "hi": 0.246
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.927,
+     "lo": 0.882,
+     "hi": 0.961
+    },
+    "first": {
+     "point": 0.87,
+     "lo": 0.79,
+     "hi": 0.927
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.804,
+     "lo": 0.713,
+     "hi": 0.882
+    },
+    "first": {
+     "point": 0.678,
+     "lo": 0.539,
+     "hi": 0.813
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 8.253,
+      "lo": 5.941,
+      "hi": 11.348
+     },
+     "first": {
+      "point": 9.577,
+      "lo": 6.914,
+      "hi": 12.91
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 11.339,
+      "lo": 9.02,
+      "hi": 14.014
+     },
+     "first": {
+      "point": 14.359,
+      "lo": 11.191,
+      "hi": 17.627
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 0.72,
+    "raw": 0.72,
+    "clamped": 0.877,
+    "within2sHeadline": 0.739
+   },
+   "costPerReview": 0.216,
+   "wallP50": 94.1,
+   "costSource": ".cache/runs/v3-e/*.json cost, secs",
+   "generatedAt": "2026-12-11T20:02:14.704Z"
+  },
+  {
+   "variant": "v3-f",
+   "run": "v3-f",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 184,
+    "first": 90
+   },
+   "recall": {
+    "all": {
+     "point": 0.091,
+     "lo": 0.042,
+     "hi": 0.148
+    },
+    "first": {
+     "point": 0.116,
+     "lo": 0.065,
+     "hi": 0.22
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.929,
+     "lo": 0.88,
+     "hi": 0.972
+    },
+    "first": {
+     "point": 0.878,
+     "lo": 0.797,
+     "hi": 0.929
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.766,
+     "lo": 0.642,
+     "hi": 0.863
+    },
+    "first": {
+     "point": 0.644,
+     "lo": 0.429,
+     "hi": 0.788
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 5.403,
+      "lo": 2.438,
+      "hi": 8.161
+     },
+     "first": {
+      "point": 7.687,
+      "lo": 4.588,
+      "hi": 11.3
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 9.479,
+      "lo": 6.065,
+      "hi": 12.862
+     },
+     "first": {
+      "point": 13.52,
+      "lo": 10.753,
+      "hi": 18.129
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 0.85,
+    "raw": 0.85,
+    "clamped": 0.802,
+    "within2sHeadline": 0.846
+   },
+   "costPerReview": 0.098,
+   "wallP50": 58.6,
+   "costSource": ".cache/runs/v3-f/*.json cost, secs",
+   "generatedAt": "2026-12-11T20:07:27.399Z"
+  },
+  {
+   "variant": "v3-g",
+   "run": "v3-g",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 394,
+    "first": 154
+   },
+   "recall": {
+    "all": {
+     "point": 0.147,
+     "lo": 0.104,
+     "hi": 0.204
+    },
+    "first": {
+     "point": 0.126,
+     "lo": 0.075,
+     "hi": 0.182
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.947,
+     "lo": 0.913,
+     "hi": 0.974
+    },
+    "first": {
+     "point": 0.922,
+     "lo": 0.863,
+     "hi": 0.971
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.845,
+     "lo": 0.774,
+     "hi": 0.907
+    },
+    "first": {
+     "point": 0.76,
+     "lo": 0.66,
+     "hi": 0.866
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 7.207,
+      "lo": 4.961,
+      "hi": 9.819
+     },
+     "first": {
+      "point": 7.001,
+      "lo": 4,
+      "hi": 9.477
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 9.745,
+      "lo": 6.904,
+      "hi": 12.7
+     },
+     "first": {
+      "point": 11.059,
+      "lo": 6.833,
+      "hi": 14.615
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 0.68,
+    "raw": 0.68,
+    "clamped": 0.828,
+    "within2sHeadline": 0.905
+   },
+   "costPerReview": 0,
+   "wallP50": 12,
+   "costSource": ".cache/runs/v3-g/*.json cost, secs",
+   "generatedAt": "2026-12-11T20:10:51.865Z"
+  },
+  {
+   "variant": "v3-h",
+   "run": "v3-h",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 394,
+    "first": 154
+   },
+   "recall": {
+    "all": {
+     "point": 0.217,
+     "lo": 0.161,
+     "hi": 0.31
+    },
+    "first": {
+     "point": 0.179,
+     "lo": 0.133,
+     "hi": 0.259
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.921,
+     "lo": 0.877,
+     "hi": 0.957
+    },
+    "first": {
+     "point": 0.89,
+     "lo": 0.823,
+     "hi": 0.942
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.81,
+     "lo": 0.73,
+     "hi": 0.882
+    },
+    "first": {
+     "point": 0.714,
+     "lo": 0.559,
+     "hi": 0.817
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 10.638,
+      "lo": 8.004,
+      "hi": 14.608
+     },
+     "first": {
+      "point": 9.918,
+      "lo": 7.333,
+      "hi": 12.841
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 13.43,
+      "lo": 10.638,
+      "hi": 16.993
+     },
+     "first": {
+      "point": 14.301,
+      "lo": 11.5,
+      "hi": 17.257
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 1.03,
+    "raw": 1.03,
+    "clamped": 0.755,
+    "within2sHeadline": 0.903
+   },
+   "costPerReview": 0.234,
+   "wallP50": 54.7,
+   "costSource": "same model calls as v3-c (re-merged from the call cache); cost and time are v3-c's",
+   "generatedAt": "2026-12-11T20:13:45.733Z"
+  },
+  {
+   "variant": "v3-i",
+   "run": "v3-i",
+   "matches": "maj",
+   "ceiling": null,
+   "timecode": "raw",
+   "aiNotes": {
+    "all": 398,
+    "first": 158
+   },
+   "recall": {
+    "all": {
+     "point": 0.189,
+     "lo": 0.128,
+     "hi": 0.284
+    },
+    "first": {
+     "point": 0.179,
+     "lo": 0.115,
+     "hi": 0.311
+    }
+   },
+   "fpStrict": {
+    "all": {
+     "point": 0.932,
+     "lo": 0.894,
+     "hi": 0.964
+    },
+    "first": {
+     "point": 0.892,
+     "lo": 0.818,
+     "hi": 0.943
+    }
+   },
+   "fpLenient": {
+    "all": {
+     "point": 0.807,
+     "lo": 0.709,
+     "hi": 0.891
+    },
+    "first": {
+     "point": 0.69,
+     "lo": 0.508,
+     "hi": 0.83
+    }
+   },
+   "fpJudged": {
+    "all": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    },
+    "first": {
+     "point": null,
+     "lo": null,
+     "hi": null
+    }
+   },
+   "S": {
+    "strict": {
+     "all": {
+      "point": 9.248,
+      "lo": 6.214,
+      "hi": 13.312
+     },
+     "first": {
+      "point": 9.848,
+      "lo": 6.201,
+      "hi": 15.391
+     }
+    },
+    "lenient": {
+     "all": {
+      "point": 12.389,
+      "lo": 9.274,
+      "hi": 15.902
+     },
+     "first": {
+      "point": 14.911,
+      "lo": 11.726,
+      "hi": 18.625
+     }
+    },
+    "judged": {
+     "all": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     },
+     "first": {
+      "point": null,
+      "lo": null,
+      "hi": null
+     }
+    }
+   },
+   "timecodeMedian": {
+    "headline": 0.77,
+    "raw": 0.77,
+    "clamped": 0.76,
+    "within2sHeadline": 0.889
+   },
+   "costPerReview": 0,
+   "wallP50": 12.2,
+   "costSource": ".cache/runs/v3-i/*.json cost, secs",
+   "generatedAt": "2026-12-11T20:17:24.159Z"
+  }
+ ]
 }

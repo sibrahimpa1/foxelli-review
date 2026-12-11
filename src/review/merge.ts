@@ -23,11 +23,10 @@ export function merge(o: {
     ...o.views.flatMap((v) => v.notes.filter((n) => Number.isFinite(n.t) && n.text.trim()).map((n): Cand => ({ ...n, t: Math.min(Math.max(0, n.t), o.duration - 0.05), source: v.source }))),
   ].sort((a, b) => a.t - b.t);
 
-  // Audio-view notes are the least reliable source (6% matched a strategist note). They count only when a
-  // measurement or a picture view raised a sound problem within 2 s; otherwise they go to "more".
-  const backsAudio = (c: Cand) => cands.some((x) => x !== c && x.source !== "audio" && KIND_TO_CATEGORY[x.kind] === "Audio" && Math.abs(x.t - c.t) <= 2);
-  const held: Cand[] = [];
-  const pool = cands.filter((c) => (c.source === "audio" && !backsAudio(c) ? (held.push(c), false) : true));
+  // Every view's notes compete for the review on equal terms. An earlier gate held back audio-view notes without a
+  // second source; on the 12 example cuts the held notes matched a strategist note more often (13.5%) than the
+  // notes it kept (6%), so it was removed.
+  const pool = cands;
 
   const cluster = (list: Cand[]) => {
     const out: Cluster[] = [];
@@ -58,12 +57,15 @@ export function merge(o: {
     };
   };
 
-  // Measured findings alone are not strategist notes: on the 12 example cuts, 289 detector findings had a
-  // matching sound or freeze note 3 times (AI shots are often near-static; music swells at cuts). They reach
-  // the review only when a model view raised the same problem; otherwise they stay in "more" as evidence.
+  // Measured sound problems (volume jumps, cut-off lines, dead air) and picture defects (freezes, black frames)
+  // fill the room the views leave under the ceiling: on the example cuts they matched a strategist note as often as model
+  // notes did (7% against 6%). Long holds and flash shots stay in "more": none of 24 matched.
   const all = cluster(pool);
-  const detectorOnly = all.filter((k) => k.sources.size === 1 && k.rep.source === "detector");
+  const detectorOnly = all.filter((k) => k.sources.size === 1 && k.rep.source === "detector" && !["voice-audio", "ai-artifact"].includes(k.rep.kind));
+  // a measurement no view mentioned fills only the room the views leave under the ceiling
+  const measuredOnly = (k: Cluster) => (k.sources.size === 1 && k.rep.source === "detector" ? 1 : 0);
   const ranked = all.filter((k) => !detectorOnly.includes(k)).sort((a, b) =>
+    measuredOnly(a) - measuredOnly(b) ||
     b.sources.size - a.sources.size ||
     (a.severity === "critical" ? 0 : 1) - (b.severity === "critical" ? 0 : 1) ||
     PRIORITY[a.rep.source] - PRIORITY[b.rep.source] || a.rep.t - b.rep.t);
@@ -75,17 +77,17 @@ export function merge(o: {
   for (const k of keep) if (k.severity === "critical" && ++crit > allowed) k.severity = "minor";
 
   const notes = keep.map(toNote).sort((a, b) => a.t - b.t);
-  const more = [...ranked.slice(ceiling), ...detectorOnly, ...cluster(held)].map((k, i) => toNote(k, i + 1000)).sort((a, b) => a.t - b.t);
+  const more = [...ranked.slice(ceiling), ...detectorOnly].map((k, i) => toNote(k, i + 1000)).sort((a, b) => a.t - b.t);
   notes.forEach((n, i) => (n.id = `n${i + 1}`));
   more.forEach((n, i) => (n.id = `m${i + 1}`));
   return { notes, more };
 }
 
-// The brief asks for one sentence. Keep the first sentence; cut at 30 words as a last resort.
+// The brief asks for one sentence. Keep the first sentence; cut at 40 words as a last resort.
 export function oneSentence(s: string) {
   const clean = s.replace(/\s+/g, " ").replace(/^[-•\s]+/, "").trim();
   const first = clean.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? clean;
   const words = first.split(" ");
-  const out = words.length > 30 ? words.slice(0, 30).join(" ").replace(/[,;:]$/, "") + "." : first;
+  const out = words.length > 40 ? words.slice(0, 40).join(" ").replace(/[,;:]$/, "") + "." : first;
   return out.charAt(0).toUpperCase() + out.slice(1);
 }

@@ -47,11 +47,14 @@ test("detectors: volume jump at a cut, freeze, black frames, long shot; nothing 
   assert.equal(quiet.filter((x) => x.why.includes("LU")).length, 0);
 });
 
-test("merge: clusters across views, gates audio notes, keeps detector-only findings out, clamps, caps", () => {
+test("merge: clusters across views, admits audio notes and measured defects, keeps long holds out, clamps, caps", () => {
   const shots = [10, 20, 30, 40, 50];
   const r = merge({
     duration: 60, shots,
-    findings: [{ t: 33, kind: "voice-audio", severity: "critical", text: "Volume jumps up by 12 LU at this cut.", fix: "", why: "measured +12 LU at the cut", frames: [33] }],
+    findings: [
+      { t: 33, kind: "voice-audio", severity: "critical", text: "Volume jumps up by 12 LU at this cut.", fix: "", why: "measured +12 LU at the cut", frames: [33] },
+      { t: 0, kind: "pacing", severity: "minor", text: "This shot holds for 10 s.", fix: "", why: "measured 10 s shot", frames: [0] },
+    ],
     views: [
       { source: "watch", notes: [note(10, "character", "Her hair changes colour between shots."), note(25, "voice-audio", "Line is too quiet.")] },
       { source: "shots", notes: [note(11, "character", "Hair colour changes from blonde to brown."), note(40, "story-beat", "Ending does not land.", "critical")] },
@@ -64,9 +67,10 @@ test("merge: clusters across views, gates audio notes, keeps detector-only findi
   // placed up to 1.5 s after the notes' time, never past halfway to the next cut (20 s)
   assert.ok(hair.t >= 10 && hair.t <= 15, `clamped into the shot, got ${hair.t}`);
   assert.ok(r.notes.some((n) => n.t >= 25 && n.category === "Audio" && n.sources.includes("audio")), "audio note backed by a picture view is kept");
-  assert.ok(r.more.some((n) => n.text.startsWith("Robotic")), "unbacked audio note goes to more");
-  assert.ok(r.more.some((n) => n.why.startsWith("measured")), "detector-only finding goes to more");
-  assert.ok(r.notes.every((n) => n.text.split(" ").length <= 30));
+  assert.ok(r.notes.some((n) => n.text.startsWith("Robotic")), "an audio-view note on its own is kept");
+  assert.ok(r.notes.some((n) => n.why === "measured +12 LU at the cut"), "a measured sound defect is kept");
+  assert.ok(r.more.some((n) => n.why === "measured 10 s shot"), "a measured long hold goes to more");
+  assert.ok(r.notes.every((n) => n.text.split(" ").length <= 40));
   // ceiling and critical cap
   const many = merge({ duration: 30, shots: [], findings: [], views: [{ source: "watch", notes: Array.from({ length: 20 }, (_, i) => note(i * 1.5, i % 2 ? "pacing" : "clarity", `Note ${i}.`, "critical")) }] });
   assert.equal(many.notes.length, 6); // 30 s / 5 s
@@ -74,9 +78,9 @@ test("merge: clusters across views, gates audio notes, keeps detector-only findi
   assert.equal(many.notes.length + many.more.length, 20);
 });
 
-test("oneSentence keeps the first sentence and at most 30 words", () => {
+test("oneSentence keeps the first sentence and at most 40 words", () => {
   assert.equal(oneSentence("cut the hold. then fix the VO."), "Cut the hold.");
-  assert.equal(oneSentence(Array(40).fill("word").join(" ")).split(" ").length, 30);
+  assert.equal(oneSentence(Array(50).fill("word").join(" ")).split(" ").length, 40);
 });
 
 test("probe refuses files over the duration limit, non-video files and playlists renamed .mp4", async () => {
@@ -178,8 +182,7 @@ test("end to end: a failing model degrades to a partial result instead of throwi
   try {
     const r = await reviewEpisode(testVideo(), { apiKey: "test" });
     assert.ok(r.partial.length >= 2);
-    assert.equal(r.notes.length, 0);
-    assert.ok(r.more.length >= 1, "measurements stay available");
+    assert.ok(r.notes.length >= 1 && r.notes.every((n) => n.sources.join() === "detector"), "measured defects still make a review");
     assert.ok(r.views.every((v) => !v.ok && !/https?:/.test(v.error ?? "")));
   } finally { fake.restore(); }
 });
