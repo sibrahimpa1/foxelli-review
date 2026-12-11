@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { FFMPEG, FFPROBE, FONT, prepare, probe } from "@/review/media.ts";
 import { PIPELINE_VERSION } from "@/review/config.ts";
 import { USE_BLOB } from "@/review/storage.ts";
+import { GUIDE_SOURCE } from "@/review/guides.ts";
 
 const run = promisify(execFile);
 let last: { at: number; body: Record<string, unknown> } | null = null;
@@ -14,7 +15,7 @@ let last: { at: number; body: Record<string, unknown> } | null = null;
 // on a 2 s generated clip. Cached for 10 minutes per instance so it cannot be used to burn CPU.
 export async function GET() {
   if (last && Date.now() - last.at < 600_000) return Response.json(last.body);
-  const body: Record<string, unknown> = { version: PIPELINE_VERSION, storage: USE_BLOB ? "blob" : "disk", modelKey: Boolean(process.env.OPENROUTER_API_KEY) };
+  const body: Record<string, unknown> = { version: PIPELINE_VERSION, storage: USE_BLOB ? "blob" : "disk", modelKey: Boolean(process.env.OPENROUTER_API_KEY), guide: GUIDE_SOURCE };
   const dir = await mkdtemp(join(tmpdir(), "health-"));
   try {
     await stat(FONT);

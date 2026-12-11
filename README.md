@@ -130,7 +130,7 @@ pnpm check                   # lint, types and 10 tests; needs no key and no foo
 | `src/review/pipeline.ts` | `reviewEpisode(file)`: the whole review, with streamed progress and a partial result when a pass fails |
 | `src/review/merge.ts` | Clustering, the critical cap and timecode placement |
 | `src/review/storage.ts`, `guard.ts` | Private Blob or disk storage, the review list, daily and hourly limits |
-| `src/review/guides/` | House guides distilled from the example notes, one per held-out series |
+| `src/review/guides/` | The house guide: what the strategists check and how they write, distilled from the example notes |
 | `src/app`, `src/components` | Pages, API routes and the review screen |
 | `src/proxy.ts`, `src/lib/auth.ts` | The password gate in front of everything |
 | `tests/` | Unit tests and an end-to-end run on a generated video with a fake model |
@@ -199,4 +199,9 @@ The code was written with AI coding assistants. I set the direction, decided wha
 - **Limits live in code, not in prompts:** cost, calls, time, input checks and the output schema.
 - **The output was watched.** Flagged moments were checked against the video in the app, and the review screen was changed after use.
 
-The episodes and the strategists' notes are Foxelli's internal material and are not in this repo. To rerun the scoring, put the notes at `evals/real-notes.json` and the episodes in `../data`.
+## What is not in this repo
+
+The episodes and the strategists' notes are Foxelli's internal material, so they are not here.
+
+- **Notes and episodes:** to rerun the scoring, put the notes at `evals/real-notes.json` and the episodes in `../data`.
+- **The guide:** the numbers above were measured with guides that quote the strategists' notes, one per series, each built from the other three. Those files live in `src/review/guides/private/`, which is not committed; the live app uses them. `src/review/guides/house-guide.md` is the live guide with every quote and example reworded, and it is what a fresh clone runs on. `/api/health` reports which one is loaded (`guide: measured` or `public`). The reworded guide has not been measured on the 12 cuts.

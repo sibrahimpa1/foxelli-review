@@ -53,3 +53,6 @@ next-env.d.ts
 
 # Foxelli strategist notes: internal material, needed only to rerun the scoring
 /evals/real-notes.json
+
+# The guides that quote the strategist notes: used by the live deployment and the evals, never committed
+/src/review/guides/private
