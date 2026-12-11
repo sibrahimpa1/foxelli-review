@@ -47,7 +47,7 @@ test("detectors: volume jump at a cut, freeze, black frames, long shot; nothing 
   assert.equal(quiet.filter((x) => x.why.includes("LU")).length, 0);
 });
 
-test("merge: clusters across views, keeps weak single-source notes out, admits critical measured defects, clamps, caps", () => {
+test("merge: clusters across views, admits audio notes and measured defects, keeps long holds out, clamps, caps", () => {
   const shots = [10, 20, 30, 40, 50];
   const r = merge({
     duration: 60, shots,
@@ -67,7 +67,7 @@ test("merge: clusters across views, keeps weak single-source notes out, admits c
   // placed up to 1.5 s after the notes' time, never past halfway to the next cut (20 s)
   assert.ok(hair.t >= 10 && hair.t <= 15, `clamped into the shot, got ${hair.t}`);
   assert.ok(r.notes.some((n) => n.t >= 25 && n.category === "Audio" && n.sources.includes("audio")), "audio note backed by a picture view is kept");
-  assert.ok(r.more.some((n) => n.text.startsWith("Robotic")), "a sound note from one view alone goes to more");
+  assert.ok(r.notes.some((n) => n.text.startsWith("Robotic")), "an audio-view note on its own is kept");
   assert.ok(r.notes.some((n) => n.why === "measured +12 LU at the cut"), "a critical measured sound defect is kept");
   assert.ok(r.more.some((n) => n.why === "measured 10 s shot"), "a measured long hold goes to more");
   assert.ok(r.notes.every((n) => n.text.split(" ").length <= 40));

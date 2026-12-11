@@ -4,7 +4,9 @@
 // ordering is simple on purpose: agreement between views, then severity, then source.
 import { SHAPE } from "./config.ts";
 const SAME_SHOT = process.env.REVIEW_SAME_SHOT !== "off";
-const RULES = process.env.REVIEW_NOTE_RULES !== "off";
+// Off by default: on the test cut the rules took 8 notes out of 63 and the judge then matched 13-14 strategist notes
+// instead of 16 (three judgings each), so they cut found issues as fast as they cut notes.
+const RULES = process.env.REVIEW_NOTE_RULES === "on";
 import { KIND_TO_CATEGORY, tc, type Kind, type Note, type Severity, type Source, type ViewNote } from "./schema.ts";
 import type { Finding } from "./detectors.ts";
 
@@ -24,7 +26,7 @@ export function merge(o: {
   const cands: Cand[] = [
     ...o.findings.map((f): Cand => ({ ...f, source: "detector" })),
     ...o.views.flatMap((v) => v.notes.filter((n) => Number.isFinite(n.t) && n.text.trim()).map((n): Cand => ({ ...n, t: Math.min(Math.max(0, n.t), o.duration - 0.05), source: v.source }))),
-  ].sort((a, b) => a.t - b.t);
+  ].sort((a, b) => a.t - b.t || PRIORITY[a.source] - PRIORITY[b.source] || a.text.localeCompare(b.text));
 
   // Every view's notes compete for the review on equal terms. An earlier gate held back audio-view notes without a
   // second source; on the 12 example cuts the held notes matched a strategist note more often (13.5%) than the
@@ -46,7 +48,9 @@ export function merge(o: {
       hit.members.push(c);
       hit.sources.add(c.source);
       if (c.severity === "critical") hit.severity = "critical";
-      if (PRIORITY[c.source] < PRIORITY[hit.rep.source]) hit.rep = c;
+      // equal sources (the two shot passes): the fuller sentence represents the cluster, so the result does not
+      // depend on which call finished first
+      if (PRIORITY[c.source] < PRIORITY[hit.rep.source] || (PRIORITY[c.source] === PRIORITY[hit.rep.source] && c.text.length > hit.rep.text.length)) hit.rep = c;
     }
     return out;
   };
@@ -66,12 +70,13 @@ export function merge(o: {
     };
   };
 
-  // Three rules keep weak notes out of the review (they go to "more"). They come from 351 notes on four test cuts,
-  // where they removed a third of the notes and 2 of the 45 that matched a strategist note:
+  // Two rules keep weak notes out of the review (they go to "more"). On 351 notes from four test cuts they removed
+  // a quarter of the notes and 1 of the 45 that matched a strategist note:
   // 1. a measurement no view mentions stays out unless it is critical (cut-off line, black frames, long freeze,
   //    large volume jump); a note from the sound-only view alone stays out (0 of 52 matched);
-  // 2. a sound note needs two sources (3% of sound notes matched);
-  // 3. a minor picture nitpick (AI look, framing, on-screen text) from a single view stays out (5% matched).
+  // 2. a sound note needs two sources (3% of sound notes matched).
+  // A third rule (minor picture nitpicks from one view) was tried and dropped: it removed a note on a fake-looking
+  // ghost that the strategist had also written.
   const all = cluster(pool);
   const weak = (k: Cluster) => {
     if (!RULES) return k.sources.size === 1 && k.rep.source === "detector" && !["voice-audio", "ai-artifact"].includes(k.rep.kind);
@@ -80,7 +85,7 @@ export function merge(o: {
     if (hardDefect) return false;
     if (single && (src === "detector" || src === "audio")) return true;
     if (k.rep.kind === "voice-audio" && single) return true;
-    return single && k.severity === "minor" && src !== "slowed" && ["ai-artifact", "composition", "on-screen-text"].includes(k.rep.kind);
+    return false;
   };
   const detectorOnly = all.filter(weak);
   // a measurement no view mentioned fills only the room the views leave under the ceiling
