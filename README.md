@@ -117,7 +117,7 @@ pnpm dev                     # http://localhost:3000; files stay on disk under .
 pnpm check                   # lint, types and 10 tests; needs no key and no footage
 ```
 
-`node scripts/set-password.ts` prints a `SITE_PASSWORD_HASH` for a password you choose. On Vercel, link a private Blob store and the app uses it instead of the disk.
+`node scripts/set-password.ts` prints a `SITE_PASSWORD_HASH` for a password you choose. On Vercel, link a private Blob store and the app uses it instead of the disk. The live app is a Vercel project connected to this repository: a push to `main` deploys it.
 
 ## Repository
 
