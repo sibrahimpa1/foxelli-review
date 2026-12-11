@@ -27,7 +27,7 @@ export async function GET() {
     body.ok = true;
   } catch (e) {
     body.ok = false;
-    body.media = { ok: false, error: (e as Error).message.slice(0, 200), ffmpeg: FFMPEG.split("/").slice(-2).join("/"), ffprobe: FFPROBE.split("/").slice(-2).join("/") };
+    body.media = { ok: false, error: (e as Error).message.slice(0, 400), ffmpeg: FFMPEG.split("/").slice(-2).join("/"), ffprobe: FFPROBE.split("/").slice(-2).join("/") };
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

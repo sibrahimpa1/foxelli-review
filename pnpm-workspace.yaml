@@ -1,4 +1,5 @@
 allowBuilds:
   ffmpeg-static: true
+  ffmpeg-linux: true
   sharp: false
   unrs-resolver: false

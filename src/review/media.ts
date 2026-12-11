@@ -9,7 +9,9 @@ import { LIMITS, SHAPE } from "./config.ts";
 import type { Signals } from "./schema.ts";
 
 const require = createRequire(import.meta.url);
-export const FFMPEG: string = process.env.FFMPEG_PATH || require("ffmpeg-static");
+// Linux (Vercel, Docker) uses ffmpeg-static 4.4.1, whose Linux build has drawtext (freetype); the 6.x Linux
+// build does not, and the timecode bar the model reads is drawn with drawtext.
+export const FFMPEG: string = process.env.FFMPEG_PATH || (process.platform === "linux" ? require("ffmpeg-linux") : require("ffmpeg-static"));
 // ffprobe-static's macOS arm64 binary is x86-only, so local macOS runs use the system ffprobe.
 export const FFPROBE: string = process.env.FFPROBE_PATH || (process.platform === "darwin" ? "ffprobe" : require("ffprobe-static").path);
 export const FONT = process.env.REVIEW_FONT || join(process.cwd(), "src/review/assets/Geist-Regular.ttf");
@@ -25,7 +27,11 @@ export class ReviewRefused extends Error {
 function run(bin: string, args: string[], timeoutMs: number): Promise<{ stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
     execFile(bin, args, { timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024, killSignal: "SIGKILL" }, (err, stdout, stderr) => {
-      if (err) reject(Object.assign(new Error(`${bin.split("/").pop()} failed: ${String(stderr || err.message).slice(-400)}`), { stderr }));
+      if (err) {
+        // ffmpeg echoes the whole filter graph; keep the lines that say what went wrong
+        const why = String(stderr || err.message).split("\n").filter((l) => /error|no such|cannot|invalid|not found|unable/i.test(l)).slice(-3).join(" | ");
+        reject(Object.assign(new Error(`${bin.split("/").pop()} failed: ${(why || String(stderr || err.message).slice(-300)).slice(0, 300)}`), { stderr }));
+      }
       else resolve({ stdout, stderr });
     });
   });
