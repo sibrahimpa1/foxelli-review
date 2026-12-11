@@ -64,7 +64,7 @@
 .rv-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-sm) var(--space-lg); padding: var(--space-md) var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); min-width: 0; }
 .rv-title { display: grid; gap: var(--space-2xs); min-width: 0; }
 .rv-head h1 { font-size: var(--text-3xl); font-weight: 200; text-transform: uppercase; max-width: none; overflow-wrap: anywhere; }
-.rv-head h1:focus-visible { outline-offset: 4px; }
+.rv-head h1:focus-visible { outline: none; } /* focus lands here after a run so a screen reader starts at the title; it is not a control */
 .rv-facts { display: flex; flex-wrap: wrap; gap: var(--space-3xs) var(--space-md); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .rv-facts span + span::before { content: "·"; margin-right: var(--space-md); color: var(--color-rule); }
 .rv-partial { color: var(--color-error); }

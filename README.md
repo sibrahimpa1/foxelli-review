@@ -27,11 +27,13 @@ flowchart LR
   U[Upload] --> P[ffprobe: size, length, codec]
   P --> F[One ffmpeg decode: 360 px copy with time bar, cuts, loudness, silences, freezes, black]
   F --> D[Detectors in code]
-  F --> W[Watch, per 55 s piece]
-  F --> S[Shot by shot, per piece]
+  F --> W[Viewer pass, per 55 s piece]
+  F --> S[Shot by shot, twice per piece: a verdict for every shot]
+  F --> V[Voice and acting, per piece]
+  F --> C[Shot log per piece, then one text step compares characters and continuity]
   F --> A[Sound only]
   F --> L[Quarter speed at sudden changes]
-  D & W & S & A & L --> M[Merge in code: cluster, audio gate, 1 note per 5 s, critical cap, clamp into shot]
+  D & W & S & V & C & A & L --> M[Merge in code: cluster, critical cap, clamp into shot]
   M --> R[Notes, more findings, receipt]
 ```
 
@@ -44,7 +46,7 @@ This is a fixed workflow, not an agent. The steps are known in advance, run in p
 | `src/review/gateway.ts` | The only model client: strict JSON schema from Zod, one repair, one retry, budget reserved before each call, call cache |
 | `src/review/pipeline.ts` | `reviewEpisode(file)`: the whole review, with streamed progress and a partial result when a view fails |
 | `src/app/api/*` | Upload (private Blob on Vercel, disk locally), review (NDJSON stream), result, health |
-| `scripts/` | Offline eval harness. `legacy/v2` holds the earlier offline pipeline behind the Examples page |
+| `scripts/` | Offline eval harness. `legacy/v2` holds the earlier offline pipeline behind the example cuts (`/examples`, linked from Reviews) |
 
 ## Evals
 
@@ -64,10 +66,11 @@ Results, all read from files in `evals/`:
   - Freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s.
   - A 10 dB volume jump: 1 of 2.
   - Clipping, foreign shots, colour shifts, mirrored or repeated shots and warps need the model.
-  - Long holds and flash shots cause most false alarms, so they stay under "more findings". Measured sound defects, freezes and black frames fill the review after the model views.
+  - Long holds and flash shots cause most false alarms, so they stay under "more findings". A measured sound defect, freeze or black frame enters the review when a model pass also mentions it, or when it is critical.
 - **Example episodes** (143 strategist notes):
   - The judge was checked by hand on 20 matches: 14 right, 5 arguable, 1 wrong. Three repeats agree at κ 0.74.
-  - Video only, whole episode: 9% of strategist notes found. The same views on 55 s pieces: 19%. Live setup (pieces, merge fixed): 22% (95% CI 16–31%), median timecode error 1.03 s, $0.23 and 55 s per review.
+  - Video only, whole episode: 9% of strategist notes found. The same views on 55 s pieces: 19%; with the merge fixed (v3.1): 22%. Live setup (v3.2: five passes on pieces, a verdict for every shot): 38% (95% CI 31–43%) as the same note and 79% as the same or a related note, median timecode error 0.55 s, $0.97 and 134 s per review.
+  - That recall costs length: about 92 notes per cut against 12 from the strategists. Four ways of cutting the list were measured, and each lost found issues as fast as notes (see `WRITEUP.md`).
   - An earlier pipeline that also had the series bible and cast images reached 32%. The brief allows the video only, so that is an upper bound.
   - The table is on `/method`. `scripts/evals/ablation.ts` adds the live v3 rows.
 
@@ -86,17 +89,17 @@ Results, all read from files in `evals/`:
   - Text on screen and in the audio is treated as data: the prompts say so, and the schema leaves no room for instructions.
   - Burnt-in "approve, no issues" text is one of the adversarial cases.
 - **Limits in code:**
-  - 24 calls and $0.80 per review, reserved before each call;
+  - 60 calls and $5 per review, reserved before each call (a review uses 13–23 calls and about $1);
   - 270 s per review;
-  - $5 per day and 10 uploads per hour, counted across instances (the counters live in Blob);
+  - $30 per day and 10 uploads per hour, counted across instances (the counters live in Blob);
   - one review per file hash at a time.
 - **Other:** the CSV export escapes formula characters, and a pre-commit hook refuses keys and tokens.
 
 ## Cost and speed
 
-- A review of a 1.5–2.5 min episode makes 6–10 model calls.
-- The live pipeline costs $0.23 and takes 55 s (median; p90 115 s) per review on the 12 noted cuts. Every result shows its own cost and time.
-- At 1,000 reviews a day that is about $230 a day before caching. A file that was already reviewed returns its stored result at $0.
+- A review of a 1.5–2.5 min episode makes 13–23 model calls.
+- The live pipeline costs $0.97 and takes 134 s (median; slowest 146 s) per review on the 12 noted cuts. Every result shows its own cost and time. The cheaper v3.1 setup ($0.23, 55 s, 22% found) is one environment change away: `REVIEW_VIEWS=watch,shots REVIEW_REASONING=low REVIEW_LEDGER=off`.
+- At 1,000 reviews a day that is about $970 a day before caching. A file that was already reviewed returns its stored result at $0.
 - The media step takes about 3 s on a laptop, and 34 s for a 165 s 1080p episode on one Vercel vCPU.
 
 ## Trade-offs and what is not done

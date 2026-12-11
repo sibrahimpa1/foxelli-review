@@ -5026,9 +5026,9 @@
     "clamped": 0.726,
     "within2sHeadline": 0.852
    },
-   "costPerReview": 0.891,
-   "wallP50": 130.2,
-   "costSource": ".cache/runs/v32/*.json cost, secs",
+   "costPerReview": 0.971,
+   "wallP50": 134,
+   "costSource": ".cache/v3/runs/v32/*.json, the 11 fresh reviews (one cut was served from the result cache at $0 and is left out)",
    "generatedAt": "2026-12-11T22:29:16.354Z"
   },
   {

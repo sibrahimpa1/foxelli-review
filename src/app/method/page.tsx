@@ -91,6 +91,7 @@ export default function Method() {
             ))}
           </tbody>
         </table></div>
+        <p className="small muted" style={{ maxWidth: "72ch" }}>The live setup finds more because it answers for every shot, and it writes about 92 notes per cut where the strategists wrote 12. A second model checking each note, rules against weak notes and a limit on notes per second were each measured on one cut: every one removed found issues as fast as it removed notes, so the list stays whole and the review screen groups it by shot and can show critical notes alone.</p>
       </section>
 
       <section className="section" aria-labelledby="bench">
@@ -104,7 +105,7 @@ export default function Method() {
             ))}
           </tbody>
         </table></div>
-        <p className="small muted">False alarms from the measurements: {bench.withMore.falseAlarmsPerMin.toFixed(1)} per minute outside the defects, which is why measurements alone never enter the review.</p>
+        <p className="small muted">False alarms from the measurements: {bench.withMore.falseAlarmsPerMin.toFixed(1)} per minute outside the defects, which is why a measurement enters the review only when a model pass also mentions it, or when it is critical.</p>
       </section>
 
       <section className="section" aria-labelledby="cases">

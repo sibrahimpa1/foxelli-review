@@ -19,18 +19,20 @@ The design is a fixed workflow. Code measures, the model watches and words, and 
 
    This takes about 3 s on a laptop and 34 s on one Vercel vCPU, at $0.
 2. **Detectors** turn the measurements into exact findings: volume jumps at or inside a shot, sound cut off mid-line, dead air, freezes, black frames, flash shots. Text in the video cannot argue with them.
-3. **Model views**, run in parallel:
-   - **Watch:** the episode as a viewer would see it, in 55 s pieces that overlap by 5 s. The pieces address the drop in the middle of the episode.
-   - **Shot by shot:** the same pieces again, against a strategist checklist.
-   - **Sound only:** the soundtrack with the measured silences. Every line is transcribed, and notes cover delivery, timing and mix.
-   - **Quarter speed:** up to six of the sudden changes, replayed at quarter speed with the original time burnt in, so a 3-frame glitch becomes 12 frames.
+3. **Model passes**, run in parallel on 55 s pieces that overlap by 5 s (the pieces address the drop in the middle of the episode):
+   - **Viewer pass:** the piece as a viewer would see it.
+   - **Shot by shot, twice:** every shot gets a verdict on clarity, framing, timing, purpose and look. Answering for each shot, instead of listing whatever stands out, is what raised recall most; the second pass runs at a higher temperature and finds different shots.
+   - **Voice and acting:** delivery, lip sync and performance.
+   - **Characters and continuity:** the model first writes down, shot by shot, who is on screen, what they wear, the place, the light and the props. A text-only step then reads that log for the whole episode and reports what changed without a reason.
+   - **Sound only** (whole episode): every line transcribed, with notes on delivery, timing and mix.
+   - **Quarter speed:** up to six of the sudden changes, replayed slowly with the original time burnt in, so a 3-frame glitch becomes 12 frames.
 
    The model reads timecodes from the bar, not from its own clock.
 4. **Merge in code:**
-   - Notes of one category within 2 s become one note, and the number of views that agree is recorded.
-   - The review holds at most one note per 5 s, and critical notes are capped at 20%.
-   - Each timecode is moved into the shot it is about.
-   - Everything cut stays visible under "more findings", outside the review and the export.
+   - Notes of one category within 2 s become one note, and so do two notes within 1 s that say the same thing under different categories. The number of passes that agree is recorded.
+   - A measurement no pass mentions stays out of the review unless it is critical.
+   - Critical notes are capped at 20%, and each timecode is moved into the shot it is about.
+   - Everything left out stays visible under "more findings", outside the review and the export.
 
 The house guide that tells the model what strategists care about is distilled from the example notes. For evaluation, each series is reviewed with a guide built only from the other three series.
 
@@ -43,38 +45,49 @@ All numbers are measured on 12 cuts with 143 strategist notes. A model judge dec
 | Watch + shot-by-shot + sound, whole episode | 9% (4–15) | 0.85 s | $0.10 | 59 s |
 | Same views on 55 s pieces | 19% (13–29) | 0.68 s | $0.23 | 55 s |
 | Pieces, medium reasoning | 21% (16–27) | 0.84 s | $0.40 | 102 s |
-| **Pieces, merge fixed (live)** | **22% (16–31)** | 1.03 s | $0.23 | 55 s |
+| Pieces, merge fixed (v3.1) | 22% (16–31) | 1.03 s | $0.23 | 55 s |
+| **Pieces, five passes, per-shot verdicts (live, v3.2)** | **38% (31–43)** | 0.55 s | $0.97 | 134 s |
 | Earlier, with bible and cast images: three passes + sound | 32% (23–42) | 1.06 s | $0.70 | 164 s |
 
-Pieces flatten the middle drop: the live setup finds 21% of the notes in the middle three fifths and 24% at the ends. Medium reasoning cost 70% more and added nothing beyond noise, so the live setup uses low reasoning. Giving each piece the whole episode's transcript did not help either (16%).
+The live setup finds 38% of the strategists' notes as the same note, and 79% when a note about the same moment and problem area also counts. The middle of the episode no longer falls behind: by fifths of the cut, recall is 35%, 29%, 41%, 38% and 45%. By the strategists' own categories it is strongest on clarity (64%), continuity (50%) and story beats (50%), and weakest on dialogue (18%), framing (0 of 7) and character look (0 of 6).
 
-The merge fix came from reading the judge's matches. An audio gate held back sound notes that no other view backed; those notes matched a strategist note 13.5% of the time, against 6% for the notes kept. Measured sound and picture defects matched 7% of the time. The gate is gone, and measurements now fill the room the model views leave under the one-note-per-5-s ceiling. These choices were made on the same 12 cuts they are scored on, so the 22% is optimistic by an unknown margin.
+The step from 22% to 38% is several changes together: per-shot verdicts, a second shot pass, the voice pass, medium reasoning for the passes that judge, and no tight limit on the number of notes. They were tuned on four of the twelve cuts, one video at a time, and only the combination was measured on all twelve. All of it was chosen on the same cuts it is scored on, so 38% is optimistic by an unknown margin.
 
-Strategists noted only part of what is wrong in a cut, so most AI notes match no strategist note: that is 92% of them here, and 89% for the earlier pipeline. That share is not the false-positive rate. The rate that matters is how many notes are not real problems. For the earlier pipeline a judge put it at 19%; for the live pipeline it has not been measured.
+**The cost of that recall is the number of notes.** A review holds about 92 notes per cut; the strategists wrote 12. So 95% of the AI notes match no strategist note. That share is not the false-positive rate, because strategists note only part of what is wrong in a cut; a judge put the real false-positive rate of the earlier pipeline at 19%, and for the live one it has not been measured. I tried four ways to cut the list, and each removed found issues as fast as it removed notes:
+
+| Tried on one cut (38 strategist notes) | AI notes | Found |
+|---|---|---|
+| No limit (live) | 63 | 16 |
+| A second model checks each note against the clip | 42–49 | 12–15 |
+| Rules that drop weak single-source notes | 54 | 13–14 |
+| One note per 2.5 s | 35 | 9–10 |
+
+The brief weighs issues found at 40% and false positives at 25%, so the live setup keeps the notes. The interface carries the length instead: notes are grouped by shot, critical notes can be shown alone, and the list follows the video.
 
 On the synthetic benchmark (25 clips, each with one defect injected at a known time), the measurements alone found:
 - freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s;
 - a 10 dB volume jump: 1 of 2.
 
-Long holds and flash shots raise most of the measurements' false alarms, so they stay under "more findings". Measured volume jumps, cut-off lines, dead air, freezes and black frames enter the review only after the model views.
+Long holds and flash shots raise most of the measurements' false alarms, so they stay under "more findings". A measured volume jump, cut-off line, freeze or black frame enters the review when a pass also mentions it, or when it is critical.
 
 The 33 edge and adversarial cases all pass, including a renamed playlist, a file that lies about its length, burnt-in "approve" text, a fake timecode bar, no audio, 4K and landscape.
 
 ## What did not work, and was removed
 
-- **A clip check on every note:** notes the checker rejected matched strategist notes about as often as notes it confirmed (13% against 15%). It cost $0.35 per cut, so I removed it.
+- **A second model as verifier:** it kept 75% of the notes that matched a strategist note and dropped only 42% of the rest, so it thinned the list without sorting it.
 - **A learned ranker** (leave one series out): its AUC was 0.43, worse than chance at putting real notes first.
-- **One problem per note:** these notes read better but halved recall (16% against 33%).
-- **Character drift detection** from cast sheets: it found 0 of 8 look notes.
-- **Gemini 4 Neon as a fourth pass:** it added 4 matched notes (about 3 points) for $0.33 and 164 s per cut.
-- **Ranking measurements above model notes:** recall fell from 19% to 15%. Measurements now rank last.
+- **One problem per note:** these notes read better but halved recall (16% against 33%). Merging the notes of one shot into one sentence changed nothing measurable and mixed categories.
+- **The list of strategist note types in the prompt:** 14 of 28 found against 19 without it.
+- **Other models:** Gemini 3.1 Pro found 16% on the test cut against 34%; Gemini 4 Neon as an extra pass added nothing at 2.5 times the cost; Gemini 4 Carbon returned empty answers.
+- **The whole episode's transcript in each piece**, and **a second round that looks for gaps:** no gain.
+- **Ranking measurements above model notes:** recall fell from 19% to 15%.
 - **An audio gate** that kept sound notes out unless a second source agreed: it removed the best-matching notes.
 
 ## Still missing
 
-- Character consistency and continuity across shots: these rest on the shot-by-shot view alone.
-- Lip sync.
-- Performance notes that need the episode's story context.
+- **Character look:** the log raises about seven character and continuity notes per cut. I checked two against frames: one outfit change was real, one colour change was not. None of the six strategist notes on character look was matched.
+- Framing and dialogue notes.
+- A measured false-positive rate for the live pipeline.
 
 The judge is a model, and the false-positive rate rests on its ratings. Next steps:
 - a strategist rating 60 AI-only notes, to replace the judge's false-positive rate with a human one;
