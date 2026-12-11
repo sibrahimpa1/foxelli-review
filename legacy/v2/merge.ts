@@ -8,10 +8,10 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { chat, parseJSON, writeJSON, readJSON, tc, pool, finish, markFailed, loadSeries, CACHE } from "./lib.ts";
-import { validateNotes } from "./schema.ts";
-import { untrusted } from "./prompts/untrusted.ts";
-import { CATEGORIES } from "./style.ts";
+import { chat, parseJSON, writeJSON, readJSON, tc, pool, finish, markFailed, loadSeries, CACHE } from "../../scripts/lib.ts";
+import { validateNotes } from "../../scripts/schema.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
+import { CATEGORIES } from "../../scripts/style.ts";
 import { loadCards, shotBounds, shotAt, shotRules, type ShotCard } from "./shotcards.ts";
 import { FIX_OPS, costFor, lintFix, type FixV2 } from "./fixlint.ts";
 

@@ -3,8 +3,8 @@
 // Usage: node scripts/track.ts --run t1 [--model google/gemini-4-neon]
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { listEpisodes, chat, parseJSON, writeJSON, readJSON, fileDataUrl, tc, pool, MEDIA, CACHE, OUT } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { listEpisodes, chat, parseJSON, writeJSON, readJSON, fileDataUrl, tc, pool, MEDIA, CACHE, OUT } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 import { shotTable } from "./review.ts";
 import { align } from "./align.ts";
 

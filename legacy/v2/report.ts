@@ -1,8 +1,8 @@
 // Collects every eval number into .cache/eval-report.json for the method page.
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { readJSON, writeJSON, CACHE, OUT } from "./lib.ts";
-import { spent, ledgerRows } from "./lib.ts";
+import { readJSON, writeJSON, CACHE, OUT } from "../../scripts/lib.ts";
+import { spent, ledgerRows } from "../../scripts/lib.ts";
 
 const runs = readdirSync(join(CACHE, "runs")).filter((r) => existsSync(join(CACHE, "runs", r, "_summary.json")));
 // a run's majority-of-3 judge summary, when it was scored that way, rides along as .maj

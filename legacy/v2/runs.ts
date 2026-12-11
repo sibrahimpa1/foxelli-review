@@ -2,7 +2,7 @@
 // Usage: node scripts/runs.ts   → src/data/runs.json
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CACHE, OUT, readJSON, writeJSON, ledgerRows, spent } from "./lib.ts";
+import { CACHE, OUT, readJSON, writeJSON, ledgerRows, spent } from "../../scripts/lib.ts";
 
 const runsDir = join(CACHE, "runs");
 const reviews = readdirSync(runsDir).filter((r) => existsSync(join(runsDir, r, "_summary.json"))).map((r) => {

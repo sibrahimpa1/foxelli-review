@@ -6,8 +6,8 @@
 import { existsSync, readdirSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { listEpisodes, loadSeries, readJSON, writeJSON, shots, DATA, MEDIA, CACHE, OUT } from "./lib.ts";
-import { validateNotes } from "./schema.ts";
+import { listEpisodes, loadSeries, readJSON, writeJSON, shots, DATA, MEDIA, CACHE, OUT } from "../../scripts/lib.ts";
+import { validateNotes } from "../../scripts/schema.ts";
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 export const slug = (s: string) => s.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");

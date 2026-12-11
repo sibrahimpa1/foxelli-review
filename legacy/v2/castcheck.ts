@@ -7,8 +7,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { MEDIA, CACHE, ROOT, listEpisodes, shots, tc, chat, parseJSON, writeJSON, readJSON, fileDataUrl, pool, finish, markFailed, runSpent, type Part } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { MEDIA, CACHE, ROOT, listEpisodes, shots, tc, chat, parseJSON, writeJSON, readJSON, fileDataUrl, pool, finish, markFailed, runSpent, type Part } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 import { blank, decode, encodeJpg, paste, label, castCrops, type CastReport } from "./cast.ts";
 import { align } from "./align.ts";
 

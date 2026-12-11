@@ -170,7 +170,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // per-repeat recall, majority, kappa, position bias
     const perRepeat = Array.from({ length: repeats }, (_, i) => {
       let same = 0, rel = 0, n = 0;
-      for (const f of noted) { const nr = load(f).real.length; n += nr; const b = perHuman(reps[f][i].grades); for (const m of b.values()) m.grade === "same" ? same++ : rel++; }
+      for (const f of noted) { const nr = load(f).real.length; n += nr; const b = perHuman(reps[f][i].grades); for (const m of b.values()) { if (m.grade === "same") same++; else rel++; } }
       return { k: i + 1, real: n, same, related: rel, recall: +(same / n).toFixed(3), recallWithRelated: +((same + rel) / n).toFixed(3) };
     });
     const CATS = ["same", "related", "none"];

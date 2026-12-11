@@ -4,8 +4,8 @@
 // Usage: node scripts/tests.ts --run tests-c1 --budget 0.5
 import { join } from "node:path";
 import { existsSync } from "node:fs";
-import { listEpisodes, chat, parseJSON, writeJSON, readJSON, tc, finish, markFailed, CACHE, OUT } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { listEpisodes, chat, parseJSON, writeJSON, readJSON, tc, finish, markFailed, CACHE, OUT } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 
 export type Aspect = "performance" | "voice" | "character" | "pacing" | "story";
 export type NoteTest =

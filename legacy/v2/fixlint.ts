@@ -6,8 +6,8 @@
 // Usage: node scripts/fixlint.ts --run r6-v2 --budget 0.4
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { loadSeries, chat, parseJSON, readJSON, writeJSON, tc, finish, CACHE, OUT, DATA } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { loadSeries, chat, parseJSON, readJSON, writeJSON, tc, finish, CACHE, OUT, DATA } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 
 export const FIX_OPS = ["cut", "trim", "extend", "insert", "reorder", "regenerate", "line-change", "line-add", "line-remove", "level", "pause", "caption"] as const;
 export type FixOp = (typeof FIX_OPS)[number];

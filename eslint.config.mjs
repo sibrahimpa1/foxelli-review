@@ -10,6 +10,11 @@ const eslintConfig = defineConfig([
     // only add a second, unauthenticated path to the same pixels.
     rules: { "@next/next/no-img-element": "off" },
   },
+  {
+    // The offline eval harness reads loosely shaped JSON from earlier runs; the app and src/review stay strict.
+    files: ["scripts/**"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

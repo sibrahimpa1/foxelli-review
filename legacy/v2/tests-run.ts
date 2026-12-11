@@ -8,8 +8,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { listEpisodes, chat, parseJSON, writeJSON, readJSON, tc, fileDataUrl, runSpent, finish, markFailed, MEDIA, CACHE, OUT, ROOT } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { listEpisodes, chat, parseJSON, writeJSON, readJSON, tc, fileDataUrl, runSpent, finish, markFailed, MEDIA, CACHE, OUT, ROOT } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 import { COMPILED, DETERMINISTIC, transcript, type Compiled, type Line, type NoteTest } from "./tests.ts";
 
 const TESTS = join(CACHE, "tests");

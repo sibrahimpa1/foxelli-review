@@ -7,8 +7,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, basename } from "node:path";
-import { DATA, CACHE, listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, fileDataUrl, pool, finish, markFailed, type Series } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { DATA, CACHE, listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, fileDataUrl, pool, finish, markFailed, type Series } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 
 // ---------- raw image helpers (ffmpeg decodes/encodes; node does the pixels, no new dependency) ----------
 export type Img = { w: number; h: number; c: 1 | 3; data: Uint8Array };

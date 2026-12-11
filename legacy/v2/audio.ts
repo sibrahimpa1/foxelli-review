@@ -6,8 +6,8 @@
 import { existsSync, readFileSync, readdirSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, tc, pool, MEDIA, CACHE } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, tc, pool, MEDIA, CACHE } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 import { shotTable, evalCuts, type AINote } from "./review.ts";
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };

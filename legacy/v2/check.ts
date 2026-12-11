@@ -13,8 +13,8 @@
 import { existsSync, readdirSync, mkdirSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
-import { loadSeries, chat, parseJSON, writeJSON, readJSON, fileDataUrl, tc, pool, finish, markFailed, ledgerRows, MEDIA, CACHE, OUT as ROOT_OUT } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { loadSeries, chat, parseJSON, writeJSON, readJSON, fileDataUrl, tc, pool, finish, markFailed, ledgerRows, MEDIA, CACHE, OUT as ROOT_OUT } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 import { loadCards, shotAt, validateHaunted, type ShotCard } from "./shotcards.ts";
 import { calibrate, noteId as noteIdV2, type NoteV2 } from "./merge.ts";
 

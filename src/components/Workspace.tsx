@@ -318,7 +318,7 @@ function AIList({ seriesName, episodeName, version, ai, summary, model, real, ma
     return (
       <div className="empty">
         <p>No AI review for cut v{version} yet.</p>
-        <p className="small muted">Reviews are generated offline with <code>node scripts/review.ts</code>, then exported into this build.</p>
+        <p className="small muted">Reviews are generated offline with <code>node legacy/v2/review.ts</code>, then exported into this build.</p>
       </div>
     );
   const id = (i: number) => aiNoteId(seriesName, episodeName, version, ai[i], i);

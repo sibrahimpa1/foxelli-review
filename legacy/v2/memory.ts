@@ -3,9 +3,9 @@
 //        node scripts/memory.ts --run m1 --test     (reviews Demon King Ep06 with the Ep04 memory, writes run r-mem)
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { listEpisodes, chat, parseJSON, writeJSON, readJSON, pool, CACHE } from "./lib.ts";
+import { listEpisodes, chat, parseJSON, writeJSON, readJSON, pool, CACHE } from "../../scripts/lib.ts";
 import { reviewCut } from "./review.ts";
-import { buildMemory, memoryText, type Memory } from "./memlib.ts";
+import { buildMemory, memoryText, type Memory } from "../../scripts/memlib.ts";
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 if (import.meta.url === `file://${process.argv[1]}`) {

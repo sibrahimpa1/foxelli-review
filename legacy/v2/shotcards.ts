@@ -6,9 +6,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, fileDataUrl, shots, tc, pool, finish, markFailed, MEDIA, CACHE, OUT, type Part } from "./lib.ts";
+import { listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, fileDataUrl, shots, tc, pool, finish, markFailed, MEDIA, CACHE, OUT, type Part } from "../../scripts/lib.ts";
 import { castParts } from "./review.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 export const MODEL = "google/gemini-4-hydrogen";

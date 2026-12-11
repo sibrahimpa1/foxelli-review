@@ -6,8 +6,8 @@ import { execFileSync } from "node:child_process";
 import {
   listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, fileDataUrl, shots, tc, pool,
   DATA, MEDIA, CACHE, OUT, type Part, type Episode,
-} from "./lib.ts";
-import { CATEGORIES } from "./style.ts";
+} from "../../scripts/lib.ts";
+import { CATEGORIES } from "../../scripts/style.ts";
 
 export type AINote = { time: number; end?: number; cats: string[]; sev: "must" | "should" | "nit"; text: string; fix?: string };
 

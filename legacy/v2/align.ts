@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { MEDIA, CACHE } from "./lib.ts";
+import { MEDIA, CACHE } from "../../scripts/lib.ts";
 
 const FPS = 4, W = 18, H = 32;
 

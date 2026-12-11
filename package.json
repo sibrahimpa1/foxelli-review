@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "gate": "node scripts/evals/gate.ts --run r5-audio",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "eval:cases": "node scripts/evals/cases.ts",
+    "eval:bench": "node scripts/bench/score.ts --run .cache/bench/runs/latest --review",
+    "eval": "node scripts/run-v3.ts",
     "smoke": "scripts/smoke-auth.sh"
   },
   "dependencies": {

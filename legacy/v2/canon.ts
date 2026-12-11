@@ -8,8 +8,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { DATA, MEDIA, CACHE, listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, tc, finish, markFailed } from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+import { DATA, MEDIA, CACHE, listEpisodes, loadSeries, chat, parseJSON, writeJSON, readJSON, tc, finish, markFailed } from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 
 const MODEL = "anthropic/claude-sonnet-5.5";
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };

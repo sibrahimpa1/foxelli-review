@@ -15,8 +15,8 @@ import { createHash } from "node:crypto";
 import {
   chat, parseJSON, readJSON, writeJSON, fileDataUrl, loadSeries, listEpisodes, shots, tc, pool, finish, markFailed, runSpent,
   CACHE, MEDIA, OUT, ROOT, type Part,
-} from "./lib.ts";
-import { untrusted } from "./prompts/untrusted.ts";
+} from "../../scripts/lib.ts";
+import { untrusted } from "../../scripts/prompts/untrusted.ts";
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const RUN = arg("from", "r5-audio")!;
