@@ -59,12 +59,44 @@ export const ViewNote = z.strictObject({
 export type ViewNote = z.infer<typeof ViewNote>;
 export const ViewOutput = z.strictObject({ notes: z.array(ViewNote) });
 
+// The shot-by-shot view answers for every shot in its list, so it cannot skip shots it did not think about.
+export const ShotVerdict = z.strictObject({
+  shot: z.number().describe("the shot number from the list"),
+  fails: z.boolean().describe("true when the shot fails a test"),
+  t: z.number().describe("seconds from the start of the episode where the problem shows; the shot start when it does not fail"),
+  kind: z.enum(KINDS),
+  severity: z.enum(SEVERITIES),
+  text: z.string().describe("one sentence, at most 35 words; empty when the shot does not fail"),
+  fix: z.string().describe("the obvious fix in at most 10 words, or an empty string"),
+});
+export const ShotsOutput = z.strictObject({ shots: z.array(ShotVerdict), extra: z.array(ViewNote).describe("notes on missing beats or the ending that belong to no single shot") });
+
+// The ledger: a factual record of every shot (who is in it and how they look, place, light, key props), written per
+// piece and compared across the whole episode, so a change between pieces is caught too.
+export const LedgerOutput = z.strictObject({ shots: z.array(z.strictObject({
+  shot: z.number(), t: z.number().describe("seconds from the start of the episode, mid-shot"),
+  place: z.string().describe("the location in a few words"),
+  light: z.string().describe("time of day and lighting in a few words"),
+  people: z.array(z.strictObject({
+    who: z.string().describe("the name spoken or shown on screen; otherwise the same short label every time you see this person"),
+    look: z.string().describe("face, hair (colour, length, style), apparent age, skin marks, make-up, injuries"),
+    outfit: z.string().describe("clothes, colours and accessories"),
+  })),
+  props: z.string().describe("objects that matter in the scene and where they are, or an empty string"),
+})) });
+
+export const VerifyOutput = z.strictObject({ verdicts: z.array(z.strictObject({
+  id: z.string().describe("the note id from the list"),
+  real: z.boolean().describe("true when the problem is visible or audible at that moment and a strategist would ask for a change"),
+  reason: z.string().describe("at most 15 words"),
+})) });
+
 export const AudioLine = z.strictObject({ t: z.number(), who: z.string(), text: z.string() });
 export const AudioOutput = z.strictObject({ lines: z.array(AudioLine), notes: z.array(ViewNote) });
 export type AudioLine = z.infer<typeof AudioLine>;
 
 // Where a note came from: a model view or a deterministic detector.
-export const SOURCES = ["watch", "shots", "audio", "slowed", "detector"] as const;
+export const SOURCES = ["watch", "shots", "voice", "visual", "audio", "slowed", "detector"] as const;
 export type Source = (typeof SOURCES)[number];
 
 // The final note, in the brief's format plus the evidence a strategist needs to check it.
@@ -124,6 +156,7 @@ export type ReviewResult = {
   costUsd: number;
   ms: number;
   trace: TraceRow[];
+  verify?: { id: string; real: boolean; reason: string }[]; // second-round verdicts, when the verify step ran
 };
 
 export type Progress =

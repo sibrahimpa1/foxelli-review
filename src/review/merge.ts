@@ -3,14 +3,16 @@
 // Our labels show no signal that could rank notes better than this (a trained ranker scored AUC 0.43), so the
 // ordering is simple on purpose: agreement between views, then severity, then source.
 import { SHAPE } from "./config.ts";
+const SAME_SHOT = process.env.REVIEW_SAME_SHOT !== "off";
 import { KIND_TO_CATEGORY, tc, type Kind, type Note, type Severity, type Source, type ViewNote } from "./schema.ts";
 import type { Finding } from "./detectors.ts";
 
 type Cand = { t: number; kind: Kind; severity: Severity; text: string; fix: string; source: Source; why?: string; frames?: number[] };
 type Cluster = { rep: Cand; sources: Set<Source>; severity: Severity; members: Cand[] };
 
-const PRIORITY: Record<Source, number> = { detector: 0, slowed: 1, shots: 2, watch: 3, audio: 4 };
-const LABEL: Record<Source, string> = { detector: "measured", slowed: "slowed view", shots: "shot-by-shot view", watch: "watch view", audio: "audio view" };
+// which note represents a cluster, and which wins under the ceiling when agreement and severity tie
+const PRIORITY: Record<Source, number> = { detector: 0, slowed: 1, shots: 2, watch: 3, visual: 4, voice: 5, audio: 6 };
+const LABEL: Record<Source, string> = { detector: "measured", slowed: "slowed view", shots: "shot-by-shot view", watch: "watch view", voice: "voice and acting view", visual: "picture and character view", audio: "audio view" };
 
 export function merge(o: {
   views: { source: Source; notes: ViewNote[] }[];
@@ -28,11 +30,17 @@ export function merge(o: {
   // notes it kept (6%), so it was removed.
   const pool = cands;
 
+  const words = (t: string) => new Set(t.toLowerCase().match(/[a-z']{4,}/g) ?? []);
+  const overlap = (a: string, b: string) => { const A = words(a), B = words(b); let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.max(1, Math.min(A.size, B.size)); };
+  // one note per problem: same category and either within 2 s or inside the same shot
+  const shotOf = (t: number) => o.shots.filter((s) => s <= t + 0.05).length;
   const cluster = (list: Cand[]) => {
     const out: Cluster[] = [];
     for (const c of list) {
       const cat = KIND_TO_CATEGORY[c.kind];
-      const hit = out.find((k) => KIND_TO_CATEGORY[k.rep.kind] === cat && Math.abs(k.rep.t - c.t) <= 2);
+      const hit = out.find((k) => (KIND_TO_CATEGORY[k.rep.kind] === cat && (Math.abs(k.rep.t - c.t) <= 2 || (SAME_SHOT && shotOf(k.rep.t) === shotOf(c.t))))
+        // the same problem filed under two categories: within 1 s and sharing most of its content words
+        || (Math.abs(k.rep.t - c.t) <= 1 && overlap(k.rep.text, c.text) >= 0.35));
       if (!hit) { out.push({ rep: c, sources: new Set([c.source]), severity: c.severity, members: [c] }); continue; }
       hit.members.push(c);
       hit.sources.add(c.source);
@@ -47,12 +55,12 @@ export function merge(o: {
     let t = k.rep.t;
     // Model views put notes at the shot start; strategists note the moment they notice, a median 1.7 s later.
     // Move into the shot by at most 1.5 s and never past its middle. Measured and slowed-view times are exact.
-    if (k.rep.source !== "detector" && k.rep.source !== "slowed") t = t + Math.min(SHAPE.clampMax, (nextCut(t) - t) / 2);
+    if (!["detector", "slowed", "voice", "visual"].includes(k.rep.source)) t = t + Math.min(SHAPE.clampMax, (nextCut(t) - t) / 2);
     const why = k.rep.source === "detector" ? k.rep.why! : k.sources.size > 1 ? `${k.sources.size} views agree` : LABEL[k.rep.source];
     const frames = k.rep.frames ?? (["character", "continuity"].includes(k.rep.kind) ? [Math.max(0, t - 0.6), t + 0.4] : [t]);
     return {
       id: `n${i}-${Math.round(t * 10)}`, t: Number(t.toFixed(2)), timecode: tc(t), category: KIND_TO_CATEGORY[k.rep.kind], kind: k.rep.kind,
-      severity: k.severity, text: oneSentence(k.rep.text), fix: k.rep.fix.trim(), sources: [...k.sources].sort((a, b) => PRIORITY[a] - PRIORITY[b]), why,
+      severity: k.severity, text: plain(oneSentence(k.rep.text)), fix: k.rep.fix.trim(), sources: [...k.sources].sort((a, b) => PRIORITY[a] - PRIORITY[b]), why,
       evidence: { frames: frames.map((f) => Number(Math.min(Math.max(0, f), o.duration - 0.05).toFixed(2))) },
     };
   };
@@ -61,7 +69,9 @@ export function merge(o: {
   // fill the room the views leave under the ceiling: on the example cuts they matched a strategist note as often as model
   // notes did (7% against 6%). Long holds and flash shots stay in "more": none of 24 matched.
   const all = cluster(pool);
-  const detectorOnly = all.filter((k) => k.sources.size === 1 && k.rep.source === "detector" && !["voice-audio", "ai-artifact"].includes(k.rep.kind));
+  // A measurement no view mentions enters the review only when it is critical (a line cut off, black frames, a long
+  // freeze, a large volume jump); minor ones matched no strategist note on the test cuts and go to "more".
+  const detectorOnly = all.filter((k) => k.sources.size === 1 && k.rep.source === "detector" && (k.severity !== "critical" || !["voice-audio", "ai-artifact"].includes(k.rep.kind)));
   // a measurement no view mentioned fills only the room the views leave under the ceiling
   const measuredOnly = (k: Cluster) => (k.sources.size === 1 && k.rep.source === "detector" ? 1 : 0);
   const ranked = all.filter((k) => !detectorOnly.includes(k)).sort((a, b) =>
@@ -84,6 +94,13 @@ export function merge(o: {
 }
 
 // The brief asks for one sentence. Keep the first sentence; cut at 40 words as a last resort.
+// Stock endings that read as generated text; the prompt asks the model not to write them, and these are cut if it does.
+const STOCK = /,\s*(?:which\s+)?(?:killing|kills|jarring|jars|breaking|breaks|undercutting|undercuts|pulling|pulls|ruining|ruins|robbing|robs|deflating|deflates)\b[^,.]*(?=[.!?]?$)/i;
+export function plain(s: string) {
+  const out = s.replace(STOCK, "").trim();
+  return /[.!?]$/.test(out) ? out : out + ".";
+}
+
 export function oneSentence(s: string) {
   const clean = s.replace(/\s+/g, " ").replace(/^[-•\s]+/, "").trim();
   const first = clean.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? clean;

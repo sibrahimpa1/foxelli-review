@@ -6,13 +6,13 @@ import { createReadStream } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LIMITS, PIPELINE_VERSION, STEPS, TRANSCRIPT_CONTEXT } from "./config.ts";
+import { GAP, LEDGER, LIMITS, PIPELINE_VERSION, SHAPE, STEPS, TRANSCRIPT_CONTEXT, VERIFY, VIEWS } from "./config.ts";
 import { detect } from "./detectors.ts";
 import { Gateway, type CallCache, type Part } from "./gateway.ts";
 import { chunkPlan, cutChunk, dataUrl, prepare, probe, slowedClip } from "./media.ts";
 import { merge } from "./merge.ts";
-import { audioTask, COMMON, guideBlock, PROMPT_IDS, shotsTask, slowedTask, watchTask } from "./prompts.ts";
-import { AudioOutput, ViewOutput, type AudioLine, type Progress, type ReviewResult, type Source, type ViewNote, type ViewStatus } from "./schema.ts";
+import { audioTask, COMMON, compareTask, gapTask, ledgerTask, guideBlock, PROMPT_IDS, shotsTask, slowedTask, verifyTask, visualTask, voiceTask, watchTask } from "./prompts.ts";
+import { AudioOutput, LedgerOutput, ShotsOutput, VerifyOutput, ViewOutput, type AudioLine, type Progress, type ReviewResult, type Source, type ViewNote, type ViewStatus } from "./schema.ts";
 import { LIVE_GUIDE } from "./guides.ts";
 
 export { ReviewRefused } from "./media.ts";
@@ -72,9 +72,14 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
       }
     };
 
+    let clips: Promise<string>[] = [];
+    let chunkList: { start: number; end: number }[] = [];
+    const clipPart = async (i: number): Promise<Part> => ({ type: "video_url", video_url: { url: await dataUrl(await clips[i], "video/mp4") } });
     if (!opts.noModels) {
       emit({ type: "stage", stage: "views", detail: "Watching the episode" });
       const chunks = chunkPlan(p.duration);
+      clips = chunks.map((c, i) => (chunks.length > 1 ? cutChunk(proxy, c.start, c.end, join(dir, `chunk${i}.mp4`)) : Promise.resolve(proxy)));
+      chunkList = chunks;
       const jobs: Promise<void>[] = [];
       const heartbeat = setInterval(() => emit({ type: "heartbeat" }), 8000);
       let audioDone: Promise<void> = Promise.resolve();
@@ -90,15 +95,19 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
       }
       for (const [i, c] of chunks.entries()) {
         const label = chunks.length > 1 ? ` ${i + 1}/${chunks.length}` : "";
-        const clip = chunks.length > 1 ? cutChunk(proxy, c.start, c.end, join(dir, `chunk${i}.mp4`)) : Promise.resolve(proxy);
-        for (const mode of ["watch", "shots"] as const) {
-          jobs.push(runView(`${mode}${label}`, mode, async () => {
+        const clip = clips[i];
+        for (const mode of VIEWS) {
+          jobs.push(runView(`${mode}${label}`, mode === "shots2" ? "shots" : mode, async () => {
             const video: Part = { type: "video_url", video_url: { url: await dataUrl(await clip, "video/mp4") } };
             if (TRANSCRIPT_CONTEXT) await audioDone;
-            const task = (mode === "watch" ? watchTask : shotsTask)({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots, lines: TRANSCRIPT_CONTEXT ? lines : [] });
-            const out = await gw.json({ step: `${mode}${label}`, promptId: PROMPT_IDS[mode], cfg: STEPS[mode], schema: ViewOutput, mediaSeconds: c.end - c.start, content: [{ type: "text", text: COMMON + "\n\n" + guide }, video, { type: "text", text: task }] });
+            const task = { watch: watchTask, shots: shotsTask, shots2: shotsTask, voice: voiceTask, visual: visualTask }[mode]({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots, lines: TRANSCRIPT_CONTEXT ? lines : [] });
+            const content: Part[] = [{ type: "text", text: COMMON + "\n\n" + guide }, video, { type: "text", text: task }];
+            const base = { step: `${mode}${label}`, promptId: PROMPT_IDS[mode], cfg: STEPS[mode], mediaSeconds: c.end - c.start, content };
+            const notes = mode === "shots" || mode === "shots2"
+              ? await gw.json({ ...base, schema: ShotsOutput }).then((o) => [...o.shots.filter((v) => v.fails && v.text.trim()).map((v) => ({ t: v.t, kind: v.kind, severity: v.severity, text: v.text, fix: v.fix })), ...o.extra])
+              : (await gw.json({ ...base, schema: ViewOutput })).notes;
             // a chunk reviews only its own part; drop notes the model placed outside it
-            return out.notes.filter((n) => n.t >= c.start - 1 && n.t <= c.end + 1);
+            return notes.filter((n) => n.t >= c.start - 1 && n.t <= c.end + 1);
           }));
         }
       }
@@ -113,12 +122,62 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
           return out.notes.filter((n) => ws.some((w) => n.t >= w.start - 0.5 && n.t <= w.end + 0.5));
         }));
       }
+      if (LEDGER) {
+        // one ledger per piece, in parallel with the views; the compare step reads them all at once
+        jobs.push(runView("character and continuity", "visual", async () => {
+          const parts = await Promise.all(chunkList.map(async (c, i) => {
+            const label = chunkList.length > 1 ? ` ${i + 1}/${chunkList.length}` : "";
+            const out = await gw.json({ step: `ledger${label}`, promptId: PROMPT_IDS.ledger, cfg: STEPS.ledger, schema: LedgerOutput, mediaSeconds: c.end - c.start, content: [{ type: "text", text: COMMON }, await clipPart(i), { type: "text", text: ledgerTask({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots }) }] });
+            // overlapping pieces describe the same seconds twice; keep each piece's own middle
+            const lo = i === 0 ? 0 : c.start + SHAPE.chunkOverlap / 2, hi = i === chunkList.length - 1 ? p.duration : c.end - SHAPE.chunkOverlap / 2;
+            return out.shots.filter((r) => r.t >= lo && r.t < hi);
+          }));
+          const rows = parts.flat().sort((a, b) => a.t - b.t);
+          if (!rows.length) return [];
+          const out = await gw.json({ step: "compare", promptId: PROMPT_IDS.compare, cfg: STEPS.compare, schema: ViewOutput, mediaSeconds: 0, content: [{ type: "text", text: COMMON }, { type: "text", text: compareTask({ duration: p.duration, rows }) }] });
+          return out.notes.filter((n) => n.kind === "character" || n.kind === "continuity");
+        }));
+      }
       await Promise.all(jobs);
+      if (GAP && gw.hasKey) {
+        emit({ type: "stage", stage: "views", detail: "Looking again for what the first round missed" });
+        const first = views.flatMap((v) => v.notes);
+        await Promise.all(chunkList.map((c, i) => {
+          const label = chunkList.length > 1 ? ` ${i + 1}/${chunkList.length}` : "";
+          return runView(`gap${label}`, "shots", async () => {
+            const have = first.filter((n) => n.t >= c.start - 1 && n.t <= c.end + 1).sort((a, b) => a.t - b.t);
+            const task = gapTask({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots, lines: TRANSCRIPT_CONTEXT ? lines : [], have });
+            const out = await gw.json({ step: `gap${label}`, promptId: PROMPT_IDS.gap, cfg: STEPS.gap, schema: ViewOutput, mediaSeconds: c.end - c.start, content: [{ type: "text", text: COMMON + "\n\n" + guide }, await clipPart(i), { type: "text", text: task }] });
+            return out.notes.filter((n) => n.t >= c.start - 1 && n.t <= c.end + 1);
+          });
+        }));
+      }
       clearInterval(heartbeat);
     }
 
     emit({ type: "stage", stage: "merge", detail: "Merging and placing notes" });
-    const { notes, more } = merge({ views, findings, shots: signals.shots, duration: p.duration });
+    let { notes, more } = merge({ views, findings, shots: signals.shots, duration: p.duration });
+    let verify: ReviewResult["verify"];
+    if (VERIFY !== "off" && !opts.noModels && gw.hasKey && notes.length) {
+      emit({ type: "stage", stage: "verify", detail: "Checking every note against the picture" });
+      // each note goes to the piece whose middle is nearest
+      const home = (t: number) => chunkList.reduce((b, c, i) => (Math.abs((c.start + c.end) / 2 - t) < Math.abs((chunkList[b].start + chunkList[b].end) / 2 - t) ? i : b), 0);
+      const parts = await Promise.all(chunkList.map(async (c, i) => {
+        const mine = notes.filter((n) => home(n.t) === i);
+        if (!mine.length) return [];
+        const label = chunkList.length > 1 ? ` ${i + 1}/${chunkList.length}` : "";
+        try {
+          const out = await gw.json({ step: `verify${label}`, promptId: PROMPT_IDS.verify, cfg: STEPS.verify, schema: VerifyOutput, mediaSeconds: c.end - c.start, content: [{ type: "text", text: COMMON }, await clipPart(i), { type: "text", text: verifyTask({ from: c.start, to: c.end, duration: p.duration, notes: mine }) }] });
+          return out.verdicts.filter((v) => mine.some((n) => n.id === v.id));
+        } catch { return []; }
+      }));
+      verify = parts.flat();
+      if (VERIFY === "filter") {
+        const out = new Set(verify.filter((v) => !v.real).map((v) => v.id));
+        more = [...more, ...notes.filter((n) => out.has(n.id))].sort((a, b) => a.t - b.t);
+        notes = notes.filter((n) => !out.has(n.id));
+      }
+    }
     const partial = statuses.filter((s) => !s.ok).map((s) => s.name);
     if (opts.noModels) partial.push("model views (not run)");
     const result: ReviewResult = {
@@ -126,7 +185,7 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
       file: { duration: p.duration, width: p.width, height: p.height, bytes },
       notes, more, views: statuses.sort((a, b) => a.name.localeCompare(b.name)), partial, signals,
       counts: { shots: signals.shots.length + 1, dialogueLines: lines.length, volumeJumps, glitchWindows: signals.glitchWindows.length },
-      costUsd: Number(gw.costUsd.toFixed(4)), ms: Date.now() - t0, trace: gw.trace,
+      costUsd: Number(gw.costUsd.toFixed(4)), ms: Date.now() - t0, trace: gw.trace, verify,
     };
     emit({ type: "result", result });
     return result;

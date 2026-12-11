@@ -13,21 +13,59 @@ const REASONING = str<Reasoning>("REVIEW_REASONING", "low");
 // Picture views wait for the audio transcript and get the whole episode's dialogue, so a 55 s part knows who is who.
 export const TRANSCRIPT_CONTEXT = str<string>("REVIEW_TRANSCRIPT", "off") === "on";
 
-export const STEPS: Record<"watch" | "shots" | "audio" | "slowed", StepConfig> = {
+// Which picture views run on every piece. voice and visual are specialists: one job each, so the general views'
+// weakest categories (voice, acting, AI glitches, character drift) get a pass of their own.
+export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots").split(",").filter(Boolean) as ("watch" | "shots" | "shots2" | "voice" | "visual")[];
+
+// Second round, per piece: "gap" sees the notes already written and looks only for what they miss; "verify" gives
+// every kept note a real/not-real verdict ("report" records it, "filter" moves rejected notes to "more").
+export const GAP = str<string>("REVIEW_GAP", "off") === "on";
+export const VERIFY = str<string>("REVIEW_VERIFY", "off") as "off" | "report" | "filter";
+export const LEDGER = str<string>("REVIEW_LEDGER", "off") === "on";
+
+export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "gap" | "verify" | "ledger" | "compare" | "audio" | "slowed", StepConfig> = {
   watch: {
-    model: VIDEO_MODEL, temperature: 0.3, maxTokens: 6000, reasoning: REASONING, timeoutMs: 150_000,
+    model: VIDEO_MODEL, temperature: 0.3, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,
     why: "Hydrogen: same recall as Neon on our cuts (18.2% vs 19.6%, inside judge noise) at half the price. Low reasoning: about 60% of a pass's cost was hidden reasoning.",
   },
   shots: {
-    model: VIDEO_MODEL, temperature: 0.3, maxTokens: 6000, reasoning: REASONING, timeoutMs: 150_000,
+    model: VIDEO_MODEL, temperature: 0.3, maxTokens: 14000, reasoning: REASONING, timeoutMs: 150_000,
     why: "Best single pass (20.3%) and the least front-loaded; a different prompt on the same model gives the diversity, not a second model.",
   },
+  shots2: {
+    model: str("REVIEW_SHOTS2_MODEL", VIDEO_MODEL), temperature: 0.8, maxTokens: 14000, reasoning: REASONING, timeoutMs: 150_000,
+    why: "A second, independent shot-by-shot pass at a higher temperature: the shot view finds the most notes, and two samples of it overlap only in part.",
+  },
+  ledger: {
+    model: VIDEO_MODEL, temperature: 0.1, maxTokens: 14000, reasoning: "low", timeoutMs: 150_000,
+    why: "Writes down who is in every shot and how they look, the place, the light and the props, with no judgement.",
+  },
+  compare: {
+    model: VIDEO_MODEL, temperature: 0.1, maxTokens: 8000, reasoning: REASONING, timeoutMs: 90_000,
+    why: "Text only: reads the whole episode's ledger and flags a look, outfit, place, light or prop that changes with no story reason. Sees across pieces, which no picture view can.",
+  },
+  gap: {
+    model: str("REVIEW_GAP_MODEL", VIDEO_MODEL), temperature: 0.5, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,
+    why: "Second look with the first round's notes in hand: asks only for problems none of them names.",
+  },
+  verify: {
+    model: str("REVIEW_VERIFY_MODEL", VIDEO_MODEL), temperature: 0.1, maxTokens: 12000, reasoning: "low", timeoutMs: 150_000,
+    why: "Another pass judges each kept note against the picture: is the problem really there and would a strategist act on it?",
+  },
+  voice: {
+    model: VIDEO_MODEL, temperature: 0.3, maxTokens: 5000, reasoning: REASONING, timeoutMs: 150_000,
+    why: "Specialist: delivery, emotion, pauses and lip sync only. The general views found 6% of strategist voice and acting notes.",
+  },
+  visual: {
+    model: VIDEO_MODEL, temperature: 0.3, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,
+    why: "Specialist: AI glitches, character drift and continuity only. The general views found none of the strategist AI-artifact or character notes.",
+  },
   audio: {
-    model: VIDEO_MODEL, temperature: 0.2, maxTokens: 5000, reasoning: REASONING, timeoutMs: 120_000,
+    model: VIDEO_MODEL, temperature: 0.2, maxTokens: 5000, reasoning: "low", timeoutMs: 120_000,
     why: "Transcript with speakers for the other steps. Its own notes are the least reliable source (6% matched), so they only reach the review when a measurement or a picture view backs them.",
   },
   slowed: {
-    model: VIDEO_MODEL, temperature: 0.2, maxTokens: 3000, reasoning: REASONING, timeoutMs: 120_000,
+    model: VIDEO_MODEL, temperature: 0.2, maxTokens: 3000, reasoning: "low", timeoutMs: 120_000,
     why: "Glitch windows played at quarter speed: the model samples about one frame per second, so a 3-frame warp is otherwise never in its input.",
   },
 };
@@ -46,7 +84,7 @@ export const LIMITS = {
 };
 
 export const SHAPE = {
-  secondsPerNote: num("REVIEW_SECONDS_PER_NOTE", 5), // ceiling: ~30 notes for 2.5 min; every score model on our labels peaks at 25-30
+  secondsPerNote: num("REVIEW_SECONDS_PER_NOTE", 2.5), // ceiling: ~30 notes for 2.5 min; every score model on our labels peaks at 25-30
   chunkSeconds: num("REVIEW_CHUNK_SECONDS", 55), // recall falls to 17-28% in the middle of whole-episode passes
   chunkOverlap: 5,
   chunked: str("REVIEW_CHUNKED", "1") === "1",
@@ -61,6 +99,8 @@ export const SHAPE = {
 export const PRICES: Record<string, { in: number; out: number }> = {
   "google/gemini-4-hydrogen": { in: 1.5, out: 7.44 },
   "google/gemini-4-neon": { in: 3, out: 15 },
+  "google/gemini-4-carbon": { in: 4, out: 20 },
+  "google/gemini-3.1-pro-preview": { in: 2, out: 12 },
   "anthropic/claude-sonnet-5.5": { in: 2, out: 10 },
 };
 export const VIDEO_TOKENS_PER_SECOND = 90; // measured 60-90 incl. sound; the high end for reservations

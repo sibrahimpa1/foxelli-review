@@ -2,7 +2,7 @@
 // guide, and writes one ReviewResult per cut for the scorers. Identical model calls come from the call cache at $0,
 // so a re-run after a merge or detector change costs nothing.
 //
-//   node scripts/run-v3.ts --run v3-a [--budget 10] [--only "The Haunted Crew"] [--noModels] [--concurrency 2]
+//   node scripts/run-v3.ts --run v3-a [--budget 10] [--only "The Haunted Crew"] [--cut "Episode 01|v1"] [--noModels] [--concurrency 2]
 //
 // Then: node scripts/evals/v3adapter.ts --run v3-a --in .cache/v3/runs/v3-a
 //       node scripts/eval.ts --run v3-a --repeats 3 --shuffle --budget 1      (paid judge)
@@ -20,6 +20,7 @@ const run = arg("run");
 if (!run || !/^[\w.-]+$/.test(run)) { console.error("usage: node scripts/run-v3.ts --run <name> [--budget 10] [--only <series>] [--noModels]"); process.exit(1); }
 const budget = Number(arg("budget", "10"));
 const only = arg("only");
+const cutFilter = arg("cut"); // substring of "<Series>|<Episode>|v<N>"
 const noModels = flag("noModels");
 const concurrency = Number(arg("concurrency", "2"));
 const out = join(process.cwd(), ".cache", "v3", "runs", run);
@@ -32,7 +33,7 @@ for (const series of readdirSync(DATA).filter((s) => !s.includes(".") && (!only 
     const nf = join(DATA, series, episode, "notes.json");
     if (!existsSync(nf)) continue;
     for (const ver of JSON.parse(readFileSync(nf, "utf8")).versions as { version: number; video: string; notes: unknown[] }[]) {
-      if (ver.notes.length) cuts.push({ series, episode, v: ver.version, file: join(DATA, series, episode, ver.video) });
+      if (ver.notes.length && (!cutFilter || `${series}|${episode}|v${ver.version}`.includes(cutFilter))) cuts.push({ series, episode, v: ver.version, file: join(DATA, series, episode, ver.video) });
     }
   }
 }

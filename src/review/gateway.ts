@@ -117,7 +117,7 @@ export class Gateway {
           });
           status = res.status;
           const j = (await res.json().catch(() => ({}))) as {
-            choices?: { message?: { content?: string } }[];
+            choices?: { message?: { content?: string | null }; finish_reason?: string; error?: { message?: string } }[];
             usage?: { cost?: number; prompt_tokens?: number; completion_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } };
             error?: { message?: string };
           };
@@ -131,8 +131,11 @@ export class Gateway {
             }));
             return content;
           }
+          // a 200 with no content still costs money: count it, and say why it was empty
+          if (res.ok) this.spent += j.usage?.cost ?? 0;
+          const c0 = j.choices?.[0];
           // provider messages can carry account URLs and key ids: keep the gist, drop links
-          err = (j.error?.message ?? `HTTP ${status}`).replace(/https?:\/\/\S+/g, "").replace(/\s*To increase, visit\s*/i, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+          err = (j.error?.message ?? c0?.error?.message ?? (res.ok ? `empty answer (finish: ${c0?.finish_reason ?? "none"}, ${j.usage?.completion_tokens ?? 0} tokens)` : `HTTP ${status}`)).replace(/https?:\/\/\S+/g, "").replace(/\s*To increase, visit\s*/i, " ").replace(/\s+/g, " ").trim().slice(0, 160);
           if (status === 402) err = `out of model credit (${err})`;
         } catch (e) {
           timedOut = (e as Error).name === "TimeoutError";
