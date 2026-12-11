@@ -6,7 +6,7 @@ Upload a microdrama episode and get timecoded review notes beside the player. Ea
 - code merges the notes, caps them and places them.
 
 - Live: https://foxelli-review.vercel.app (shared password)
-- Write-up: [WRITEUP.md](WRITEUP.md). Demo script: [LOOM.md](LOOM.md). Method and numbers: `/method` in the app.
+- Write-up (one page): [WRITEUP.md](WRITEUP.md). The approach in detail: [docs/approach.md](docs/approach.md). Demo script: [LOOM.md](LOOM.md). Method and numbers: `/method` in the app.
 
 ## Run it
 
@@ -70,7 +70,7 @@ Results, all read from files in `evals/`:
 - **Example episodes** (143 strategist notes):
   - The judge was checked by hand on 20 matches: 14 right, 5 arguable, 1 wrong. Three repeats agree at κ 0.74.
   - Video only, whole episode: 9% of strategist notes found. The same views on 55 s pieces: 19%; with the merge fixed (v3.1): 22%. Live setup (v3.2: five passes on pieces, a verdict for every shot): 38% (95% CI 31–43%) as the same note and 79% as the same or a related note, median timecode error 0.55 s, $0.97 and 134 s per review.
-  - That recall costs length: about 92 notes per cut against 12 from the strategists. Four ways of cutting the list were measured, and each lost found issues as fast as notes (see `WRITEUP.md`).
+  - That recall costs length: about 92 notes per cut against 12 from the strategists. Three ways of cutting the list were measured, and each lost found issues as fast as notes (see `WRITEUP.md`).
   - An earlier pipeline that also had the series bible and cast images reached 32%. The brief allows the video only, so that is an upper bound.
   - The table is on `/method`. `scripts/evals/ablation.ts` adds the live v3 rows.
 
