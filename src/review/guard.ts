@@ -2,7 +2,7 @@
 // Vercel), so every instance sees the same daily spend and upload rate.
 import { recordSpend, recordUpload, spentToday, uploadsThisHour } from "./storage.ts";
 
-export const DAILY_CAP_USD = Number(process.env.REVIEW_DAILY_CAP_USD ?? 5);
+export const DAILY_CAP_USD = Number(process.env.REVIEW_DAILY_CAP_USD ?? 30);
 export const UPLOADS_PER_HOUR = Number(process.env.REVIEW_UPLOADS_PER_HOUR ?? 10);
 
 export function sameOrigin(req: Request) {

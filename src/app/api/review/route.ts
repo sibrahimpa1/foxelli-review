@@ -1,6 +1,7 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { reviewEpisode, ReviewRefused } from "@/review/pipeline.ts";
+import { PIPELINE_VERSION } from "@/review/config.ts";
 import { callCache, discardBlobUpload, fetchBlobUpload, getResult, KEEP_MEDIA, mediaPath, putResult, removeUpload, uploadPath, USE_BLOB } from "@/review/storage.ts";
 import { addSpend, lock, sameOrigin, spendOk } from "@/review/guard.ts";
 import type { Progress, ReviewResult } from "@/review/schema.ts";
@@ -34,8 +35,8 @@ export async function POST(req: Request) {
         }
         const file = uploadPath(upload);
         const cached = await getResult(sha);
-        // an incomplete review (a view failed) is never served from storage: the next upload tries again
-        if (cached && cached.partial.length === 0) { send({ type: "stage", stage: "cached", detail: "Reviewed before: returning the stored result" }); send({ type: "result", result: cached }); return; }
+        // an incomplete review (a view failed) or one made by an older pipeline is never served from storage
+        if (cached && cached.partial.length === 0 && cached.version === PIPELINE_VERSION) { send({ type: "stage", stage: "cached", detail: "Reviewed before: returning the stored result" }); send({ type: "result", result: cached }); return; }
         const running = lock.get(sha) as Promise<ReviewResult> | undefined;
         if (running) { send({ type: "stage", stage: "waiting", detail: "This file is already being reviewed" }); send({ type: "result", result: await running }); return; }
         if (!(await spendOk())) throw new Error("The daily review budget is spent. Try again tomorrow.");

@@ -3,19 +3,21 @@
 const num = (k: string, d: number) => (process.env[k] ? Number(process.env[k]) : d);
 const str = <T extends string>(k: string, d: T) => (process.env[k] as T | undefined) ?? d;
 
-export const PIPELINE_VERSION = "v3.1";
+export const PIPELINE_VERSION = "v3.2";
 
 export type Reasoning = "low" | "medium" | "high";
 export type StepConfig = { model: string; temperature: number; maxTokens: number; reasoning: Reasoning; timeoutMs: number; why: string };
 
 const VIDEO_MODEL = str("REVIEW_VIDEO_MODEL", "google/gemini-4-hydrogen");
-const REASONING = str<Reasoning>("REVIEW_REASONING", "low");
+// Medium for the views that judge (watch, shot-by-shot, voice): on the test cut the shot view went from 29% to 34-37%
+// of strategist notes. Factual steps (transcript, ledger, slowed windows) stay on low.
+const REASONING = str<Reasoning>("REVIEW_REASONING", "medium");
 // Picture views wait for the audio transcript and get the whole episode's dialogue, so a 55 s part knows who is who.
 export const TRANSCRIPT_CONTEXT = str<string>("REVIEW_TRANSCRIPT", "off") === "on";
 
 // Which picture views run on every piece. voice and visual are specialists: one job each, so the general views'
 // weakest categories (voice, acting, AI glitches, character drift) get a pass of their own.
-export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots").split(",").filter(Boolean) as ("watch" | "shots" | "shots2" | "voice" | "visual")[];
+export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots,shots2,voice").split(",").filter(Boolean) as ("watch" | "shots" | "shots2" | "voice" | "visual")[];
 
 // Second round, per piece: "gap" sees the notes already written and looks only for what they miss; "verify" gives
 // every kept note a real/not-real verdict ("report" records it, "filter" moves rejected notes to "more").
@@ -23,7 +25,7 @@ export const GAP = str<string>("REVIEW_GAP", "off") === "on";
 export const VERIFY = str<string>("REVIEW_VERIFY", "off") as "off" | "report" | "filter";
 // Notes on story, editing and performance inside one shot become one note (strategists write one note per shot).
 export const COMBINE = str<string>("REVIEW_COMBINE", "off") === "on";
-export const LEDGER = str<string>("REVIEW_LEDGER", "off") === "on";
+export const LEDGER = str<string>("REVIEW_LEDGER", "on") === "on";
 
 export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "gap" | "verify" | "ledger" | "compare" | "combine" | "audio" | "slowed", StepConfig> = {
   watch: {
@@ -68,7 +70,7 @@ export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "
   },
   audio: {
     model: VIDEO_MODEL, temperature: 0.2, maxTokens: 5000, reasoning: "low", timeoutMs: 120_000,
-    why: "Transcript with speakers for the other steps. Its own notes are the least reliable source (6% matched), so they only reach the review when a measurement or a picture view backs them.",
+    why: "Transcript with speakers, and notes on delivery and mix heard without the picture.",
   },
   slowed: {
     model: VIDEO_MODEL, temperature: 0.2, maxTokens: 3000, reasoning: "low", timeoutMs: 120_000,
@@ -82,15 +84,15 @@ export const LIMITS = {
   minSeconds: 2,
   maxPixels: 3840 * 2160,
   codecs: ["h264", "hevc", "vp9", "av1", "prores", "mpeg4"],
-  maxCalls: num("REVIEW_MAX_CALLS", 24), // a fixed workflow: no loop can run past this
-  maxCostUsd: num("REVIEW_MAX_COST_USD", 0.8), // reserved before each call, not checked after
+  maxCalls: num("REVIEW_MAX_CALLS", 60), // a fixed workflow: 5 calls per 55 s piece plus 3; no loop can run past this
+  maxCostUsd: num("REVIEW_MAX_COST_USD", 5), // reserved before each call, not checked after; a 2.5 min episode costs about $1.30
   // Vercel Hobby caps a function at 300 s: stop at 270 s and return what has arrived (Pro allows 800 s)
   deadlineMs: num("REVIEW_DEADLINE_MS", 270_000),
   attempts: 2, // one retry, on 429 / 5xx / network only, never after a timeout
 };
 
 export const SHAPE = {
-  secondsPerNote: num("REVIEW_SECONDS_PER_NOTE", 2.5), // ceiling: ~30 notes for 2.5 min; every score model on our labels peaks at 25-30
+  secondsPerNote: num("REVIEW_SECONDS_PER_NOTE", 1), // a safety ceiling only: tighter ceilings (2.5 s, 5 s) cut found issues as fast as they cut notes
   chunkSeconds: num("REVIEW_CHUNK_SECONDS", 55), // recall falls to 17-28% in the middle of whole-episode passes
   chunkOverlap: 5,
   chunked: str("REVIEW_CHUNKED", "1") === "1",

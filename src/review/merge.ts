@@ -3,7 +3,8 @@
 // Our labels show no signal that could rank notes better than this (a trained ranker scored AUC 0.43), so the
 // ordering is simple on purpose: agreement between views, then severity, then source.
 import { SHAPE } from "./config.ts";
-const SAME_SHOT = process.env.REVIEW_SAME_SHOT !== "off";
+// Off by default: merging every same-category note inside a shot dropped notes strategists had written.
+const SAME_SHOT = process.env.REVIEW_SAME_SHOT === "on";
 // Off by default: on the test cut the rules took 8 notes out of 63 and the judge then matched 13-14 strategist notes
 // instead of 16 (three judgings each), so they cut found issues as fast as they cut notes.
 const RULES = process.env.REVIEW_NOTE_RULES === "on";
