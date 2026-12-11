@@ -1,14 +1,15 @@
-import { removeUpload, saveUpload } from "@/review/storage.ts";
-import { clientKey, rateLimited, sameOrigin } from "@/review/guard.ts";
+import { removeUpload, saveUpload, USE_BLOB } from "@/review/storage.ts";
+import { clientKey, sameOrigin, uploadAllowed } from "@/review/guard.ts";
 import { LIMITS } from "@/review/config.ts";
 
 // Local upload: the body streams to disk. Production uploads go straight to private Blob storage instead,
 // because a function body is capped at 4.5 MB.
 export async function POST(req: Request) {
+  if (USE_BLOB) return Response.json({ error: "Upload through /api/upload/blob." }, { status: 404 });
   if (!sameOrigin(req)) return Response.json({ error: "Cross-site request refused." }, { status: 403 });
   const len = Number(req.headers.get("content-length") ?? 0);
   if (len > LIMITS.maxBytes) return Response.json({ error: `File is over ${LIMITS.maxBytes / 1e6} MB.` }, { status: 413 });
-  if (rateLimited(`up:${clientKey(req)}`)) return Response.json({ error: "Upload limit reached for this hour." }, { status: 429 });
+  if (!(await uploadAllowed(clientKey(req)))) return Response.json({ error: "Upload limit reached for this hour." }, { status: 429 });
   if (!req.body) return Response.json({ error: "Empty upload." }, { status: 400 });
   try {
     const saved = await saveUpload(req.body);

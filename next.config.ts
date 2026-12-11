@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   // the auth proxy buffers request bodies (10 MB default); local uploads stream through it
   experimental: { proxyClientMaxBodySize: "400mb" },
   outputFileTracingIncludes: {
+    "/api/health": ["./src/review/assets/**", "./node_modules/ffmpeg-static/ffmpeg", "./node_modules/ffprobe-static/bin/linux/x64/**"],
     "/api/review": ["./src/review/assets/**", "./src/review/guides/**", "./node_modules/ffmpeg-static/ffmpeg", "./node_modules/ffprobe-static/bin/linux/x64/**"],
   },
   async headers() {
@@ -20,7 +21,7 @@ const nextConfig: NextConfig = {
       "img-src 'self' data: blob:",
       "media-src 'self' blob:",
       "font-src 'self'",
-      "connect-src 'self'",
+      "connect-src 'self' https://vercel.com" /* private Blob uploads go to vercel.com/api/blob */,
       // dev allows same-origin framing so phone layouts can be previewed side by side
       process.env.NODE_ENV === "development" ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
       "base-uri 'self'",

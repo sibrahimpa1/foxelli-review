@@ -1,8 +1,6 @@
-// Request guards shared by the API routes: same-origin check and in-memory limits.
-// In-memory is per instance, which is enough locally; production keeps the same counters in Redis.
-const hits = new Map<string, number[]>();
-let day = new Date().toISOString().slice(0, 10);
-let spentToday = 0;
+// Request guards shared by the API routes. The counters live in storage (disk locally, private Blob on
+// Vercel), so every instance sees the same daily spend and upload rate.
+import { recordSpend, recordUpload, spentToday, uploadsThisHour } from "./storage.ts";
 
 export const DAILY_CAP_USD = Number(process.env.REVIEW_DAILY_CAP_USD ?? 5);
 export const UPLOADS_PER_HOUR = Number(process.env.REVIEW_UPLOADS_PER_HOUR ?? 10);
@@ -13,24 +11,19 @@ export function sameOrigin(req: Request) {
   try { return new URL(origin).host === req.headers.get("host"); } catch { return false; }
 }
 
-export function rateLimited(key: string, perHour = UPLOADS_PER_HOUR) {
-  const now = Date.now();
-  const xs = (hits.get(key) ?? []).filter((t) => now - t < 3_600_000);
-  if (xs.length >= perHour) { hits.set(key, xs); return true; }
-  xs.push(now);
-  hits.set(key, xs);
-  return false;
+// Counts and records in one step; a refused attempt is not recorded.
+export async function uploadAllowed(key: string) {
+  if ((await uploadsThisHour(key)) >= UPLOADS_PER_HOUR) return false;
+  await recordUpload(key);
+  return true;
 }
 
-export function spendOk() {
-  const d = new Date().toISOString().slice(0, 10);
-  if (d !== day) { day = d; spentToday = 0; }
-  return spentToday < DAILY_CAP_USD;
-}
-export const addSpend = (usd: number) => { spentToday += usd; };
+export const spendOk = async () => (await spentToday()) < DAILY_CAP_USD;
+export const addSpend = recordSpend;
 
-// One review per file at a time: a double click or a second viewer waits for the same result.
+// One review per file at a time on an instance: a double click or a second tab waits for the same result.
 const running = new Map<string, Promise<unknown>>();
 export const lock = { get: (id: string) => running.get(id), set: (id: string, p: Promise<unknown>) => { running.set(id, p); p.finally(() => running.delete(id)); } };
 
+// Vercel sets x-real-ip; behind other proxies the last x-forwarded-for hop is the one our edge saw.
 export const clientKey = (req: Request) => req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "local";

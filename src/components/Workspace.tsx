@@ -548,7 +548,6 @@ function FixedView({ fixed, version, seriesName, episodeName, activeKey, seek }:
     { k: "open", n: c.open, label: "still there" },
     { k: "unknown", n: c.unknown + (c.cut - c.cutSatisfying), label: "cut or not found" },
   ].filter((p) => p.n > 0);
-  const total = parts.reduce((t, p) => t + p.n, 0) || 1;
   const rows = fixed.ledger.map((r, i) => ({ r, i }));
   const fid = (i: number) => `fx|${seriesName}|${episodeName}|v${version}|${i}`;
   return (

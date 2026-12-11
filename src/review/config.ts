@@ -38,7 +38,8 @@ export const LIMITS = {
   codecs: ["h264", "hevc", "vp9", "av1", "prores", "mpeg4"],
   maxCalls: num("REVIEW_MAX_CALLS", 24), // a fixed workflow: no loop can run past this
   maxCostUsd: num("REVIEW_MAX_COST_USD", 0.8), // reserved before each call, not checked after
-  deadlineMs: num("REVIEW_DEADLINE_MS", 420_000), // stop and return what has arrived
+  // Vercel Hobby caps a function at 300 s: stop at 270 s and return what has arrived (Pro allows 800 s)
+  deadlineMs: num("REVIEW_DEADLINE_MS", 270_000),
   attempts: 2, // one retry, on 429 / 5xx / network only, never after a timeout
 };
 

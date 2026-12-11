@@ -73,11 +73,16 @@ export async function prepare(file: string, p: Probe, dir: string): Promise<Prep
     graph += `;[0:a]asplit=3[ax][ay][az];[ay]ebur128=peak=true,silencedetect=noise=-38dB:d=0.3,anullsink`;
     maps.push("-map", "[ax]");
   }
-  const args = ["-nostdin", "-hide_banner", "-y", ...SAFE_INPUT, "-i", file, "-t", String(LIMITS.maxSeconds), "-filter_complex", graph,
+  const args = ["-nostdin", "-hide_banner", "-y", ...SAFE_INPUT, "-i", file, "-t", String(Math.min(LIMITS.maxSeconds, p.duration + 3)), "-filter_complex", graph,
     ...maps, "-c:v", "libx264", "-preset", "veryfast", "-crf", "32", "-pix_fmt", "yuv420p", ...(p.hasAudio ? ["-c:a", "aac", "-b:a", "48k", "-ac", "1"] : []), "-movflags", "+faststart", proxy];
   if (audio) args.push("-map", "[az]", "-ac", "1", "-ar", "16000", "-b:a", "32k", audio);
   const { stderr } = await run(FFMPEG, args, 180_000);
-  return { proxy, audio, signals: parseSignals(stderr, await readFile(scenes, "utf8").catch(() => ""), p.duration) };
+  const sceneLog = await readFile(scenes, "utf8").catch(() => "");
+  // The header's duration is a claim; the decode is the truth. The decode stops 3 s past the claim, so a file
+  // whose header lies about its length costs at most that much work before it is refused.
+  const lastFrame = Math.max(0, ...[...sceneLog.matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1])));
+  if (lastFrame > p.duration + 2) throw new ReviewRefused("duration", `The file's header says ${Math.round(p.duration)} s, but the picture runs longer. Re-export the file and upload it again.`);
+  return { proxy, audio, signals: parseSignals(stderr, sceneLog, p.duration) };
 }
 
 export function parseSignals(log: string, sceneFile: string, duration: number): Signals {

@@ -12,6 +12,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Only the login page, the login endpoint and static build assets are public.
-  matcher: ["/((?!login$|api/login$|_next/static/|favicon\\.ico$).*)"],
+  // Only the login page, the login endpoint, the data-free health check and static build assets are public.
+  matcher: ["/((?!login$|api/login$|api/health$|_next/static/|favicon\\.ico$).*)"],
 };

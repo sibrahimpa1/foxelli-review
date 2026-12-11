@@ -1,0 +1,452 @@
+[
+  {
+    "id": "volume-jump-1",
+    "file": ".cache/bench/volume-jump-1.mp4",
+    "source": {
+      "series": "Bound to the Demon King",
+      "episode": "Episode 06",
+      "v": 4,
+      "start": 90.1,
+      "end": 125.1
+    },
+    "defect": "volume-jump",
+    "t": 23.1,
+    "tEnd": 26.1,
+    "expectCategory": "Audio",
+    "expectKind": "voice-audio",
+    "duration": 35.008,
+    "detail": "+10 dB for 3 s"
+  },
+  {
+    "id": "volume-jump-2",
+    "file": ".cache/bench/volume-jump-2.mp4",
+    "source": {
+      "series": "Everyone But Her",
+      "episode": "Episode 12",
+      "v": 2,
+      "start": 44.8,
+      "end": 69.8
+    },
+    "defect": "volume-jump",
+    "t": 13.6,
+    "tEnd": 16.6,
+    "expectCategory": "Audio",
+    "expectKind": "voice-audio",
+    "duration": 25.003,
+    "detail": "+10 dB for 3 s"
+  },
+  {
+    "id": "audio-cut-1",
+    "file": ".cache/bench/audio-cut-1.mp4",
+    "source": {
+      "series": "The Haunted Crew",
+      "episode": "Episode 01",
+      "v": 3,
+      "start": 21.8,
+      "end": 54.8
+    },
+    "defect": "audio-cut",
+    "t": 18.6,
+    "tEnd": 20.6,
+    "expectCategory": "Audio",
+    "expectKind": "voice-audio",
+    "duration": 33.003,
+    "detail": "audio muted for 2 s mid-line"
+  },
+  {
+    "id": "audio-cut-2",
+    "file": ".cache/bench/audio-cut-2.mp4",
+    "source": {
+      "series": "The Villain's Therapist",
+      "episode": "Episode 01",
+      "v": 2,
+      "start": 29,
+      "end": 58
+    },
+    "defect": "audio-cut",
+    "t": 19.417,
+    "tEnd": 21.417,
+    "expectCategory": "Audio",
+    "expectKind": "voice-audio",
+    "duration": 29.013,
+    "detail": "audio muted for 2 s mid-line"
+  },
+  {
+    "id": "clipping-1",
+    "file": ".cache/bench/clipping-1.mp4",
+    "source": {
+      "series": "Bound to the Demon King",
+      "episode": "Episode 06",
+      "v": 4,
+      "start": 97.7,
+      "end": 125.7
+    },
+    "defect": "clipping",
+    "t": 16,
+    "tEnd": 19,
+    "expectCategory": "Audio",
+    "expectKind": "voice-audio",
+    "duration": 28.01,
+    "detail": "audio driven +24 dB into a hard clipper, -22 dB after (distortion at about the same loudness), 3 s"
+  },
+  {
+    "id": "clipping-2",
+    "file": ".cache/bench/clipping-2.mp4",
+    "source": {
+      "series": "Everyone But Her",
+      "episode": "Episode 12",
+      "v": 4,
+      "start": 43.5,
+      "end": 74.5
+    },
+    "defect": "clipping",
+    "t": 13.1,
+    "tEnd": 16.1,
+    "expectCategory": "Audio",
+    "expectKind": "voice-audio",
+    "duration": 31.019,
+    "detail": "audio driven +24 dB into a hard clipper, -22 dB after (distortion at about the same loudness), 3 s"
+  },
+  {
+    "id": "freeze-1",
+    "file": ".cache/bench/freeze-1.mp4",
+    "source": {
+      "series": "The Haunted Crew",
+      "episode": "Episode 01",
+      "v": 1,
+      "start": 10,
+      "end": 35
+    },
+    "defect": "freeze",
+    "t": 15.5,
+    "tEnd": 16.5,
+    "expectCategory": "Visual defects",
+    "expectKind": "ai-artifact",
+    "duration": 25,
+    "detail": "1 s freeze frame (duration unchanged)"
+  },
+  {
+    "id": "freeze-2",
+    "file": ".cache/bench/freeze-2.mp4",
+    "source": {
+      "series": "The Villain's Therapist",
+      "episode": "Episode 01",
+      "v": 2,
+      "start": 37.2,
+      "end": 67.2
+    },
+    "defect": "freeze",
+    "t": 14.083,
+    "tEnd": 15.083,
+    "expectCategory": "Visual defects",
+    "expectKind": "ai-artifact",
+    "duration": 30,
+    "detail": "1 s freeze frame (duration unchanged)"
+  },
+  {
+    "id": "black-1",
+    "file": ".cache/bench/black-1.mp4",
+    "source": {
+      "series": "Bound to the Demon King",
+      "episode": "Episode 06",
+      "v": 4,
+      "start": 92,
+      "end": 122
+    },
+    "defect": "black",
+    "t": 20,
+    "tEnd": 20.5,
+    "expectCategory": "Visual defects",
+    "expectKind": "ai-artifact",
+    "duration": 30,
+    "detail": "0.5 s of black frames over continuing audio"
+  },
+  {
+    "id": "black-2",
+    "file": ".cache/bench/black-2.mp4",
+    "source": {
+      "series": "Everyone But Her",
+      "episode": "Episode 12",
+      "v": 1,
+      "start": 39.2,
+      "end": 74.2
+    },
+    "defect": "black",
+    "t": 19.5,
+    "tEnd": 20,
+    "expectCategory": "Visual defects",
+    "expectKind": "ai-artifact",
+    "duration": 35,
+    "detail": "0.5 s of black frames over continuing audio"
+  },
+  {
+    "id": "foreign-shot-1",
+    "file": ".cache/bench/foreign-shot-1.mp4",
+    "source": {
+      "series": "The Haunted Crew",
+      "episode": "Episode 01",
+      "v": 1,
+      "start": 8.2,
+      "end": 41.2
+    },
+    "defect": "foreign-shot",
+    "t": 17.1,
+    "tEnd": 18.6,
+    "expectCategory": "Continuity",
+    "expectKind": "continuity",
+    "duration": 33,
+    "detail": "1.5 s of another series cut in over the same audio (Bound to the Demon King Episode 06 v2 @33.9s)"
+  },
+  {
+    "id": "foreign-shot-2",
+    "file": ".cache/bench/foreign-shot-2.mp4",
+    "source": {
+      "series": "The Villain's Therapist",
+      "episode": "Episode 01",
+      "v": 2,
+      "start": 4.9,
+      "end": 39.9
+    },
+    "defect": "foreign-shot",
+    "t": 8.708,
+    "tEnd": 10.208,
+    "expectCategory": "Continuity",
+    "expectKind": "continuity",
+    "duration": 35,
+    "detail": "1.5 s of another series cut in over the same audio (Bound to the Demon King Episode 04 v2 @60.4s)"
+  },
+  {
+    "id": "colour-shift-1",
+    "file": ".cache/bench/colour-shift-1.mp4",
+    "source": {
+      "series": "Bound to the Demon King",
+      "episode": "Episode 06",
+      "v": 4,
+      "start": 96.2,
+      "end": 123.2
+    },
+    "defect": "colour-shift",
+    "t": 4.333,
+    "tEnd": 7.867,
+    "expectCategory": "Continuity",
+    "expectKind": "continuity",
+    "duration": 27,
+    "detail": "warmer, brighter grade on one shot of the scene"
+  },
+  {
+    "id": "colour-shift-2",
+    "file": ".cache/bench/colour-shift-2.mp4",
+    "source": {
+      "series": "Everyone But Her",
+      "episode": "Episode 12",
+      "v": 4,
+      "start": 39.3,
+      "end": 74.3
+    },
+    "defect": "colour-shift",
+    "t": 29.533,
+    "tEnd": 32.1,
+    "expectCategory": "Continuity",
+    "expectKind": "continuity",
+    "duration": 35,
+    "detail": "warmer, brighter grade on one shot of the scene"
+  },
+  {
+    "id": "blurred-text-1",
+    "file": ".cache/bench/blurred-text-1.mp4",
+    "source": {
+      "series": "The Haunted Crew",
+      "episode": "Episode 01",
+      "v": 1,
+      "start": 5.8,
+      "end": 35.8
+    },
+    "defect": "blurred-text",
+    "t": 10.1,
+    "tEnd": 13.1,
+    "expectCategory": "Visual defects",
+    "expectKind": "on-screen-text",
+    "duration": 30,
+    "detail": "burnt-in caption, blurred illegible, 3 s"
+  },
+  {
+    "id": "blurred-text-2",
+    "file": ".cache/bench/blurred-text-2.mp4",
+    "source": {
+      "series": "The Villain's Therapist",
+      "episode": "Episode 01",
+      "v": 2,
+      "start": 24.9,
+      "end": 49.9
+    },
+    "defect": "blurred-text",
+    "t": 12.083,
+    "tEnd": 15.083,
+    "expectCategory": "Visual defects",
+    "expectKind": "on-screen-text",
+    "duration": 25,
+    "detail": "burnt-in caption, blurred illegible, 3 s"
+  },
+  {
+    "id": "hflip-1",
+    "file": ".cache/bench/hflip-1.mp4",
+    "source": {
+      "series": "Bound to the Demon King",
+      "episode": "Episode 06",
+      "v": 4,
+      "start": 94.7,
+      "end": 128.7
+    },
+    "defect": "hflip",
+    "t": 5.833,
+    "tEnd": 9.367,
+    "expectCategory": "Continuity",
+    "expectKind": "continuity",
+    "duration": 34,
+    "detail": "one shot mirrored"
+  },
+  {
+    "id": "hflip-2",
+    "file": ".cache/bench/hflip-2.mp4",
+    "source": {
+      "series": "Everyone But Her",
+      "episode": "Episode 12",
+      "v": 4,
+      "start": 47.9,
+      "end": 72.9
+    },
+    "defect": "hflip",
+    "t": 5.667,
+    "tEnd": 7.167,
+    "expectCategory": "Continuity",
+    "expectKind": "continuity",
+    "duration": 25,
+    "detail": "one shot mirrored"
+  },
+  {
+    "id": "repeat-1",
+    "file": ".cache/bench/repeat-1.mp4",
+    "source": {
+      "series": "The Haunted Crew",
+      "episode": "Episode 01",
+      "v": 1,
+      "start": 27.3,
+      "end": 61.3
+    },
+    "defect": "repeat",
+    "t": 17.333,
+    "tEnd": 19.833,
+    "expectCategory": "Editing",
+    "expectKind": "dead-frame",
+    "duration": 36.506,
+    "detail": "shot 14.833-17.333 played twice"
+  },
+  {
+    "id": "repeat-2",
+    "file": ".cache/bench/repeat-2.mp4",
+    "source": {
+      "series": "The Villain's Therapist",
+      "episode": "Episode 01",
+      "v": 2,
+      "start": 27.9,
+      "end": 58.9
+    },
+    "defect": "repeat",
+    "t": 19.25,
+    "tEnd": 21.333,
+    "expectCategory": "Editing",
+    "expectKind": "dead-frame",
+    "duration": 33.101,
+    "detail": "shot 17.167-19.25 played twice"
+  },
+  {
+    "id": "warp-1",
+    "file": ".cache/bench/warp-1.mp4",
+    "source": {
+      "series": "Bound to the Demon King",
+      "episode": "Episode 06",
+      "v": 4,
+      "start": 94.2,
+      "end": 122.2
+    },
+    "defect": "warp",
+    "t": 21,
+    "tEnd": 21.1,
+    "expectCategory": "Visual defects",
+    "expectKind": "ai-artifact",
+    "duration": 28,
+    "detail": "3-frame lens warp"
+  },
+  {
+    "id": "warp-2",
+    "file": ".cache/bench/warp-2.mp4",
+    "source": {
+      "series": "Everyone But Her",
+      "episode": "Episode 12",
+      "v": 4,
+      "start": 43.4,
+      "end": 69.4
+    },
+    "defect": "warp",
+    "t": 14.1,
+    "tEnd": 14.2,
+    "expectCategory": "Visual defects",
+    "expectKind": "ai-artifact",
+    "duration": 26,
+    "detail": "3-frame lens warp"
+  },
+  {
+    "id": "control-1",
+    "file": ".cache/bench/control-1.mp4",
+    "source": {
+      "series": "The Haunted Crew",
+      "episode": "Episode 01",
+      "v": 3,
+      "start": 3.6,
+      "end": 32.6
+    },
+    "defect": "none",
+    "t": null,
+    "tEnd": null,
+    "expectCategory": null,
+    "expectKind": null,
+    "duration": 29,
+    "detail": "untouched control"
+  },
+  {
+    "id": "control-2",
+    "file": ".cache/bench/control-2.mp4",
+    "source": {
+      "series": "The Villain's Therapist",
+      "episode": "Episode 01",
+      "v": 2,
+      "start": 6.7,
+      "end": 40.7
+    },
+    "defect": "none",
+    "t": null,
+    "tEnd": null,
+    "expectCategory": null,
+    "expectKind": null,
+    "duration": 34,
+    "detail": "untouched control"
+  },
+  {
+    "id": "control-3",
+    "file": ".cache/bench/control-3.mp4",
+    "source": {
+      "series": "Bound to the Demon King",
+      "episode": "Episode 06",
+      "v": 4,
+      "start": 140.2,
+      "end": 169.2
+    },
+    "defect": "none",
+    "t": null,
+    "tEnd": null,
+    "expectCategory": null,
+    "expectKind": null,
+    "duration": 29,
+    "detail": "untouched control"
+  }
+]

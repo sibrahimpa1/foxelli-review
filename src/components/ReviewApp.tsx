@@ -2,6 +2,7 @@
 // Upload -> streamed review -> inspect. The video plays from the user's own file (an object URL), so the
 // result page never needs our copy; evidence frames are drawn in the browser from that same file.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { upload as blobUpload } from "@vercel/blob/client";
 import type { Note, Progress, ReviewResult, ViewStatus } from "@/review/schema";
 
 const MAX_MB = 400;
@@ -12,7 +13,25 @@ const tc = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(
 const money = (x: number) => `$${x.toFixed(x < 0.1 ? 3 : 2)}`;
 const secs = (ms: number) => (ms < 60_000 ? `${Math.round(ms / 1000)} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
 
-function uploadFile(file: File, onPct: (p: number) => void): Promise<{ upload: string; id: string }> {
+type UploadMode = "direct" | "blob";
+type Uploaded = { upload: string; id: string } | { blob: string };
+
+// Vercel: straight to private Blob storage (multipart, resumable parts). Local: one streamed POST.
+async function uploadFile(file: File, mode: UploadMode, onPct: (p: number) => void): Promise<Uploaded> {
+  if (mode === "direct") return uploadDirect(file, onPct);
+  const ext = (file.name.split(".").pop() ?? "mp4").toLowerCase();
+  const safeExt = ["mp4", "mov", "m4v", "mkv", "webm"].includes(ext) ? ext : "mp4";
+  const r = await blobUpload(`incoming/episode.${safeExt}`, file, {
+    access: "private",
+    handleUploadUrl: "/api/upload/blob",
+    multipart: file.size > 20e6,
+    contentType: file.type || "video/mp4",
+    onUploadProgress: (e) => onPct(e.percentage / 100),
+  });
+  return { blob: r.pathname };
+}
+
+function uploadDirect(file: File, onPct: (p: number) => void): Promise<Uploaded> {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
     x.open("POST", "/api/upload");
@@ -37,7 +56,7 @@ function probeLocal(file: File): Promise<{ duration: number; width: number; heig
   });
 }
 
-export function ReviewApp({ initial }: { initial?: ReviewResult | null }) {
+export function ReviewApp({ initial, uploadMode = "direct" }: { initial?: ReviewResult | null; uploadMode?: UploadMode }) {
   const [phase, setPhase] = useState<Phase>(initial ? { kind: "done" } : { kind: "idle" });
   const [stages, setStages] = useState<{ stage: string; detail?: string }[]>([]);
   const [views, setViews] = useState<ViewStatus[]>([]);
@@ -62,7 +81,7 @@ export function ReviewApp({ initial }: { initial?: ReviewResult | null }) {
       setSrc((old) => { if (old?.startsWith("blob:")) URL.revokeObjectURL(old); return URL.createObjectURL(file); });
       started.current = Date.now();
       setPhase({ kind: "uploading", pct: 0 });
-      const up = await uploadFile(file, (pct) => setPhase({ kind: "uploading", pct }));
+      const up = await uploadFile(file, uploadMode, (pct) => setPhase({ kind: "uploading", pct }));
       setPhase({ kind: "reviewing" });
       const res = await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(up) });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? `Review failed (${res.status})`);
@@ -86,7 +105,7 @@ export function ReviewApp({ initial }: { initial?: ReviewResult | null }) {
     } catch (e) {
       setPhase({ kind: "error", message: (e as Error).message });
     }
-  }, []);
+  }, [uploadMode]);
 
   if (phase.kind === "done" && result) return <ResultView result={result} src={src} name={name} onNew={() => { setPhase({ kind: "idle" }); history.replaceState(null, "", "/"); }} onFile={setSrc} />;
 
@@ -260,7 +279,7 @@ function Evidence({ src, frames }: { src: string; frames: number[] }) {
     return () => { off = true; v.removeAttribute("src"); v.load(); };
   }, [src, frames]);
   if (!imgs.length) return null;
-  return <div className="rv-evidence">{imgs.map((u, i) => <figure key={i}>{/* eslint-disable-next-line @next/next/no-img-element -- canvas data URLs, nothing to optimise */}<img src={u} alt="" width={80} /><figcaption className="small muted">{tc(frames[i])}</figcaption></figure>)}</div>;
+  return <div className="rv-evidence">{imgs.map((u, i) => <figure key={i}><img src={u} alt="" width={80} /><figcaption className="small muted">{tc(frames[i])}</figcaption></figure>)}</div>;
 }
 
 function SignalStrip({ result, now, active, onSeek }: { result: ReviewResult; now: number; active: string | null; onSeek: (t: number) => void }) {

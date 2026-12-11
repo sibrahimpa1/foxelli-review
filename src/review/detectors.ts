@@ -7,6 +7,8 @@ export type Finding = { t: number; kind: Kind; severity: Severity; text: string;
 export const TH = {
   jumpLU: 8, // loudness change across a cut, both sides above the floor
   jumpCriticalLU: 12,
+  stepLU: 15, // loudness step inside a shot (no cut to explain it); 0.2/min on the 12 noted cuts at 15 LU, 1.4/min at 12
+  stepFloor: -35, // the quieter side must be clearly audible: speech onsets after silence are not steps
   floor: -45, // below this is treated as silence
   speech: -32, // momentary loudness of a spoken line
   drop: -55, // what "cut off" falls to
@@ -41,6 +43,21 @@ export function detect(s: Signals, hasAudio: boolean): Finding[] {
           why: `measured ${d > 0 ? "+" : ""}${Math.round(d)} LU at the cut`, frames: [c - 0.3, c + 0.3] });
       }
     }
+    // loudness step inside a shot: 1.5 s before vs 1.5 s after, away from cuts; the largest step per 3 s wins
+    const steps: { d: number; f: Finding }[] = [];
+    for (const { t: c } of s.loudness) {
+      if (!inside(c) || s.shots.some((x) => Math.abs(x - c) < 1)) continue;
+      const a = at(s, c - 0.75), b = at(s, c + 0.75);
+      if (a == null || b == null || Math.min(a, b) < TH.stepFloor || Math.abs(b - a) < TH.stepLU) continue;
+      const d = b - a;
+      const f: Finding = { t: c, kind: "voice-audio", severity: Math.abs(d) >= 15 ? "critical" : "minor",
+        text: `Volume ${d > 0 ? "jumps up" : "drops"} by ${Math.round(Math.abs(d))} LU in the middle of a shot.`, fix: "even out the level",
+        why: `measured ${d > 0 ? "+" : ""}${Math.round(d)} LU with no cut`, frames: [c - 0.5, c + 0.5] };
+      const near = steps.findIndex((x) => Math.abs(x.f.t - c) < 3);
+      if (near < 0) steps.push({ d, f });
+      else if (Math.abs(d) > Math.abs(steps[near].d)) steps[near] = { d, f };
+    }
+    out.push(...steps.map((x) => x.f));
     // sound cut off: speech level right before, near silence right after, within 0.5 s
     for (let i = 1; i < s.loudness.length; i++) {
       const prev = s.loudness[i - 1], cur = s.loudness[i];
@@ -68,8 +85,10 @@ export function detect(s: Signals, hasAudio: boolean): Finding[] {
   }
   for (const b of s.blacks) {
     const len = b.end - b.start;
-    if (len >= TH.black && inside(b.start) && b.end < end - 0.3) {
-      out.push({ t: b.start, kind: "ai-artifact", severity: "critical", text: `${fmt(len)} s of black frames inside the episode.`, fix: "remove the black frames",
+    // short black at the very start or end is a normal fade; a long one is not
+    const edge = !(inside(b.start) && b.end < end - 0.3);
+    if (len >= TH.black && (!edge || len >= 1)) {
+      out.push({ t: b.start, kind: "ai-artifact", severity: "critical", text: edge ? `${fmt(len)} s of black frames at the ${b.start < 0.5 ? "start" : "end"} of the episode.` : `${fmt(len)} s of black frames inside the episode.`, fix: "remove the black frames",
         why: `measured ${fmt(len)} s black`, frames: [b.start + len / 2] });
     }
   }
