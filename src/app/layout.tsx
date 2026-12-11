@@ -8,7 +8,7 @@ const body = Barlow({ subsets: ["latin"], weight: ["300", "400", "500"], variabl
 
 export const metadata: Metadata = {
   title: "Cut review",
-  description: "Timecoded AI notes on microdrama cuts, tracked across versions and checked against strategist notes.",
+  description: "Timecoded AI review notes for vertical microdrama episodes.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -16,13 +16,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <header className="topbar">
-          <Link href="/" className="wordmark" aria-label="Cut review, all episodes">
+          <Link href="/" className="wordmark" aria-label="Cut review, new review">
             Cut review
           </Link>
           <nav aria-label="Main">
-            <Link href="/">Episodes</Link>
-            <Link href="/method">How it scores</Link>
-            <Link href="/runs">Runs</Link>
+            <Link href="/">Review</Link>
+            <Link href="/examples">Examples</Link>
+            <Link href="/method">How it works</Link>
           </nav>
         </header>
         {children}

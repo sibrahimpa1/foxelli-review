@@ -1,0 +1,91 @@
+// Deterministic merge: no model call. Same-category notes within 2 s are one note; agreement between views
+// is kept as a vote count. A fixed time-based ceiling, a timecode clamp into the shot, and a cap on critical.
+// Our labels show no signal that could rank notes better than this (a trained ranker scored AUC 0.43), so the
+// ordering is simple on purpose: agreement between views, then severity, then source.
+import { SHAPE } from "./config.ts";
+import { KIND_TO_CATEGORY, tc, type Kind, type Note, type Severity, type Source, type ViewNote } from "./schema.ts";
+import type { Finding } from "./detectors.ts";
+
+type Cand = { t: number; kind: Kind; severity: Severity; text: string; fix: string; source: Source; why?: string; frames?: number[] };
+type Cluster = { rep: Cand; sources: Set<Source>; severity: Severity; members: Cand[] };
+
+const PRIORITY: Record<Source, number> = { detector: 0, slowed: 1, shots: 2, watch: 3, audio: 4 };
+const LABEL: Record<Source, string> = { detector: "measured", slowed: "slowed view", shots: "shot-by-shot view", watch: "watch view", audio: "audio view" };
+
+export function merge(o: {
+  views: { source: Source; notes: ViewNote[] }[];
+  findings: Finding[];
+  shots: number[];
+  duration: number;
+}): { notes: Note[]; more: Note[] } {
+  const cands: Cand[] = [
+    ...o.findings.map((f): Cand => ({ ...f, source: "detector" })),
+    ...o.views.flatMap((v) => v.notes.filter((n) => Number.isFinite(n.t) && n.text.trim()).map((n): Cand => ({ ...n, t: Math.min(Math.max(0, n.t), o.duration - 0.05), source: v.source }))),
+  ].sort((a, b) => a.t - b.t);
+
+  // Audio-view notes are the least reliable source (6% matched a strategist note). They count only when a
+  // measurement or a picture view raised a sound problem within 2 s; otherwise they go to "more".
+  const backsAudio = (c: Cand) => cands.some((x) => x !== c && x.source !== "audio" && KIND_TO_CATEGORY[x.kind] === "Audio" && Math.abs(x.t - c.t) <= 2);
+  const held: Cand[] = [];
+  const pool = cands.filter((c) => (c.source === "audio" && !backsAudio(c) ? (held.push(c), false) : true));
+
+  const cluster = (list: Cand[]) => {
+    const out: Cluster[] = [];
+    for (const c of list) {
+      const cat = KIND_TO_CATEGORY[c.kind];
+      const hit = out.find((k) => KIND_TO_CATEGORY[k.rep.kind] === cat && Math.abs(k.rep.t - c.t) <= 2);
+      if (!hit) { out.push({ rep: c, sources: new Set([c.source]), severity: c.severity, members: [c] }); continue; }
+      hit.members.push(c);
+      hit.sources.add(c.source);
+      if (c.severity === "critical") hit.severity = "critical";
+      if (PRIORITY[c.source] < PRIORITY[hit.rep.source]) hit.rep = c;
+    }
+    return out;
+  };
+
+  const nextCut = (t: number) => o.shots.find((s) => s > t + 0.05) ?? o.duration;
+  const toNote = (k: Cluster, i: number): Note => {
+    let t = k.rep.t;
+    // Model views put notes at the shot start; strategists note the moment they notice, a median 1.7 s later.
+    // Move into the shot by at most 1.5 s and never past its middle. Measured and slowed-view times are exact.
+    if (k.rep.source !== "detector" && k.rep.source !== "slowed") t = t + Math.min(SHAPE.clampMax, (nextCut(t) - t) / 2);
+    const why = k.rep.source === "detector" ? k.rep.why! : k.sources.size > 1 ? `${k.sources.size} views agree` : LABEL[k.rep.source];
+    const frames = k.rep.frames ?? (["character", "continuity"].includes(k.rep.kind) ? [Math.max(0, t - 0.6), t + 0.4] : [t]);
+    return {
+      id: `n${i}-${Math.round(t * 10)}`, t: Number(t.toFixed(2)), timecode: tc(t), category: KIND_TO_CATEGORY[k.rep.kind], kind: k.rep.kind,
+      severity: k.severity, text: oneSentence(k.rep.text), fix: k.rep.fix.trim(), sources: [...k.sources].sort((a, b) => PRIORITY[a] - PRIORITY[b]), why,
+      evidence: { frames: frames.map((f) => Number(Math.min(Math.max(0, f), o.duration - 0.05).toFixed(2))) },
+    };
+  };
+
+  // Measured findings alone are not strategist notes: on the 12 example cuts, 289 detector findings had a
+  // matching sound or freeze note 3 times (AI shots are often near-static; music swells at cuts). They reach
+  // the review only when a model view raised the same problem; otherwise they stay in "more" as evidence.
+  const all = cluster(pool);
+  const detectorOnly = all.filter((k) => k.sources.size === 1 && k.rep.source === "detector");
+  const ranked = all.filter((k) => !detectorOnly.includes(k)).sort((a, b) =>
+    b.sources.size - a.sources.size ||
+    (a.severity === "critical" ? 0 : 1) - (b.severity === "critical" ? 0 : 1) ||
+    PRIORITY[a.rep.source] - PRIORITY[b.rep.source] || a.rep.t - b.rep.t);
+  const ceiling = Math.max(5, Math.ceil(o.duration / SHAPE.secondsPerNote));
+  const keep = ranked.slice(0, ceiling);
+  // severity carries no ranking signal; strategists mark about one note in ten "must", so cap critical
+  const allowed = Math.max(1, Math.ceil(keep.length * SHAPE.criticalShare));
+  let crit = 0;
+  for (const k of keep) if (k.severity === "critical" && ++crit > allowed) k.severity = "minor";
+
+  const notes = keep.map(toNote).sort((a, b) => a.t - b.t);
+  const more = [...ranked.slice(ceiling), ...detectorOnly, ...cluster(held)].map((k, i) => toNote(k, i + 1000)).sort((a, b) => a.t - b.t);
+  notes.forEach((n, i) => (n.id = `n${i + 1}`));
+  more.forEach((n, i) => (n.id = `m${i + 1}`));
+  return { notes, more };
+}
+
+// The brief asks for one sentence. Keep the first sentence; cut at 30 words as a last resort.
+export function oneSentence(s: string) {
+  const clean = s.replace(/\s+/g, " ").replace(/^[-•\s]+/, "").trim();
+  const first = clean.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? clean;
+  const words = first.split(" ");
+  const out = words.length > 30 ? words.slice(0, 30).join(" ").replace(/[,;:]$/, "") + "." : first;
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}

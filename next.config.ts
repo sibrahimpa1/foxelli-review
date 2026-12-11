@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
+  // ffmpeg binaries are resolved at runtime from node_modules, not bundled
+  serverExternalPackages: ["ffmpeg-static", "ffprobe-static"],
+  // the auth proxy buffers request bodies (10 MB default); local uploads stream through it
+  experimental: { proxyClientMaxBodySize: "400mb" },
+  outputFileTracingIncludes: {
+    "/api/review": ["./src/review/assets/**", "./src/review/guides/**", "./node_modules/ffmpeg-static/ffmpeg", "./node_modules/ffprobe-static/bin/linux/x64/**"],
+  },
   async headers() {
     const csp = [
       "default-src 'self'",
