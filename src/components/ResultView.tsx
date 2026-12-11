@@ -20,8 +20,10 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
   const playhead = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLSpanElement>(null);
   const slider = useRef<HTMLDivElement>(null);
+  const player = useRef<HTMLElement>(null);
   const hold = useRef<number | null>(null); // after a click: the note's time, until playback reaches it
   const scrolledAt = useRef(0); // the reader's own scrolling pauses the follow for a few seconds
+  const virt = useRef<number | null>(null); // the list's scroll position with its fraction, so slow glides do not stall on whole pixels
 
   const [active, setActive] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -30,7 +32,9 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
   const [critOnly, setCritOnly] = useState(false);
   const [follow, setFollow] = useState(true);
   const [mediaOk, setMediaOk] = useState(true);
+  const [ready, setReady] = useState(false);
   const playable = src && mediaOk ? src : null;
+  const stored = !!playable && playable.startsWith("/api/media/");
 
   const d = result.file.duration || 1;
   const name = result.name || "Episode review";
@@ -70,29 +74,67 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
     setActive(cur ? cur.id : null);
   }, [d, notes, shots.length, shotAt]);
 
+  // Follow: the list glides with the video. The note being played rests a quarter of the way down; in the last
+  // second before the next note the list eases over to it, so nothing jumps. The reader's own scrolling wins.
+  const glide = useCallback((dt: number) => {
+    const v = video.current;
+    if (!v || !follow || !notes.length || reducedMotion()) return;
+    if (Date.now() - scrolledAt.current < 4000) { virt.current = null; return; }
+    const t = hold.current !== null ? Math.max(hold.current, v.currentTime) : v.currentTime;
+    let i = -1;
+    for (let k = 0; k < notes.length && notes[k].t <= t + 0.15; k++) i = k;
+    const next = notes[i + 1];
+    const a = i >= 0 ? document.getElementById(notes[i].id) : null;
+    const b = next ? document.getElementById(next.id) : null;
+    const st = stacked(), box = scroller.current;
+    if ((!a && !b) || (!st && !box)) return;
+    const top = st ? player.current?.getBoundingClientRect().bottom ?? 0 : box!.getBoundingClientRect().top;
+    const h = st ? window.innerHeight - top : box!.clientHeight;
+    const ya = (a ?? b)!.getBoundingClientRect().top, yb = (b ?? a)!.getBoundingClientRect().top;
+    let f = a ? 0 : 1;
+    if (a && next && b) {
+      const w = Math.min(next.t - notes[i].t, 1.2);
+      const x = w > 0.01 ? Math.max(0, Math.min(1, (t - (next.t - w)) / w)) : 1;
+      f = x * x * (3 - 2 * x);
+    }
+    const off = ya + (yb - ya) * f - (top + h * (st ? 0.06 : 0.25));
+    const cur = st ? window.scrollY : box!.scrollTop;
+    if (virt.current === null || Math.abs(virt.current - cur) > 2) virt.current = cur;
+    virt.current += off * (1 - Math.exp(-dt / 0.28));
+    if (st) window.scrollTo({ top: virt.current, behavior: "instant" }); else box!.scrollTop = virt.current;
+  }, [follow, notes]);
+
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    let raf = 0;
-    const loop = () => { sync(); raf = requestAnimationFrame(loop); };
-    const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
-    const stop = () => { cancelAnimationFrame(raf); sync(); };
-    v.addEventListener("play", start); v.addEventListener("pause", stop); v.addEventListener("seeked", sync); v.addEventListener("timeupdate", sync);
+    let raf = 0, last = 0, settle = 0;
+    const loop = (now: number) => {
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0.016;
+      last = now;
+      sync(); glide(dt);
+      if (!v.paused || now < settle) raf = requestAnimationFrame(loop); else { raf = 0; last = 0; }
+    };
+    const start = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    // after a seek while paused the list still needs a moment to glide to the new place
+    const seeked = () => { sync(); settle = performance.now() + 900; start(); };
+    v.addEventListener("play", start); v.addEventListener("pause", sync); v.addEventListener("seeked", seeked); v.addEventListener("timeupdate", sync);
     if (!v.paused) start();
-    return () => { cancelAnimationFrame(raf); v.removeEventListener("play", start); v.removeEventListener("pause", stop); v.removeEventListener("seeked", sync); v.removeEventListener("timeupdate", sync); };
-  }, [sync, playable]);
+    return () => { cancelAnimationFrame(raf); v.removeEventListener("play", start); v.removeEventListener("pause", sync); v.removeEventListener("seeked", seeked); v.removeEventListener("timeupdate", sync); };
+  }, [sync, glide, playable]);
 
-  // Follow: keep the highlighted note in view while the video plays, unless the reader is scrolling.
+  // With reduced motion there is no glide: the note being played is brought into view only when it has left it.
   useEffect(() => {
-    if (!follow || !active || !video.current || video.current.paused) return;
+    if (!reducedMotion() || !follow || !active || !video.current || video.current.paused) return;
     if (Date.now() - scrolledAt.current < 4000) return;
-    document.getElementById(active)?.scrollIntoView({ block: stacked() ? "start" : "center", behavior: reducedMotion() ? "auto" : "smooth" });
+    document.getElementById(active)?.scrollIntoView({ block: "nearest" });
   }, [active, follow]);
   useEffect(() => {
     const mark = () => { scrolledAt.current = Date.now(); };
-    const el: HTMLElement | Window = stacked() ? window : scroller.current ?? window;
-    el.addEventListener("wheel", mark, { passive: true }); el.addEventListener("touchmove", mark, { passive: true });
-    return () => { el.removeEventListener("wheel", mark); el.removeEventListener("touchmove", mark); };
+    const box = scroller.current;
+    const el: HTMLElement | Window = stacked() ? window : box ?? window;
+    const bar = (e: Event) => { if (e.target === box) mark(); }; // a press on the scrollbar itself
+    el.addEventListener("wheel", mark, { passive: true }); el.addEventListener("touchmove", mark, { passive: true }); box?.addEventListener("pointerdown", bar);
+    return () => { el.removeEventListener("wheel", mark); el.removeEventListener("touchmove", mark); box?.removeEventListener("pointerdown", bar); };
   }, []);
 
   const seekTo = useCallback((t: number, play = false) => {
@@ -116,14 +158,14 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
       if (k === "n" || k === "p") {
         const i = notes.findIndex((n) => n.id === active);
         const next = k === "n" ? notes[Math.min(notes.length - 1, i + 1)] : notes[Math.max(0, i - 1)];
-        if (next) { pick(next); document.getElementById(next.id)?.scrollIntoView({ block: stacked() ? "start" : "center" }); }
+        if (next) { pick(next); if (!follow || reducedMotion()) document.getElementById(next.id)?.scrollIntoView({ block: stacked() ? "start" : "center" }); }
       } else if (k === "f") setFollow((f) => !f);
       else if (k === "c") setCritOnly((c) => !c);
       else if (k === " " && !el.closest("button, a, summary")) { e.preventDefault(); const v = video.current; if (v?.paused) v.play().catch(() => {}); else v?.pause(); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [notes, active, pick]);
+  }, [notes, active, pick, follow]);
 
   const modelsFailed = result.views.length === 0 || result.views.every((v) => !v.ok);
   const exportName = `review-${result.id.slice(0, 8)}`;
@@ -150,9 +192,13 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
         onSeek={(t) => seekTo(t)} onPick={pick} />
 
       <div className="rv-grid">
-        <section className="rv-player rv-enter" style={{ "--i": 2 } as React.CSSProperties} aria-label="Player">
+        <section ref={player} className="rv-player rv-enter" style={{ "--i": 2 } as React.CSSProperties} aria-label="Player">
           {playable ? (
-            <video ref={video} src={playable} controls playsInline preload="auto" aria-label="Episode" onError={() => setMediaOk(false)} />
+            <div className="rv-screen" data-wait={!ready}>
+              <video ref={video} src={playable} poster={stored ? `/api/thumb/${result.id}` : undefined} controls playsInline preload="auto" aria-label="Episode"
+                onLoadedData={() => setReady(true)} onError={() => setMediaOk(false)} />
+              {!ready && <p className="rv-wait" role="status">Loading the video</p>}
+            </div>
           ) : (
             <label className="rv-reopen">
               <span className="row-title">Open the episode file</span>
@@ -173,10 +219,12 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
               <button aria-pressed={!critOnly} onClick={() => setCritOnly(false)}>All {result.notes.length}</button>
               <button aria-pressed={critOnly} onClick={() => setCritOnly(true)}>Critical {crit}</button>
             </div>
-            {CATS.map((c) => {
-              const k = result.notes.filter((n) => n.category === c).length;
-              return k ? <button key={c} className="btn btn--quiet" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>{c} <span className="rv-n">{k}</span></button> : null;
-            })}
+            <div className="rv-cats" role="group" aria-label="Category">
+              {CATS.map((c) => {
+                const k = result.notes.filter((n) => n.category === c).length;
+                return k ? <button key={c} className="btn btn--quiet" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}>{c} <span className="rv-n">{k}</span></button> : null;
+              })}
+            </div>
           </div>
           <div className="rv-scroll" ref={scroller}>
             {groups.map((g) => (

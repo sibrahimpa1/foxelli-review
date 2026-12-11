@@ -22,7 +22,7 @@ Measured on the 12 example cuts with strategist notes (143 notes). A model judge
 
 The cost of that recall is length: a review holds about 92 notes per cut, where the strategists wrote 12. Three ways of shortening the list were measured, and each lost found issues as fast as it removed notes, so the list stays whole and the review screen carries it. [WRITEUP.md](WRITEUP.md) has the numbers.
 
-The 12 example cuts are on the Reviews page of the live app, reviewed by this pipeline. They are the runs behind the table above, each made with a guide that never saw that series' notes.
+The runs behind the table were each made with a guide that never saw that series' notes. Every review made in the live app stays on its Reviews page, with the video, until it is deleted.
 
 ## How a review runs
 

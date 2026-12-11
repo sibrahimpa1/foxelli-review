@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { ResultLoader } from "@/components/ResultLoader";
+import { Opening, ResultLoader } from "@/components/ResultLoader";
 import "../../review.css";
 
 export default function ResultPage({ params }: PageProps<"/r/[id]">) {
   return (
-    <Suspense fallback={<main className="page"><p className="muted">Loading the review</p></main>}>
+    <Suspense fallback={<Opening />}>
       <Loader params={params} />
     </Suspense>
   );

@@ -9,7 +9,13 @@ export function ReviewList({ limit, heading }: { limit?: number; heading?: strin
   const [rows, setRows] = useState<ReviewSummary[] | null | undefined>(undefined);
   useEffect(() => { fetch("/api/reviews").then((r) => (r.ok ? r.json() : null)).then(setRows).catch(() => setRows(null)); }, []);
   const embedded = limit !== undefined;
-  if (rows === undefined) return embedded ? null : <p className="muted" role="status">Loading the reviews</p>;
+  if (rows === undefined) {
+    return embedded ? null : (
+      <div className="eps" role="status" aria-label="Loading the reviews">
+        {[0, 1, 2].map((i) => <div key={i} className="ep-card rv-card" aria-hidden="true"><span className="rv-thumb rv-sk" /><div className="rv-sk-lines"><span className="rv-sk" style={{ width: "70%", height: "1.4rem" }} /><span className="rv-sk" style={{ width: "55%" }} /><span className="rv-sk" style={{ width: "45%" }} /><span className="rv-sk" style={{ width: "50%" }} /></div></div>)}
+      </div>
+    );
+  }
   if (rows === null) return embedded ? null : <p className="rv-error" role="alert">The list of reviews could not be loaded. Reload the page to try again.</p>;
   if (!rows.length) {
     return embedded ? null : (

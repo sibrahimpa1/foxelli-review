@@ -12,48 +12,52 @@ type Row = {
   variant: string; run: string; ceiling: number | null; timecode: string;
   aiNotes: { all: number; first: number };
   recall: { all: Ci; first: Ci }; fpJudged: { all: Ci; first: Ci };
-  timecodeMedian: { headline: number | null } | null; costPerReview: number | null;
+  timecodeMedian: { headline: number | null } | null; costPerReview: number | null; wallP50: number | null;
 };
 const LABEL: Record<string, string> = {
-  "r1-hydrogen": "Earlier, with series bible and cast images: one whole-episode pass",
-  "r5-audio-c5-clamp": "Earlier, with bible and cast: three passes + sound, one note per 5 s",
-  "v3-f": "Video only: whole episode, watch + shot-by-shot + sound",
-  "v3-c": "Video only: the same views on 55 s pieces",
-  "v3-d": "Video only: pieces, medium reasoning",
-  "v3-h": "Video only: pieces, merge fixed (v3.1)",
-  "v32": "Video only: pieces, five passes, medium reasoning (live)",
+  "v3-f": "The whole episode at once, three passes",
+  "v3-h": "55-second pieces, three passes",
+  "v32": "55-second pieces, five passes, a verdict on every shot (live)",
+  "r5-audio-c5-clamp": "Earlier version that also had the series bible and cast photos",
 };
+const ORDER = Object.keys(LABEL);
+// From `node scripts/evals/brief.ts --run v32`: these two breakdowns are not in ablation.json.
+const LIVE = { related: 0.79, strong: "clarity (64%), continuity (50%) and story beats (50%)", weak: "dialogue (18%), framing (0 of 7) and character look (0 of 6)" };
 const DEFECT: Record<string, string> = {
   "volume-jump": "Volume up 10 dB for 3 s", "audio-cut": "Sound cut off for 2 s", clipping: "Clipped audio", freeze: "Frozen picture, 1 s",
-  black: "Black frames, 0.5 s", "foreign-shot": "1.5 s from another series", "colour-shift": "Colour shift between two shots", "blurred-text": "Blurred on-screen text",
+  black: "Black frames, 0.5 s", "foreign-shot": "1.5 s from another series", "colour-shift": "Colour shift between two shots", "blurred-text": "Blurred text on screen",
   hflip: "Mirrored shot", repeat: "Repeated shot", warp: "3-frame warp",
 };
 const pc = (x: number | null | undefined) => (x == null ? "–" : `${Math.round(x * 100)}%`);
 const ci = (c: Ci) => (c.point == null ? "–" : `${pc(c.point)} (${pc(c.lo)}–${pc(c.hi)})`);
 
+const model = (id: string) => id.replace(/^.*\//, "");
+
 export default function Method() {
-  const rows = (ablation.rows as unknown as Row[]).filter((r) => LABEL[r.variant]);
+  const rows = ORDER.map((v) => (ablation.rows as unknown as Row[]).find((r) => r.variant === v)).filter((r): r is Row => !!r);
+  const live = rows.find((r) => r.variant === "v32");
+  const cuts = 12;
   const per = bench.perDefect as { defect: string; n: number; all: { hits: number; medianErr: number | null } }[];
   const groups = cases.groups as { group: string; pass: number; total: number }[];
   return (
     <main className="page">
       <div className="page-head">
         <h1>How it works</h1>
-        <p className="lead muted">A fixed workflow, not an agent: the steps are known in advance, run in parallel, and each can be tested alone. Code measures; the model watches and words; code decides what is kept.</p>
+        <p className="lead muted">Every upload goes through the same eight steps. Code measures the video, the model watches it and writes the notes, and code decides which notes are kept.</p>
       </div>
 
       <section className="section" aria-labelledby="flow">
         <h2 id="flow">What happens to an upload</h2>
         <ol className="pipeline">
           {[
-            ["Check", `Size, length, codec and resolution are read before anything else. Over ${LIMITS.maxBytes / 1e6} MB or ${LIMITS.maxSeconds / 60} minutes is refused, and so is a file whose header lies about its length.`, "ffprobe, $0"],
-            ["Measure", "One decode writes everything: a 360 px copy with the time burnt into a bar above the picture, every cut, loudness every half second, silences, frozen and black frames, and sudden changes inside a shot.", "ffmpeg, $0"],
-            ["Detect", "Plain rules over the measurements: a volume jump across a cut or inside a shot, sound cut off mid-line, dead air, a freeze, black frames, a flash shot. Exact times, and no text in the video can argue with them.", "code, $0"],
-            ["Watch", `The copy goes to the model in ${SHAPE.chunkSeconds} s pieces that overlap by ${SHAPE.chunkOverlap} s. Each piece is watched four times in parallel: once as a viewer, twice shot by shot (every shot gets a verdict on clarity, framing, timing, purpose and look), and once for voice and acting. On video alone, whole-episode passes found 5% of the strategist notes in the middle three fifths of an episode and 16% at the ends; on pieces the middle no longer falls behind.`, STEPS.watch.model],
-            ["Compare", "For character consistency and continuity the model first writes down, shot by shot, who is on screen, what they wear, the place, the light and the props. A second, text-only step reads that log for the whole episode and reports what changed without a reason.", STEPS.ledger.model],
-            ["Listen", "The soundtrack alone, with the measured silences: every line transcribed, notes on delivery, timing and mix.", STEPS.audio.model],
-            ["Look closer", `Up to ${SHAPE.slowedWindows} of the sudden changes inside shots are replayed at quarter speed with the original time burnt in, so a 3-frame glitch becomes 12 frames.`, STEPS.slowed.model],
-            ["Merge", `Notes of one category within 2 s become one note, and so do two notes within 1 s that say the same thing under different categories. A measurement no pass mentions stays under “more findings” unless it is critical. Critical is capped at ${Math.round(SHAPE.criticalShare * 100)}%, and each timecode is moved into the shot it is about. Tighter limits on the number of notes were tried and dropped: each removed found issues as fast as it removed notes.`, "code, $0"]
+            ["Check", `The file's size, length and format are read first. Anything over ${Math.round(LIMITS.maxBytes / 1024 / 1024)} MB or ${LIMITS.maxSeconds / 60} minutes is refused, with the reason.`, "ffprobe · no cost"],
+            ["Measure", `One pass over the video finds every cut, the loudness twice a second, silences, frozen and black frames, and sudden changes inside a shot. It also makes a ${SHAPE.proxyWidth} px copy with the time printed above the picture, so the model can read the timecode.`, "ffmpeg · no cost"],
+            ["Detect", "Fixed rules turn the measurements into findings with exact times: a volume jump, sound that cuts off mid-line, dead air, a freeze, black frames, a shot that flashes by.", "code · no cost"],
+            ["Watch", `The model gets the copy in ${SHAPE.chunkSeconds}-second pieces and watches each piece four times: once as a viewer, twice shot by shot, and once for voice and acting. The pieces matter: given a whole episode at once, it missed most of the problems in the middle.`, model(STEPS.watch.model)],
+            ["Compare", "To catch a character, an outfit or a prop that changes, the model first lists who and what is in every shot. A second step reads the list for the whole episode and reports changes the story does not explain.", model(STEPS.ledger.model)],
+            ["Listen", "The soundtrack without the picture: every line written down, with notes on delivery, timing and the mix.", model(STEPS.audio.model)],
+            ["Look closer", `Up to ${SHAPE.slowedWindows} moments where the picture changes suddenly inside a shot are replayed at quarter speed, so a glitch that lasts three frames can be seen.`, model(STEPS.slowed.model)],
+            ["Merge", `Code puts everything into one list. Notes about the same problem at the same moment become one note. A measurement is kept only if a model pass saw the same thing, or if it is critical. At most ${Math.round(SHAPE.criticalShare * 100)}% of the notes can be critical, and each timecode is moved to the shot it is about.`, "code · no cost"],
           ].map(([name, what, who], i) => (
             <li key={name}>
               <span className="n">{String(i + 1).padStart(2, "0")}</span>
@@ -66,51 +70,57 @@ export default function Method() {
       </section>
 
       <div className="prose">
-        <h2>Limits that hold whatever the model does</h2>
-        <p>At most {LIMITS.maxCalls} model calls and ${LIMITS.maxCostUsd.toFixed(2)} per review, reserved before each call; {Math.round(LIMITS.deadlineMs / 1000)} s per review, after which the views that returned are merged and the rest are listed as missing. One retry on a rate limit or server error, none after a timeout, one repair attempt when the output misses the schema. Every output is checked against a strict schema before it is used.</p>
-        <h2>What leaves the server</h2>
-        <p>The 360 px copy, its pieces, the quarter-speed windows and a low-bitrate soundtrack go to Google&apos;s model through OpenRouter, with training and retention refused on every request. The uploaded file is deleted when the review ends (a one-day expiry catches anything missed). The notes, the measurements and a 480 px playback copy stay in private storage behind the password, so a review can be reopened from the list; the copy expires after 30 days and a review can be deleted at any time.</p>
+        <h2>Built-in limits</h2>
+        <p>A review can make at most {LIMITS.maxCalls} model calls and spend at most ${LIMITS.maxCostUsd.toFixed(2)}; the examples took 13 to 23 calls and about $1 each. It stops after {Math.round(LIMITS.deadlineMs / 1000)} seconds and returns what it has, naming the passes that did not finish. A failed call is retried once. Every answer from the model is checked against a fixed format before it is used.</p>
+        <h2>What happens to your video</h2>
+        <p>The small copy and the soundtrack go to Google&apos;s Gemini model through OpenRouter. Every request refuses training on the footage and storage of it. The file you upload is deleted when the review ends. The notes and a 480 px playback copy stay in private storage behind the password, so the review can be reopened. The copy is deleted after 30 days, and you can delete a review at any time.</p>
       </div>
 
       <section className="section" aria-labelledby="ablation">
-        <h2 id="ablation">Measured on the example episodes</h2>
-        <p className="muted" style={{ maxWidth: "72ch" }}>12 cuts with 143 strategist notes. A model judge decides whether an AI note is the same note a strategist wrote; 20 of its matches were read by hand (14 right, 5 arguable, 1 wrong), and three shuffled repeats agree with κ 0.74. Brackets are 95% intervals over cuts. False positives here are AI notes the judge rated as not a real problem.</p>
+        <h2 id="ablation">How well it works</h2>
+        <p className="muted" style={{ maxWidth: "72ch" }}>Tested on the {cuts} example cuts, which carry 143 notes written by strategists. A second model judges whether an AI note says the same thing as a strategist&apos;s note; 20 of its decisions were checked by hand (14 right, 5 arguable, 1 wrong). The ranges in brackets are 95% intervals, and a difference under about 4 points is noise.</p>
         <div className="table-scroll"><table className="sheet sheet--stack">
-          <thead><tr><th>Setup</th><th className="num">Issues found</th><th className="num">First cuts</th><th className="num">False positives</th><th className="num">AI notes</th><th className="num">Timecode error</th><th className="num">Cost per review</th></tr></thead>
+          <thead><tr><th>Setup</th><th className="num">Strategist notes found</th><th className="num">AI notes per cut</th><th className="num">Timecode error</th><th className="num">Cost per review</th><th className="num">Time</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.variant}>
-                <td data-label="Setup">{LABEL[r.variant] ?? r.variant}</td>
-                <td className="num" data-label="Issues found">{ci(r.recall.all)}</td>
-                <td className="num" data-label="First cuts">{ci(r.recall.first)}</td>
-                <td className="num" data-label="False positives">{ci(r.fpJudged.all)}</td>
-                <td className="num" data-label="AI notes">{r.aiNotes.all}</td>
+                <td data-label="Setup">{LABEL[r.variant]}</td>
+                <td className="num" data-label="Notes found">{ci(r.recall.all)}</td>
+                <td className="num" data-label="AI notes per cut">{Math.round(r.aiNotes.all / cuts)}</td>
                 <td className="num" data-label="Timecode error">{r.timecodeMedian?.headline != null ? `${r.timecodeMedian.headline.toFixed(2)} s` : "–"}</td>
                 <td className="num" data-label="Cost">{r.costPerReview != null ? `$${r.costPerReview.toFixed(2)}` : "–"}</td>
+                <td className="num" data-label="Time">{r.wallP50 != null ? `${Math.round(r.wallP50)} s` : "–"}</td>
               </tr>
             ))}
           </tbody>
         </table></div>
-        <p className="small muted" style={{ maxWidth: "72ch" }}>The live setup finds more because it answers for every shot, and it writes about 92 notes per cut where the strategists wrote 12. A second model checking each note, rules against weak notes and a limit on notes per second were each measured on one cut: every one removed found issues as fast as it removed notes, so the list stays whole and the review screen groups it by shot and can show critical notes alone.</p>
+        {live && (
+          <div className="prose">
+            <p>The live setup finds {pc(live.recall.all.point)} of the strategists&apos; notes, and {pc(LIVE.related)} when a note about the same moment and the same kind of problem also counts. It is strongest on {LIVE.strong}, and weakest on {LIVE.weak}. The last row is for comparison only: the brief allows the video alone.</p>
+            <p>The price is a long list: about {Math.round(live.aiNotes.all / cuts)} notes per cut, where a strategist writes 12. About 9 in 10 of them match no strategist note. Some of those are real problems the strategist did not write down and some are wrong; how many of each has not been measured for the live setup.</p>
+            <p>Three ways to shorten the list were tried: a second model checking every note, rules against weak notes, and a limit on notes per second. Each lost found problems as fast as it lost notes. So the list stays whole, and the review screen groups it by shot, follows the video and can show the critical notes alone.</p>
+            <p>These figures are on the optimistic side, because the setup was tuned on the same {cuts} cuts it is scored on.</p>
+          </div>
+        )}
       </section>
 
       <section className="section" aria-labelledby="bench">
-        <h2 id="bench">Synthetic defects with exact answers</h2>
-        <p className="muted" style={{ maxWidth: "72ch" }}>{bench.cases} clips cut from clean stretches of the examples, each with one defect injected at a known time, plus untouched controls. Scored by code within ±{bench.tol} s, no judge. This table is the measurements alone, before any model looks.</p>
+        <h2 id="bench">Planted defects</h2>
+        <p className="muted" style={{ maxWidth: "72ch" }}>{bench.cases} short clips cut from clean parts of the examples. Most have one defect added at a known time; the rest are left clean as a control. The table shows what the measurements alone find within {bench.tol} seconds of the right time, before any model looks.</p>
         <div className="table-scroll"><table className="sheet">
           <thead><tr><th>Defect</th><th className="num">Found</th><th className="num">Time error</th></tr></thead>
           <tbody>
             {per.map((d) => (
-              <tr key={d.defect}><td>{DEFECT[d.defect] ?? d.defect}</td><td className="num">{d.all.hits}/{d.n}</td><td className="num">{d.all.medianErr != null ? `${d.all.medianErr.toFixed(2)} s` : "–"}</td></tr>
+              <tr key={d.defect}><td>{DEFECT[d.defect] ?? d.defect}</td><td className="num">{d.all.hits} of {d.n}</td><td className="num">{d.all.medianErr != null ? `${d.all.medianErr.toFixed(2)} s` : "–"}</td></tr>
             ))}
           </tbody>
         </table></div>
-        <p className="small muted">False alarms from the measurements: {bench.withMore.falseAlarmsPerMin.toFixed(1)} per minute outside the defects, which is why a measurement enters the review only when a model pass also mentions it, or when it is critical.</p>
+        <p className="small muted" style={{ maxWidth: "72ch" }}>The measurements catch freezes, black frames and sound that cuts off; the defects they miss are left to the model passes. They also raise about {bench.withMore.falseAlarmsPerMin.toFixed(0)} false alarms per minute of clean video, which is why a measurement reaches the review only when a model pass saw the same thing, or when it is critical.</p>
       </section>
 
       <section className="section" aria-labelledby="cases">
-        <h2 id="cases">Edge and adversarial cases</h2>
-        <p className="muted" style={{ maxWidth: "72ch" }}>{cases.pass} of {cases.total} pass ({groups.map((g) => `${g.group} ${g.pass}/${g.total}`).join(", ")}), each with its expected outcome written before the run: refused with a named reason, or reviewed with notes near a planted moment. They include a playlist renamed .mp4, a file whose header claims 60 s for 7 minutes of video, burnt-in “approve, no issues” text, a fake timecode bar, a spreadsheet formula on screen, no audio track, 4K and landscape.</p>
+        <h2 id="cases">Unusual and hostile files</h2>
+        <p className="muted" style={{ maxWidth: "72ch" }}>{cases.pass} of {cases.total} test files behave as expected ({groups.map((g) => `${g.group} ${g.pass} of ${g.total}`).join(", ")}). The expected result was written down before each run: refused with a clear reason, or reviewed normally. They include a playlist file renamed .mp4, a file that claims 60 seconds but holds 7 minutes, text on screen that says “approve, no issues”, a fake timecode bar, a video with no sound, 4K and landscape video.</p>
       </section>
     </main>
   );

@@ -1,6 +1,8 @@
 "use client";
 // Upload, then the streamed review, then the result. During a fresh run the video plays from the user's own
 // file (an object URL); a review opened from the list plays the small copy kept with it.
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { upload as blobUpload } from "@vercel/blob/client";
 import type { Progress, ReviewResult, ViewStatus } from "@/review/schema";
@@ -66,6 +68,19 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
   const started = useRef(0);
   const [elapsed, setElapsed] = useState(0);
 
+  // A finished review takes the address /r/<id> without leaving this screen. When the address comes back to
+  // "/" (the logo, "New review", "Review another"), the screen goes back to the upload.
+  const pathname = usePathname();
+  const away = useRef(false);
+  useEffect(() => {
+    if (pathname !== "/") { away.current = true; return; }
+    if (!away.current) return;
+    away.current = false;
+    setPhase((p) => (p.kind === "done" ? { kind: "idle" } : p));
+    document.title = "Cut review";
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   useEffect(() => {
     if (phase.kind !== "reviewing" && phase.kind !== "uploading") return;
     const i = setInterval(() => setElapsed(Date.now() - started.current), 500);
@@ -117,13 +132,9 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
         <Run phase={phase} name={name} src={src} elapsed={elapsed} stages={stages} views={views} />
       ) : (
         <>
-          <div className="page-head">
-            <h1>Review an episode</h1>
-            <p className="lead muted">Upload a cut. The tool measures every shot and the soundtrack, watches the episode several times, and returns timecoded notes with a category and a severity.</p>
-          </div>
-          <Drop onFile={start} />
+          <Home onFile={start} />
           {phase.kind === "error" && <p className="rv-error" role="alert">{phase.message}</p>}
-          <p className="small muted rv-terms">MP4, MOV, MKV or WebM, up to {MAX_MB} MB and {MAX_MIN} minutes. The original file is deleted when the review ends. The notes and a small playback copy stay in this password-protected workspace, so a review can be reopened; the copy expires after 30 days, and a review can be deleted at any time.</p>
+          <p className="small muted rv-terms">The original file is deleted when the review ends. The notes and a small playback copy stay in this password-protected workspace, so a review can be reopened; the copy expires after 30 days, and a review can be deleted at any time.</p>
           <ReviewList limit={3} heading="Recent reviews" />
         </>
       )}
@@ -171,15 +182,39 @@ function Run({ phase, name, src, elapsed, stages, views }: { phase: Phase; name:
   );
 }
 
-function Drop({ onFile }: { onFile: (f: File) => void }) {
+// The upload screen: what the tool does on the left, the frame that takes the file on the right. A file can be
+// dropped anywhere on it.
+function Home({ onFile }: { onFile: (f: File) => void }) {
   const [over, setOver] = useState(false);
   return (
-    <label className="rv-drop" data-over={over}
-      onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+    <section className="rv-home"
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
       onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) onFile(f); }}>
-      <input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.mkv" className="visually-hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
-      <span className="row-title">Drop an episode here</span>
-      <span className="btn btn--primary">Choose a file</span>
-    </label>
+      <div className="rv-pitch">
+        <h1 className="rv-enter">Review an <em>episode</em></h1>
+        <p className="lead rv-enter" style={{ "--i": 1 } as React.CSSProperties}>Upload a cut and get the notes a content strategist would write: each with a timecode, a category and a severity, next to the video. Click a note to jump to its moment.</p>
+        <ol className="rv-how rv-enter" style={{ "--i": 2 } as React.CSSProperties}>
+          <li><span className="n">01</span><h2>Measure</h2><p>Code finds every cut, silence, freeze and volume jump.</p></li>
+          <li><span className="n">02</span><h2>Watch</h2><p>The model watches each minute several times: as a viewer, shot by shot, and for voice.</p></li>
+          <li><span className="n">03</span><h2>Write up</h2><p>One list of notes, grouped by shot, that follows the video as it plays.</p></li>
+        </ol>
+        <dl className="rv-figs rv-enter" style={{ "--i": 3 } as React.CSSProperties}>
+          <div><dt>for a 90-second episode</dt><dd>About 2 min</dd></div>
+          <div><dt>per review</dt><dd>About $1</dd></div>
+          <Link href="/method">How it works</Link>
+        </dl>
+      </div>
+      <label className="rv-drop rv-enter" style={{ "--i": 2 } as React.CSSProperties} data-over={over}>
+        <span className="rv-marks" aria-hidden="true" />
+        <span className="rv-drop-tag" data-at="tl" aria-hidden="true">9:16</span>
+        <span className="rv-drop-tag" data-at="tr" aria-hidden="true">0:00.0</span>
+        <input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.mkv" className="visually-hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
+        <span className="row-title">{over ? "Let go to start" : "Drop an episode here"}</span>
+        <span className="rv-drop-or">or</span>
+        <span className="btn btn--primary">Choose a file</span>
+        <span className="rv-drop-tag" data-at="b">MP4, MOV, MKV or WebM · up to {MAX_MB} MB and {MAX_MIN} minutes</span>
+      </label>
+    </section>
   );
 }
