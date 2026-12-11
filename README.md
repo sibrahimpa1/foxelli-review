@@ -15,7 +15,7 @@ pnpm install                 # Node 26, pnpm 12; also downloads the ffmpeg binar
 cp .env.example .env.local   # set OPENROUTER_API_KEY
 pnpm dev                     # http://localhost:3000; files stay on disk under .cache/v3
 pnpm check                   # lint, types, 10 tests; needs no key and no footage
-pnpm eval:cases --noModels   # 33 typical, edge and adversarial cases at $0
+pnpm eval:cases --noModels   # 33 typical, edge and adversarial cases at $0 (needs the example episodes in ../data)
 ```
 
 To run on Docker instead of Vercel: `docker build -t cut-review . && docker run -p 3000:3000 --env-file .env.local -v cut-review:/data cut-review`.
@@ -51,8 +51,8 @@ This is a fixed workflow, not an agent. The steps are known in advance, run in p
 | Command | What it measures |
 |---|---|
 | `pnpm test` | Detectors, merge, ceiling, clamp, schema and gateway limits, plus an end-to-end run on a generated video with a fake model |
-| `pnpm eval:cases [--noModels]` | `evals/cases.jsonl`: 12 typical, 12 edge and 9 adversarial cases, each with its expected outcome. Reports pass rate, p50/p95 and cost |
-| `pnpm eval:bench --noModels` | 25 clips with one injected defect each at an exact time, plus 3 controls. Reports detection, time error and false alarms, with no judge |
+| `pnpm eval:cases [--noModels]` | Builds the case clips from the example episodes in `../data`, then runs `evals/cases.jsonl`: 12 typical, 12 edge and 9 adversarial cases, each with its expected outcome. Reports pass rate, p50/p95 and cost |
+| `pnpm eval:bench --noModels` | Builds and scores 25 clips with one injected defect each at an exact time, plus 3 controls. Reports detection, time error and false alarms, with no judge |
 | `pnpm eval --run <name> --budget 10` | The live pipeline on the 12 noted example cuts, with leave-one-series-out guides. Then `scripts/evals/v3adapter.ts`, `scripts/eval.ts` (Sonnet judge, 3 shuffled repeats) and `scripts/evals/brief.ts` |
 
 Results, all read from files in `evals/`:
