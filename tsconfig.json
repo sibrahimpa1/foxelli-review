@@ -31,5 +31,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["scripts","legacy","node_modules"]
+  "exclude": ["scripts","node_modules"]
 }

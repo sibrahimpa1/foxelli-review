@@ -1,8 +1,0 @@
-node_modules
-.next
-.cache
-.vercel
-.env*
-legacy
-*.mp4
-*.mov

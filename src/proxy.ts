@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE, verifySession } from "@/lib/auth";
 
-// Everything, media and image optimisation included, sits behind one shared password: the examples are internal material.
+// Everything, media and image optimisation included, sits behind one shared password: the episodes are internal material.
 export async function proxy(req: NextRequest) {
   if (process.env.NODE_ENV === "development") return NextResponse.next();
   if (await verifySession(req.cookies.get(COOKIE)?.value, process.env.SESSION_SECRET)) return NextResponse.next();

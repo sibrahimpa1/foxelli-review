@@ -37,7 +37,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readJSON, writeJSON, MEDIA, OUT, ROOT } from "../lib.ts";
+import { readJSON, writeJSON, MEDIA, ROOT } from "../lib.ts";
 import { loadRun, realNotes, realFor, matchFile, bestKind, cutKey, rng, RESULTS, type Cut, type Grade, type MatchKind, type Real } from "./split.ts";
 
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -74,12 +74,7 @@ export function rankForCeiling(notes: any[]): number[] {
 }
 
 // ---------- inputs ----------
-let catalog: any = null;
 function duration(c: Cut): number {
-  catalog ??= existsSync(join(OUT, "catalog.json")) ? readJSON<any>(join(OUT, "catalog.json")) : { episodes: [] };
-  const ep = catalog.episodes.find((e: any) => e.series === c.series && e.episode === c.episode);
-  const v = ep?.versions?.find((x: any) => x.v === c.v);
-  if (v?.duration) return v.duration;
   const f = join(MEDIA, c.series, c.episode, `v${c.v}.mp4`);
   if (existsSync(f)) try { return Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString()); } catch { /* fall through */ }
   return Math.max(...c.notes.map((n: any) => Math.max(Number(n.time) || 0, Number(n.end) || 0))) + 1;
@@ -249,12 +244,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   });
   const kTable = { first: kRows(true), all: kRows(false) };
 
-  // Cost and wall time over every reviewed cut in the run (noted or not); ceiling does not change them.
-  const costs = all.map((c) => Number(c.cost)).filter(Number.isFinite), secs = all.map((c) => Number((c as any).secs)).filter(Number.isFinite);
-  const notedCost = cuts.map((c) => Number(all.find((x) => cutKey(x) === c.key)?.cost)).filter(Number.isFinite);
+  // Cost and wall time over the reviewed cuts that paid for their model calls; a cut replayed from the call or
+  // result cache costs $0 and a few seconds, and would pull both numbers down. The ceiling does not change them.
+  const paid = all.filter((c) => Number(c.cost) > 0), priced = paid.length ? paid : all;
+  const costs = priced.map((c) => Number(c.cost)).filter(Number.isFinite), secs = priced.map((c) => Number((c as any).secs)).filter(Number.isFinite);
+  const notedCost = cuts.map((c) => Number(priced.find((x) => cutKey(x) === c.key)?.cost)).filter(Number.isFinite);
   const cost = {
-    cutsReviewed: all.length, costPerReview: r3(mean(costs)), costPerNotedCut: r3(mean(notedCost)),
-    secsP50: r1(median(secs)), secsP90: r1(quant(secs, 0.9)), source: `.cache/runs/${run}/*.json cost, secs`,
+    cutsReviewed: all.length, cutsPriced: paid.length, costPerReview: r3(mean(costs)), costPerNotedCut: r3(mean(notedCost)),
+    secsP50: r1(median(secs)), secsP90: r1(quant(secs, 0.9)),
+    source: `.cache/runs/${run}/*.json cost, secs` + (paid.length && paid.length < all.length ? ` (${paid.length} of ${all.length} cuts; the rest were replayed from the cache)` : ""),
   };
 
   const notesPerCut = cuts.map((c, i) => ({

@@ -1,6 +1,8 @@
-# Deployed from the local folder so the preprocessed media (gitignored, internal) ships with the build.
+# The deploy needs the app only: no caches, no eval scripts, and never the local preprocessed footage.
 node_modules
 .next
 .cache
 .env*
 scripts
+tests
+public/media

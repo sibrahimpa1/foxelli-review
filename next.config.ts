@@ -36,10 +36,7 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: process.env.NODE_ENV === "development" ? "SAMEORIGIN" : "DENY" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ];
-    return [
-      { source: "/:path*", headers: common },
-      { source: "/media/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
-    ];
+    return [{ source: "/:path*", headers: common }];
   },
   partialPrefetching: true,
 };

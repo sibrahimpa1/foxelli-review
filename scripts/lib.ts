@@ -8,7 +8,7 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA = join(ROOT, "..", "data", "microdrama-review-examples");
 export const MEDIA = join(ROOT, "public", "media");
 export const CACHE = join(ROOT, ".cache");
-export const OUT = join(ROOT, "src", "data"); // generated JSON the app reads
+export const OUT = join(ROOT, "evals"); // eval inputs and outputs that are committed (numbers and the strategist notes)
 mkdirSync(CACHE, { recursive: true });
 mkdirSync(OUT, { recursive: true });
 
