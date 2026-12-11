@@ -31,26 +31,17 @@ Measured on the 12 example cuts (143 strategist notes). A model judge decides wh
 - Counting notes on the same moment and problem area, the live setup finds 79%.
 - The largest gain came from making the model answer for every shot instead of listing what stands out.
 - On 25 synthetic clips with one injected defect each, the measurements alone found freezes, black frames and sound cuts 2 of 2 times, within 0.6 s.
-- All 33 edge and adversarial cases pass, including a renamed playlist, a file that lies about its length and burnt-in "approve" text.
+- All 33 edge and adversarial cases pass, including a renamed playlist and burnt-in "approve" text.
 
 ## The trade-off: recall costs length
 
 A live review holds about 92 notes per cut; the strategists wrote 12. So 95% of the AI notes match no strategist note. That share is not the false-positive rate, because strategists note only part of what is wrong in a cut. The real rate is not measured yet for the live setup.
 
-I tried three ways to shorten the list on one cut (16 of 38 notes found without a limit). Each lost found issues as fast as it removed notes:
-
-| Tried | AI notes | Found |
-|---|---|---|
-| No limit (live) | 63 | 16 |
-| A second model checks each note against the clip | 42–49 | 12–15 |
-| Rules that drop weak single-source notes | 54 | 13–14 |
-| One note per 2.5 s | 35 | 9–10 |
+I tried three ways to shorten the list on one cut, where the live setup writes 63 notes and finds 16 of 38. Each lost found issues as fast as it removed notes: a second model checking every note against the clip (42–49 notes, 12–15 found), rules that drop weak single-source notes (54 notes, 13–14 found) and one note per 2.5 s (35 notes, 9–10 found).
 
 The brief weighs issues found above false positives, so the list stays whole and the interface carries the length: notes are grouped by shot, the list follows the video, and critical notes can be shown alone. The $0.23 setup is one environment change away.
 
-## What else did not work
-
-A learned ranker (AUC 0.43), one problem per note (halved recall), the strategists' note types in the prompt, Gemini 3.1 Pro and Gemini 4 Neon, the whole transcript in every piece, and a gate on sound notes. Details are in [docs/approach.md](docs/approach.md).
+Also tried and removed: a learned ranker (AUC 0.43), one problem per note (halved recall), other Gemini models, and a gate on sound notes. Details are in [docs/approach.md](docs/approach.md).
 
 ## Limits and next steps
 
