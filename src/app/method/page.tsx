@@ -16,7 +16,7 @@ type Row = {
 };
 const LABEL: Record<string, string> = {
   "v3-f": "The whole episode at once, three passes",
-  "v3-h": "55-second pieces, three passes",
+  "v32-lite": "55-second pieces, two passes, low reasoning (the cheaper option)",
   "v32": "55-second pieces, five passes, a verdict on every shot (live)",
   "r5-audio-c5-clamp": "Earlier version that also had the series bible and cast photos",
 };
@@ -31,6 +31,19 @@ const DEFECT: Record<string, string> = {
 const pc = (x: number | null | undefined) => (x == null ? "–" : `${Math.round(x * 100)}%`);
 const ci = (c: Ci) => (c.point == null ? "–" : `${pc(c.point)} (${pc(c.lo)}–${pc(c.hi)})`);
 
+// What was tried and removed; the measurements are in docs/approach.md and the README.
+const DROPPED: [string, string][] = [
+  ["The whole episode in one pass", "9% of strategist notes found, and only 5% of those in the middle of an episode. Pieces of 55 seconds fixed this."],
+  ["A second model that checks every note", "It kept 75% of the notes that matched a strategist and dropped only 42% of the rest: a shorter list, not a better one."],
+  ["A learned ranker to put real notes first", "Worse than chance on a series it had not seen."],
+  ["One problem per note", "The notes read better, but half as many strategist notes were found."],
+  ["Rules against weak notes, and a limit on notes per second", "Both lost found problems as fast as they lost notes."],
+  ["The list of strategist note types in the prompt", "14 of 28 notes found, against 19 without it."],
+  ["The whole transcript in each piece, and a second round that looks for gaps", "No gain."],
+  ["Showing measurements above model notes", "Notes found fell from 19% to 15%."],
+  ["Other models", "Gemini 3.1 Pro found half as much on the test cut. Gemini 4 Neon found the same as Hydrogen at twice the price. Gemini 4 Carbon returned empty answers."],
+  ["Series bible and cast photos as input", "Found 32% with fewer passes, but the brief allows the video only."],
+];
 const model = (id: string) => id.replace(/^.*\//, "");
 
 export default function Method() {
@@ -102,6 +115,15 @@ export default function Method() {
             <p>These figures are on the optimistic side, because the setup was tuned on the same {cuts} cuts it is scored on.</p>
           </div>
         )}
+      </section>
+
+      <section className="section" aria-labelledby="dropped">
+        <h2 id="dropped">What was tried and dropped</h2>
+        <p className="muted" style={{ maxWidth: "72ch" }}>Each idea was run on the example cuts and kept only if the numbers improved. These did not.</p>
+        <div className="table-scroll"><table className="sheet">
+          <thead><tr><th>Tried</th><th>What happened</th></tr></thead>
+          <tbody>{DROPPED.map(([what, result]) => <tr key={what}><td>{what}</td><td>{result}</td></tr>)}</tbody>
+        </table></div>
       </section>
 
       <section className="section" aria-labelledby="bench">

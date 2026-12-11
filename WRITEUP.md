@@ -29,7 +29,7 @@ Measured on the 12 example cuts (143 strategist notes). A model judge decides wh
 
 A live review holds about 92 notes per cut; the strategists wrote 12. So 95% of the AI notes match no strategist note. That is not the false-positive rate, because strategists note only part of what is wrong, and the real rate is not measured yet.
 
-I tried three ways to shorten the list on one cut, where the live setup writes 63 notes and finds 16 of 38. Each lost found issues as fast as notes: a second model checking every note (42–49 notes, 12–15 found), rules against weak notes (54 notes, 13–14 found) and one note per 2.5 s (35 notes, 9–10 found). The brief weighs issues found above false positives, so the list stays whole and the interface carries the length: notes are grouped by shot, the list follows the video, and critical notes can be shown alone. A two-pass setup at about a quarter of the cost is an environment change away; that shape found 22%.
+I tried three ways to shorten the list on one cut, where the live setup writes 63 notes and finds 16 of 38. Each lost found issues as fast as notes: a second model checking every note (42–49 notes, 12–15 found), rules against weak notes (54 notes, 13–14 found) and one note per 2.5 s (35 notes, 9–10 found). The brief weighs issues found above false positives, so the list stays whole and the interface carries the length: notes are grouped by shot, the list follows the video, and critical notes can be shown alone. A two-pass setup is three environment variables away: on the same cuts it finds 22% with 46 notes per cut, at $0.23 and 43 s per review.
 
 ## Limits and next steps
 

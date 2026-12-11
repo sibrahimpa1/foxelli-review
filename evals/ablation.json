@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T22:50:21.134Z",
+  "generatedAt": "2026-12-11T23:21:56.993Z",
   "note": "From cached judge labels only (brief.ts). Intervals: 95% cut-clustered bootstrap, {point, lo, hi}. S = 40*recall + 25*(1 - FP). First cuts = first noted cut per episode.",
   "rows": [
     {
@@ -4923,6 +4923,113 @@
       "wallP50": 12.2,
       "costSource": ".cache/runs/v3-i/*.json cost, secs",
       "generatedAt": "2026-12-11T20:17:24.159Z"
+    },
+    {
+      "variant": "v32-lite",
+      "run": "v32-lite",
+      "matches": "maj",
+      "ceiling": null,
+      "timecode": "raw",
+      "aiNotes": {
+        "all": 548,
+        "first": 231
+      },
+      "recall": {
+        "all": {
+          "point": 0.224,
+          "lo": 0.164,
+          "hi": 0.293
+        },
+        "first": {
+          "point": 0.2,
+          "lo": 0.122,
+          "hi": 0.267
+        }
+      },
+      "fpStrict": {
+        "all": {
+          "point": 0.942,
+          "lo": 0.906,
+          "hi": 0.967
+        },
+        "first": {
+          "point": 0.918,
+          "lo": 0.84,
+          "hi": 0.96
+        }
+      },
+      "fpLenient": {
+        "all": {
+          "point": 0.859,
+          "lo": 0.792,
+          "hi": 0.915
+        },
+        "first": {
+          "point": 0.784,
+          "lo": 0.647,
+          "hi": 0.884
+        }
+      },
+      "fpJudged": {
+        "all": {
+          "point": null,
+          "lo": null,
+          "hi": null
+        },
+        "first": {
+          "point": null,
+          "lo": null,
+          "hi": null
+        }
+      },
+      "S": {
+        "strict": {
+          "all": {
+            "point": 10.411,
+            "lo": 7.689,
+            "hi": 13.145
+          },
+          "first": {
+            "point": 10.056,
+            "lo": 6.101,
+            "hi": 13.453
+          }
+        },
+        "lenient": {
+          "all": {
+            "point": 12.464,
+            "lo": 9.99,
+            "hi": 14.816
+          },
+          "first": {
+            "point": 13.411,
+            "lo": 9.83,
+            "hi": 17.441
+          }
+        },
+        "judged": {
+          "all": {
+            "point": null,
+            "lo": null,
+            "hi": null
+          },
+          "first": {
+            "point": null,
+            "lo": null,
+            "hi": null
+          }
+        }
+      },
+      "timecodeMedian": {
+        "headline": 0.46,
+        "raw": 0.46,
+        "clamped": 0.726,
+        "within2sHeadline": 0.875
+      },
+      "costPerReview": 0.225,
+      "wallP50": 42.7,
+      "costSource": ".cache/runs/v32-lite/*.json cost, secs",
+      "generatedAt": "2026-12-11T23:21:56.936Z"
     },
     {
       "variant": "v32",

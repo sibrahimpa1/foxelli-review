@@ -46,6 +46,7 @@ All numbers are measured on 12 cuts with 143 strategist notes. A model judge dec
 | Same views on 55 s pieces | 19% (13–29) | 0.68 s | $0.23 | 55 s |
 | Pieces, medium reasoning | 21% (16–27) | 0.84 s | $0.40 | 102 s |
 | Pieces, merge fixed (v3.1) | 22% (16–31) | 1.03 s | $0.23 | 55 s |
+| The live prompts with two passes at low reasoning (the cheaper option) | 22% (16–29) | 0.46 s | $0.23 | 43 s |
 | **Pieces, five passes, per-shot verdicts (live, v3.2)** | **38% (31–43)** | 0.55 s | $0.97 | 134 s |
 | Earlier, with bible and cast images: three passes + sound | 32% (23–42) | 1.06 s | $0.70 | 164 s |
 
@@ -93,4 +94,4 @@ The judge is a model, and the false-positive rate rests on its ratings. Next ste
 - a strategist rating 60 AI-only notes, to replace the judge's false-positive rate with a human one;
 - a queue worker, so long episodes never meet a function time limit.
 
-The code was written with AI coding assistants. It was verified with the tests, the eval runs and hand checks.
+The code was written with AI coding assistants. Every pipeline change was run on the example cuts and kept only if the measured numbers improved; the list above is the record of the changes that did not. The README says how the judge, the benchmark and the cases were checked.

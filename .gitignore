@@ -50,3 +50,6 @@ next-env.d.ts
 /AGENTS.md
 /CLAUDE.md
 /.claude
+
+# Foxelli strategist notes: internal material, needed only to rerun the scoring
+/evals/real-notes.json

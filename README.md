@@ -47,6 +47,56 @@ This is a fixed workflow, not an agent. The steps are known in advance, run in p
 - **Watch:** Gemini 4 Hydrogen sees the episode in 55 s pieces that overlap by 5 s. Timecodes are read from a bar burnt into the picture, not from the model's clock.
 - **Merge:** notes about the same moment become one note, critical notes are capped at 20%, and a measurement that no pass mentions stays under "more findings" unless it is critical.
 
+## Stack and model
+
+| Part | Choice | Why |
+|---|---|---|
+| App | Next.js 16 (App Router), React 19, TypeScript | One deploy holds the pages, the API routes and the pipeline. The review streams its progress from a route handler |
+| Runtime | Node 26, pnpm | Node runs the TypeScript scripts and tests directly, so there is no build step for the eval harness |
+| Measurement | ffmpeg and ffprobe (static binaries) | Cuts, loudness, silences, freezes and black frames are exact and free. A model samples about one frame a second and cannot measure them |
+| Video model | Gemini 4 Hydrogen through OpenRouter | It takes video with sound as one input. See below for the comparison |
+| Structured output | Zod 4 schemas | One schema gives the JSON schema sent to the model and the validation of what comes back |
+| Storage | Vercel Blob, private (disk in local runs) | Uploads go from the browser straight to storage; no database is needed for a list of reviews |
+| Hosting | Vercel Functions | 300 s per request on the current plan, which is why a review stops at 270 s |
+| Tests | Node's test runner | Unit tests plus an end-to-end run on a generated video with a fake model; no key and no footage needed |
+| Eval judge | Claude Sonnet 5.5 | A different model family from the reviewer, so the reviewer does not grade itself. Used offline only |
+
+There is no agent framework, no vector store and no database. The steps of a review are fixed, so plain functions and `Promise.all` are easier to test and to cap than an agent loop.
+
+**Why Gemini 4 Hydrogen.** Measured on the example cuts, as the share of strategist notes found:
+
+| Model | Result | Decision |
+|---|---|---|
+| Gemini 4 Hydrogen | 18.2% in the first comparison | Kept: the same recall as Neon at half the price |
+| Gemini 4 Neon | 19.6%, inside the judge's noise. As an extra pass next to Hydrogen it added nothing at 2.5 times the cost | Dropped |
+| Gemini 3.1 Pro | 16% on the test cut, against 34% for Hydrogen | Dropped |
+| Gemini 4 Carbon | Returned empty answers on video | Dropped |
+
+The passes that judge (viewer, shot by shot, voice) run at medium reasoning: on the test cut the shot pass went from 29% to 34–37%. The factual steps (transcript, shot log, slow motion) stay on low. The judging passes use temperature 0.3, except the second shot pass at 0.8 so that it finds different shots; the factual steps use 0.1–0.2. Every value and its reason is in `src/review/config.ts`.
+
+## What was tried and dropped
+
+Each idea was run on the example cuts and kept only if the numbers improved. These did not:
+
+| Tried | What happened |
+|---|---|
+| The whole episode in one pass | 9% of strategist notes found. Notes in the middle three fifths of an episode were found at 5%, against 16% at the ends. Pieces of 55 s fixed this |
+| A second model that checks every note | It kept 75% of the notes that matched a strategist and dropped only 42% of the rest: a shorter list, not a better one |
+| A learned ranker to put real notes first | AUC 0.43 with one series held out, worse than chance |
+| One problem per note | Notes read better, recall halved (16% against 33%) |
+| One sentence per shot, merged by the model | No measurable change, and categories got mixed |
+| Rules against weak single-source notes | 54 notes instead of 63 on the test cut, 13–14 found instead of 16 |
+| A limit of one note per 2.5 s | 35 notes, 9–10 found instead of 16 |
+| The list of strategist note types in the prompt | 14 of 28 found, against 19 without it |
+| The whole transcript added to each piece | No gain |
+| A second round that looks for gaps | No gain |
+| Ranking measurements above model notes | Recall fell from 19% to 15% |
+| An audio gate (a sound note needs a second source) | It removed the best-matching notes |
+| A lower threshold for volume jumps (12 LU) | 1.4 alarms a minute on real cuts, with one real hit. It stays at 15 LU |
+| Series bible and cast photos as input | 32% with three passes, but the brief allows the video only, so this was removed |
+
+[docs/approach.md](docs/approach.md) has the longer account.
+
 ## The app
 
 | Page | What it does |
@@ -84,7 +134,7 @@ pnpm check                   # lint, types and 10 tests; needs no key and no foo
 | `src/app`, `src/components` | Pages, API routes and the review screen |
 | `src/proxy.ts`, `src/lib/auth.ts` | The password gate in front of everything |
 | `tests/` | Unit tests and an end-to-end run on a generated video with a fake model |
-| `scripts/`, `evals/` | The offline eval harness and its committed inputs and results |
+| `scripts/`, `evals/` | The offline eval harness and its committed results |
 
 ## Evals
 
@@ -95,7 +145,7 @@ pnpm check                   # lint, types and 10 tests; needs no key and no foo
 | `pnpm eval:bench --noModels` | 25 clips with one defect injected at an exact time, plus 3 controls. Scored by code, no judge |
 | `pnpm eval --run <name> --budget 12` | The live pipeline on the 12 example cuts, each with the guide that excludes its series |
 
-The last three need the example episodes in `../data`, which are not in this repo. After `pnpm eval`, three steps score the run:
+The last three need the example episodes in `../data`, and the scoring needs the strategists' notes at `evals/real-notes.json`. Neither is in this repo. After `pnpm eval`, three steps score the run:
 
 ```bash
 node scripts/evals/v3adapter.ts --run <name> --in .cache/v3/runs/<name>
@@ -124,7 +174,7 @@ What the cases caught before the fixes:
 
 - A review of a 1.5–3.5 min episode makes 13–23 model calls, costs about $0.97 and takes 134 s (median; slowest 146 s). Every review shows its own cost, time and one row per model call.
 - A file that was already reviewed returns its stored result at $0.
-- A cheaper setup is three environment variables away: `REVIEW_VIEWS=watch,shots REVIEW_REASONING=low REVIEW_LEDGER=off` runs two passes per piece at low reasoning. A setup of that shape measured $0.23, 55 s and 22% of the strategist notes; it has not been measured again with the current prompts.
+- A cheaper setup is three environment variables away: `REVIEW_VIEWS=watch,shots REVIEW_REASONING=low REVIEW_LEDGER=off` runs two passes per piece at low reasoning. Measured on the same 12 cuts: 22% of the strategist notes (95% CI 16–29), 46 notes per cut, median timecode error 0.46 s, $0.23 and 43 s per review. That is a quarter of the cost and a third of the time for a bit more than half of the found issues.
 - The media step takes about 3 s on a laptop, and 34 s for a 165 s 1080p episode on one Vercel vCPU.
 
 ## Known limits
@@ -137,6 +187,16 @@ What the cases caught before the fixes:
 
 **Path to production:** a queue with a worker instead of one long request; Redis for counters and locks; per-user keys and quotas; a weekly replay of the benchmark and the cases against a stored baseline, with alerts on success rate, p95 time and cost per review.
 
-**AI tool use:** the code was written with AI coding assistants. It was checked with the tests, the case and benchmark runs, the judge matches read by hand, and by watching the flagged moments.
+## How AI tools were used
 
-The episodes are internal material and are not in this repo. `evals/real-notes.json` holds the strategists' notes, which is why the repo is private.
+The code was written with AI coding assistants. I set the direction, decided what to build and what to remove, and reviewed the results. The working rule was that nothing is kept because a model says it works:
+
+- **Every pipeline change was measured.** A change was run on the example cuts and kept only if the numbers improved. The table of what was tried and dropped is the record of the changes that did not.
+- **The judge is checked too.** It is a different model family from the reviewer, 20 of its matches were read by hand, and each run is judged three times in shuffled order to measure the judge's own noise (κ 0.74).
+- **No series grades itself.** Each series is reviewed with a guide built from the other three.
+- **Exact answers where they exist.** The benchmark of planted defects is scored by code, with no model.
+- **Expected outcomes first.** The 33 typical, edge and adversarial cases had their expected result written down before the run.
+- **Limits live in code, not in prompts:** cost, calls, time, input checks and the output schema.
+- **The output was watched.** Flagged moments were checked against the video in the app, and the review screen was changed after use.
+
+The episodes and the strategists' notes are Foxelli's internal material and are not in this repo. To rerun the scoring, put the notes at `evals/real-notes.json` and the episodes in `../data`.

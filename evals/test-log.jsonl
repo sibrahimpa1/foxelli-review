@@ -13,3 +13,4 @@
 {"at":"2026-12-11T21:24:48.792Z","by":"eval.ts --repeats","run":"dk4-b","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":1,"testNotes":12,"sameNoteMajority":6}
 {"at":"2026-12-11T21:24:56.257Z","by":"eval.ts --repeats","run":"dk4-a","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":1,"testNotes":12,"sameNoteMajority":10}
 {"at":"2026-12-11T22:24:48.418Z","by":"eval.ts --repeats","run":"v32","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":26}
+{"at":"2026-12-11T23:21:50.517Z","by":"eval.ts --repeats","run":"v32-lite","purpose":"judge noise, 3 shuffled repeats; no prompt or review change","testCuts":9,"testNotes":71,"sameNoteMajority":19}
