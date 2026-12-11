@@ -3,7 +3,7 @@
 // prefix), then the media, then the per-call task with times and the shot list.
 import { KINDS, KIND_HELP, tc } from "./schema.ts";
 
-export const PROMPT_IDS = { ledger: "ledger.v1", compare: "compare.v1", gap: "gap.v3", verify: "verify.v3", watch: "watch.v6", shots: "shots.v8", shots2: "shots.v8", voice: "voice.v3", visual: "visual.v3", audio: "audio.v6", slowed: "slowed.v5" } as const;
+export const PROMPT_IDS = { combine: "combine.v1", ledger: "ledger.v1", compare: "compare.v1", gap: "gap.v3", verify: "verify.v3", watch: "watch.v6", shots: "shots.v8", shots2: "shots.v8", voice: "voice.v3", visual: "visual.v3", audio: "audio.v6", slowed: "slowed.v5" } as const;
 
 const kinds = KINDS.map((k) => `- ${k}: ${KIND_HELP[k]}`).join("\n");
 
@@ -142,6 +142,18 @@ Labels may differ slightly for the same person ("woman in red coat", "red-coat w
 
 # Record
 ${o.rows.map((r) => `${tc(r.t)} | ${r.place} | ${r.light} | ${r.people.map((p) => `${p.who}: ${p.look}; wears ${p.outfit}`).join(" / ") || "nobody"} | ${r.props}`).join("\n")}`;
+}
+
+export function combineTask(groups: { shot: number; notes: { id: string; text: string; severity: string }[] }[]) {
+  return `# Task
+Several reviewers left notes on the same shots of an episode. A strategist writes one note per shot. For each shot below, write one sentence that an editor can act on:
+- lead with the problem that matters most to the viewer, and add a second problem from the other notes when it is a different problem and also matters; drop the rest;
+- keep the concrete details (the character, the object, the quoted line); add nothing that is not in the notes;
+- plain words, at most 30 words, no stock endings.
+"main" is the id of the note whose problem you led with.
+
+# Shots
+${groups.map((g) => `shot ${g.shot}\n${g.notes.map((n) => `  ${n.id} [${n.severity}] ${n.text}`).join("\n")}`).join("\n")}`;
 }
 
 export function gapTask(o: { from: number; to: number; duration: number; shots: number[]; lines?: Line[]; have: { t: number; text: string }[] }) {

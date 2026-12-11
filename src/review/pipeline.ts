@@ -6,13 +6,13 @@ import { createReadStream } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { GAP, LEDGER, LIMITS, PIPELINE_VERSION, SHAPE, STEPS, TRANSCRIPT_CONTEXT, VERIFY, VIEWS } from "./config.ts";
+import { COMBINE, GAP, LEDGER, LIMITS, PIPELINE_VERSION, SHAPE, STEPS, TRANSCRIPT_CONTEXT, VERIFY, VIEWS } from "./config.ts";
 import { detect } from "./detectors.ts";
 import { Gateway, type CallCache, type Part } from "./gateway.ts";
 import { chunkPlan, cutChunk, dataUrl, prepare, probe, slowedClip } from "./media.ts";
-import { merge } from "./merge.ts";
-import { audioTask, COMMON, compareTask, gapTask, ledgerTask, guideBlock, PROMPT_IDS, shotsTask, slowedTask, verifyTask, visualTask, voiceTask, watchTask } from "./prompts.ts";
-import { AudioOutput, LedgerOutput, ShotsOutput, VerifyOutput, ViewOutput, type AudioLine, type Progress, type ReviewResult, type Source, type ViewNote, type ViewStatus } from "./schema.ts";
+import { merge, oneSentence, plain } from "./merge.ts";
+import { audioTask, combineTask, COMMON, compareTask, gapTask, ledgerTask, guideBlock, PROMPT_IDS, shotsTask, slowedTask, verifyTask, visualTask, voiceTask, watchTask } from "./prompts.ts";
+import { AudioOutput, CombineOutput, LedgerOutput, ShotsOutput, VerifyOutput, ViewOutput, type AudioLine, type Progress, type ReviewResult, type Source, type ViewNote, type ViewStatus } from "./schema.ts";
 import { LIVE_GUIDE } from "./guides.ts";
 
 export { ReviewRefused } from "./media.ts";
@@ -157,6 +157,32 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
 
     emit({ type: "stage", stage: "merge", detail: "Merging and placing notes" });
     let { notes, more } = merge({ views, findings, shots: signals.shots, duration: p.duration });
+    if (COMBINE && !opts.noModels && gw.hasKey) {
+      // Character, continuity, visual and audio notes each point at one checkable defect and stay as they are.
+      const soft = new Set(["Story", "Editing", "Performance"]);
+      const shotOf = (t: number) => signals.shots.filter((s) => s <= t + 0.05).length + 1;
+      const byShot = new Map<number, typeof notes>();
+      for (const n of notes) if (soft.has(n.category)) byShot.set(shotOf(n.t), [...(byShot.get(shotOf(n.t)) ?? []), n]);
+      const groups = [...byShot].filter(([, l]) => l.length > 1).map(([shot, l]) => ({ shot, notes: l }));
+      if (groups.length) {
+        emit({ type: "stage", stage: "combine", detail: "Writing one note per shot" });
+        try {
+          const out = await gw.json({ step: "combine", promptId: PROMPT_IDS.combine, cfg: STEPS.combine, schema: CombineOutput, mediaSeconds: 0, content: [{ type: "text", text: COMMON }, { type: "text", text: combineTask(groups) }] });
+          const gone = new Set<string>();
+          for (const g of groups) {
+            const v = out.shots.find((x) => x.shot === g.shot);
+            const main = g.notes.find((n) => n.id === v?.main);
+            if (!v || !main || !v.text.trim()) continue; // leave the shot as it was
+            main.text = plain(oneSentence(v.text));
+            main.fix = v.fix.trim();
+            main.sources = [...new Set(g.notes.flatMap((n) => n.sources))];
+            if (g.notes.some((n) => n.severity === "critical")) main.severity = "critical";
+            for (const n of g.notes) if (n !== main) gone.add(n.id);
+          }
+          notes = notes.filter((n) => !gone.has(n.id));
+        } catch { /* a failed rewrite keeps the separate notes */ }
+      }
+    }
     let verify: ReviewResult["verify"];
     if (VERIFY !== "off" && !opts.noModels && gw.hasKey && notes.length) {
       emit({ type: "stage", stage: "verify", detail: "Checking every note against the picture" });

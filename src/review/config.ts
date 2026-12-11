@@ -21,9 +21,11 @@ export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots").split(",").filte
 // every kept note a real/not-real verdict ("report" records it, "filter" moves rejected notes to "more").
 export const GAP = str<string>("REVIEW_GAP", "off") === "on";
 export const VERIFY = str<string>("REVIEW_VERIFY", "off") as "off" | "report" | "filter";
+// Notes on story, editing and performance inside one shot become one note (strategists write one note per shot).
+export const COMBINE = str<string>("REVIEW_COMBINE", "off") === "on";
 export const LEDGER = str<string>("REVIEW_LEDGER", "off") === "on";
 
-export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "gap" | "verify" | "ledger" | "compare" | "audio" | "slowed", StepConfig> = {
+export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "gap" | "verify" | "ledger" | "compare" | "combine" | "audio" | "slowed", StepConfig> = {
   watch: {
     model: VIDEO_MODEL, temperature: 0.3, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,
     why: "Hydrogen: same recall as Neon on our cuts (18.2% vs 19.6%, inside judge noise) at half the price. Low reasoning: about 60% of a pass's cost was hidden reasoning.",
@@ -43,6 +45,10 @@ export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "
   compare: {
     model: VIDEO_MODEL, temperature: 0.1, maxTokens: 8000, reasoning: REASONING, timeoutMs: 90_000,
     why: "Text only: reads the whole episode's ledger and flags a look, outfit, place, light or prop that changes with no story reason. Sees across pieces, which no picture view can.",
+  },
+  combine: {
+    model: VIDEO_MODEL, temperature: 0.1, maxTokens: 8000, reasoning: "low", timeoutMs: 90_000,
+    why: "Text only: rewrites several notes on one shot as one sentence. No new judgement, so low reasoning.",
   },
   gap: {
     model: str("REVIEW_GAP_MODEL", VIDEO_MODEL), temperature: 0.5, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,

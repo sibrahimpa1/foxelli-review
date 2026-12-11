@@ -4,6 +4,7 @@
 // ordering is simple on purpose: agreement between views, then severity, then source.
 import { SHAPE } from "./config.ts";
 const SAME_SHOT = process.env.REVIEW_SAME_SHOT !== "off";
+const RULES = process.env.REVIEW_NOTE_RULES !== "off";
 import { KIND_TO_CATEGORY, tc, type Kind, type Note, type Severity, type Source, type ViewNote } from "./schema.ts";
 import type { Finding } from "./detectors.ts";
 
@@ -65,13 +66,23 @@ export function merge(o: {
     };
   };
 
-  // Measured sound problems (volume jumps, cut-off lines, dead air) and picture defects (freezes, black frames)
-  // fill the room the views leave under the ceiling: on the example cuts they matched a strategist note as often as model
-  // notes did (7% against 6%). Long holds and flash shots stay in "more": none of 24 matched.
+  // Three rules keep weak notes out of the review (they go to "more"). They come from 351 notes on four test cuts,
+  // where they removed a third of the notes and 2 of the 45 that matched a strategist note:
+  // 1. a measurement no view mentions stays out unless it is critical (cut-off line, black frames, long freeze,
+  //    large volume jump); a note from the sound-only view alone stays out (0 of 52 matched);
+  // 2. a sound note needs two sources (3% of sound notes matched);
+  // 3. a minor picture nitpick (AI look, framing, on-screen text) from a single view stays out (5% matched).
   const all = cluster(pool);
-  // A measurement no view mentions enters the review only when it is critical (a line cut off, black frames, a long
-  // freeze, a large volume jump); minor ones matched no strategist note on the test cuts and go to "more".
-  const detectorOnly = all.filter((k) => k.sources.size === 1 && k.rep.source === "detector" && (k.severity !== "critical" || !["voice-audio", "ai-artifact"].includes(k.rep.kind)));
+  const weak = (k: Cluster) => {
+    if (!RULES) return k.sources.size === 1 && k.rep.source === "detector" && !["voice-audio", "ai-artifact"].includes(k.rep.kind);
+    const single = k.sources.size === 1, src = k.rep.source;
+    const hardDefect = src === "detector" && k.severity === "critical" && ["voice-audio", "ai-artifact"].includes(k.rep.kind);
+    if (hardDefect) return false;
+    if (single && (src === "detector" || src === "audio")) return true;
+    if (k.rep.kind === "voice-audio" && single) return true;
+    return single && k.severity === "minor" && src !== "slowed" && ["ai-artifact", "composition", "on-screen-text"].includes(k.rep.kind);
+  };
+  const detectorOnly = all.filter(weak);
   // a measurement no view mentioned fills only the room the views leave under the ceiling
   const measuredOnly = (k: Cluster) => (k.sources.size === 1 && k.rep.source === "detector" ? 1 : 0);
   const ranked = all.filter((k) => !detectorOnly.includes(k)).sort((a, b) =>

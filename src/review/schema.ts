@@ -85,6 +85,14 @@ export const LedgerOutput = z.strictObject({ shots: z.array(z.strictObject({
   props: z.string().describe("objects that matter in the scene and where they are, or an empty string"),
 })) });
 
+// The combine step: notes that sit in the same shot become one sentence naming the one or two problems that matter.
+export const CombineOutput = z.strictObject({ shots: z.array(z.strictObject({
+  shot: z.number().describe("the shot number from the list"),
+  main: z.string().describe("the id of the note whose problem matters most"),
+  text: z.string().describe("one sentence, at most 30 words"),
+  fix: z.string().describe("the obvious fix in at most 10 words, or an empty string"),
+})) });
+
 export const VerifyOutput = z.strictObject({ verdicts: z.array(z.strictObject({
   id: z.string().describe("the note id from the list"),
   real: z.boolean().describe("true when the problem is visible or audible at that moment and a strategist would ask for a change"),
