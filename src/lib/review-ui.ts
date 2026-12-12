@@ -43,7 +43,7 @@ export function backing(n: Note): string | null {
 // Spreadsheet-safe CSV: a cell starting with = + - @ is prefixed so it cannot run as a formula.
 export function toCsv(notes: Note[]) {
   const cell = (s: string) => { const v = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; return `"${v.replace(/"/g, '""')}"`; };
-  return ["timecode,category,severity,description", ...notes.map((n) => [n.timecode, n.category, n.severity, n.text].map(cell).join(","))].join("\n");
+  return ["timecode,category,severity,description,also_at", ...notes.map((n) => [n.timecode, n.category, n.severity, n.text, (n.also ?? []).map((a) => a.timecode).join(" ")].map(cell).join(","))].join("\n");
 }
 export function download(name: string, body: string, type: string) {
   const a = document.createElement("a");

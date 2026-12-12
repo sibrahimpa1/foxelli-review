@@ -70,7 +70,7 @@ export default function Method() {
             ["Compare", "To catch a character, an outfit or a prop that changes, the model first lists who and what is in every shot. A second step reads the list for the whole episode and reports changes the story does not explain.", model(STEPS.ledger.model)],
             ["Listen", "The soundtrack without the picture: every line written down, with notes on delivery, timing and the mix.", model(STEPS.audio.model)],
             ["Look closer", `Up to ${SHAPE.slowedWindows} moments where the picture changes suddenly inside a shot are replayed at quarter speed, so a glitch that lasts three frames can be seen.`, model(STEPS.slowed.model)],
-            ["Merge", `Code puts everything into one list. Notes about the same problem at the same moment become one note. A measurement is kept only if a model pass saw the same thing, or if it is critical. At most ${Math.round(SHAPE.criticalShare * 100)}% of the notes can be critical, and each timecode is moved to the shot it is about.`, "code · no cost"],
+            ["Merge", `Code puts everything into one list. Notes about the same problem at the same moment become one note, and a problem that repeats later is one note that lists the other times. A measurement is kept only if a model pass saw the same thing. At most ${Math.round(SHAPE.criticalShare * 100)}% of the notes can be critical, and each timecode is moved to the shot it is about.`, "code · no cost"],
           ].map(([name, what, who], i) => (
             <li key={name}>
               <span className="n">{String(i + 1).padStart(2, "0")}</span>
@@ -110,7 +110,7 @@ export default function Method() {
         {live && (
           <div className="prose">
             <p>The live setup finds {pc(live.recall.all.point)} of the strategists&apos; notes, and {pc(LIVE.related)} when a note about the same moment and the same kind of problem also counts. It is strongest on {LIVE.strong}, and weakest on {LIVE.weak}. The last row is for comparison only: the brief allows the video alone.</p>
-            <p>The price is a long list: about {Math.round(live.aiNotes.all / cuts)} notes per cut, where a strategist writes 12. About 9 in 10 of them match no strategist note. Some of those are real problems the strategist did not write down and some are wrong; how many of each has not been measured for the live setup.</p>
+            <p>The price is a long list: about {Math.round(live.aiNotes.all / cuts)} notes per cut, where a strategist writes 12. About 9 in 10 of them match no strategist note. Some of those are real problems the strategist did not write down and some are wrong; how many of each has not been measured for the live setup. Since that run, measurements no pass confirmed are left out of the review and repeated problems are folded into one note: on the same judge results that is about 77 notes per cut, with 52 to 53 of the 54 matches kept.</p>
             <p>Three ways to shorten the list were tried: a second model checking every note, rules against weak notes, and a limit on notes per second. Each lost found problems as fast as it lost notes. So the list stays whole, and the review screen groups it by shot, follows the video and can show the critical notes alone.</p>
             <p>These figures are on the optimistic side, because the setup was tuned on the same {cuts} cuts it is scored on.</p>
           </div>
@@ -137,7 +137,7 @@ export default function Method() {
             ))}
           </tbody>
         </table></div>
-        <p className="small muted" style={{ maxWidth: "72ch" }}>The measurements catch freezes, black frames and sound that cuts off; the defects they miss are left to the model passes. They also raise about {bench.withMore.falseAlarmsPerMin.toFixed(0)} false alarms per minute of clean video, which is why a measurement reaches the review only when a model pass saw the same thing, or when it is critical.</p>
+        <p className="small muted" style={{ maxWidth: "72ch" }}>The measurements catch freezes, black frames and sound that cuts off; the defects they miss are left to the model passes. They also raise about {bench.withMore.falseAlarmsPerMin.toFixed(0)} false alarms per minute of clean video, which is why a measurement reaches the review only when a model pass saw the same thing.</p>
       </section>
 
       <section className="section" aria-labelledby="cases">

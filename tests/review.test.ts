@@ -47,7 +47,7 @@ test("detectors: volume jump at a cut, freeze, black frames, long shot; nothing 
   assert.equal(quiet.filter((x) => x.why.includes("LU")).length, 0);
 });
 
-test("merge: clusters across views, admits audio notes and measured defects, keeps long holds out, clamps, caps", () => {
+test("merge: clusters across views, admits audio notes, keeps unconfirmed measurements out, clamps, caps", () => {
   const shots = [10, 20, 30, 40, 50];
   const r = merge({
     duration: 60, shots,
@@ -68,7 +68,7 @@ test("merge: clusters across views, admits audio notes and measured defects, kee
   assert.ok(hair.t >= 10 && hair.t <= 15, `clamped into the shot, got ${hair.t}`);
   assert.ok(r.notes.some((n) => n.t >= 25 && n.category === "Audio" && n.sources.includes("audio")), "audio note backed by a picture view is kept");
   assert.ok(r.notes.some((n) => n.text.startsWith("Robotic")), "an audio-view note on its own is kept");
-  assert.ok(r.notes.some((n) => n.why === "measured +12 LU at the cut"), "a critical measured sound defect is kept");
+  assert.ok(r.more.some((n) => n.why === "measured +12 LU at the cut") && !r.notes.some((n) => n.sources.join() === "detector"), "a measurement no view confirmed goes to more");
   assert.ok(r.more.some((n) => n.why === "measured 10 s shot"), "a measured long hold goes to more");
   assert.ok(r.notes.every((n) => n.text.split(" ").length <= 40));
   // ceiling and critical cap
@@ -180,12 +180,34 @@ test("end to end: generated video through reviewEpisode with a fake model", asyn
   } finally { fake.restore(); }
 });
 
+test("merge: the same problem at several moments is one note that lists the later times", () => {
+  const r = merge({
+    duration: 120, shots: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110], findings: [],
+    views: [{ source: "watch", notes: [
+      note(5, "performance", "Naomi's line 'We should go' sounds flat and robotic."),
+      note(35, "performance", "Naomi's delivery of 'Not tonight' is monotone, with no fear in it."),
+      note(65, "performance", "The man's 'Stay here' sounds flat against the panic on screen."),
+      note(75, "continuity", "The red ring moves from her left hand to her right hand between shots."),
+      note(95, "continuity", "Her red ring switches from the right hand back to the left hand."),
+      note(105, "pacing", "The shot holds too long on the empty corridor."),
+      note(115, "pacing", "The reaction cut is too brief to read her face."),
+    ] }],
+  });
+  const naomi = r.notes.find((n) => n.text.startsWith("Naomi's line"))!;
+  assert.equal(naomi.also?.length, 1, "the same delivery complaint about the same speaker folds");
+  assert.ok(Math.abs(naomi.also![0].t - 36.5) < 2 && /^0:3\d\.\d$/.test(naomi.also![0].timecode));
+  assert.ok(r.notes.some((n) => n.text.startsWith("The man's")), "another speaker stays a note of its own");
+  assert.equal(r.notes.filter((n) => n.category === "Continuity").length, 1, "the same prop error folds");
+  assert.equal(r.notes.filter((n) => n.category === "Editing").length, 2, "different problems in one category stay apart");
+  assert.equal(r.notes.length, 5);
+});
+
 test("end to end: a failing model degrades to a partial result instead of throwing", async () => {
   const fake = fakeOpenRouter(() => ({ status: 402 }));
   try {
     const r = await reviewEpisode(testVideo(), { apiKey: "test" });
     assert.ok(r.partial.length >= 2);
-    assert.ok(r.notes.length >= 1 && r.notes.every((n) => n.sources.join() === "detector"), "measured defects still make a review");
+    assert.ok(r.notes.length === 0 && r.more.length >= 1 && r.more.every((n) => n.sources.join() === "detector"), "with no model pass the measurements are listed, not presented as a review");
     assert.ok(r.views.every((v) => !v.ok && !/https?:/.test(v.error ?? "")));
   } finally { fake.restore(); }
 });

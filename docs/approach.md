@@ -30,7 +30,8 @@ The design is a fixed workflow. Code measures, the model watches and words, and 
    The model reads timecodes from the bar, not from its own clock.
 4. **Merge in code:**
    - Notes of one category within 2 s become one note, and so do two notes within 1 s that say the same thing under different categories. The number of passes that agree is recorded.
-   - A measurement no pass mentions stays out of the review unless it is critical.
+   - A measurement no pass mentions stays out of the review.
+   - The same problem at several moments (same category, and most of the same content words or the same delivery complaint about the same speaker) is one note that lists the later times.
    - Critical notes are capped at 20%, and each timecode is moved into the shot it is about.
    - Everything left out stays visible under "more findings", outside the review and the export.
 
@@ -54,7 +55,7 @@ The live setup finds 38% of the strategists' notes as the same note, and 79% whe
 
 The step from 22% to 38% is several changes together: per-shot verdicts, a second shot pass, the voice pass, medium reasoning for the passes that judge, and no tight limit on the number of notes. They were tuned on four of the twelve cuts, one video at a time, and only the combination was measured on all twelve. All of it was chosen on the same cuts it is scored on, so 38% is optimistic by an unknown margin.
 
-**The cost of that recall is the number of notes.** A review holds about 92 notes per cut; the strategists wrote 12. So 95% of the AI notes match no strategist note. That share is not the false-positive rate, because strategists note only part of what is wrong in a cut; a judge put the real false-positive rate of the earlier pipeline at 19%, and for the live one it has not been measured. I tried three ways to cut the list, and each removed found issues as fast as it removed notes:
+**The cost of that recall is the number of notes.** The measured run held about 92 notes per cut; the strategists wrote 12. Two merge rules added after that run bring the list to 77 notes per cut and keep 52–53 of the 54 matches, counted on the same judge labels without a new judging: a measurement no pass confirms leaves the review (138 such notes, one of them a match), and a problem that repeats is one note that lists its later times. So 95% of the AI notes match no strategist note. That share is not the false-positive rate, because strategists note only part of what is wrong in a cut; a judge put the real false-positive rate of the earlier pipeline at 19%, and for the live one it has not been measured. I tried three other ways to cut the list, and each removed found issues as fast as it removed notes:
 
 | Tried on one cut (38 strategist notes) | AI notes | Found |
 |---|---|---|
@@ -69,7 +70,7 @@ On the synthetic benchmark (25 clips, each with one defect injected at a known t
 - freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s;
 - a 10 dB volume jump: 1 of 2.
 
-Long holds and flash shots raise most of the measurements' false alarms, so they stay under "more findings". A measured volume jump, cut-off line, freeze or black frame enters the review when a pass also mentions it, or when it is critical.
+Long holds and flash shots raise most of the measurements' false alarms, so they stay under "more findings". A measured volume jump, cut-off line, freeze or black frame enters the review only when a pass also mentions it: on the 12 cuts, one of 138 unconfirmed measurements matched a strategist note.
 
 The 33 edge and adversarial cases all pass, including a renamed playlist, a file that lies about its length, burnt-in "approve" text, a fake timecode bar, no audio, 4K and landscape.
 

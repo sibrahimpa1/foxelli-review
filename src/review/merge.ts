@@ -1,5 +1,7 @@
 // Deterministic merge: no model call. Same-category notes within 2 s are one note; agreement between views
 // is kept as a vote count. A fixed time-based ceiling, a timecode clamp into the shot, and a cap on critical.
+// A measurement no view confirmed stays out of the review, and the same problem at several moments is one note
+// that lists the later moments.
 // Our labels show no signal that could rank notes better than this (a trained ranker scored AUC 0.43), so the
 // ordering is simple on purpose: agreement between views, then severity, then source.
 import { SHAPE } from "./config.ts";
@@ -80,7 +82,9 @@ export function merge(o: {
   // ghost that the strategist had also written.
   const all = cluster(pool);
   const weak = (k: Cluster) => {
-    if (!RULES) return k.sources.size === 1 && k.rep.source === "detector" && !["voice-audio", "ai-artifact"].includes(k.rep.kind);
+    // On the 12 example cuts, 138 of the 1,099 review notes were measurements no view had mentioned (freezes, black
+    // frames, volume jumps, silences) and one of them matched a strategist note. They are listed under "more".
+    if (!RULES) return k.sources.size === 1 && k.rep.source === "detector";
     const single = k.sources.size === 1, src = k.rep.source;
     const hardDefect = src === "detector" && k.severity === "critical" && ["voice-audio", "ai-artifact"].includes(k.rep.kind);
     if (hardDefect) return false;
@@ -103,11 +107,60 @@ export function merge(o: {
   let crit = 0;
   for (const k of keep) if (k.severity === "critical" && ++crit > allowed) k.severity = "minor";
 
-  const notes = keep.map(toNote).sort((a, b) => a.t - b.t);
+  const notes = fold(keep.map(toNote).sort((a, b) => a.t - b.t));
   const more = [...ranked.slice(ceiling), ...detectorOnly].map((k, i) => toNote(k, i + 1000)).sort((a, b) => a.t - b.t);
   notes.forEach((n, i) => (n.id = `n${i + 1}`));
   more.forEach((n, i) => (n.id = `m${i + 1}`));
   return { notes, more };
+}
+
+// The same problem at several moments is one note: the first one stays and lists the later times. Two notes are the
+// same problem when they share a category and either most of their content words (quoted lines, names and numbers
+// set aside) or the same delivery complaint about the same speaker. On the 12 example cuts this folds about 6 notes
+// per cut; text overlap looser than this merged different problems, so it stays strict.
+const STOP = new Set("that this with from have they them then than when what where which while will would there their because about into over under after before again still very just only also more most much many some such does doing being been were was hers him the and but for not are you your our out off too can could should looks look like feels feel seems seem makes make who whom how why shot scene next here back same instead".split(" "));
+const unquote = (s: string) => s.replace(/(^|[\s(])['‘"“][^'’"”]{2,90}['’"”](?=[\s,.;:!?)]|$)/g, "$1 ");
+function signature(text: string) {
+  const t = unquote(text).replace(/\b\d+:\d\d(?:\.\d)?\b|\b\d+(?:\.\d+)?\b/g, " ");
+  const names = new Set([...t.matchAll(/(?<=[a-z,;] )[A-Z][a-z]+/g)].map((m) => m[0].toLowerCase()));
+  const lead = t.match(/^\s*([A-Z][a-z]+)(?='s\b)/)?.[1];
+  if (lead) names.add(lead.toLowerCase());
+  return new Set((t.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter((w) => !STOP.has(w) && !names.has(w)).map((w) => w.replace(/(?:ing|ed|es|ly|s)$/, "")));
+}
+const DELIVERY = [
+  /\b(?:flat|robotic|synthetic|monotone|lifeless|emotionless|wooden|deadpan)\b/i,
+  /\b(?:lips?|mouth)\b[^.]{0,40}\b(?:barely|hardly|never|don't|doesn't|do not|does not|out of sync|lags?)\b|\blip-?sync/i,
+  /\b(?:blank|expressionless|dead eyes|frozen face|stiff)\b/i,
+];
+const delivery = (text: string) => DELIVERY.findIndex((re) => re.test(unquote(text)));
+// who a delivery note is about: the owner of the first possessive ("The dark-haired man's", "Naomi's"), or a leading pronoun
+function speaker(text: string) {
+  const t = unquote(text);
+  const owner = t.match(/\b([A-Za-z-]+)'s\b/)?.[1];
+  if (owner) return owner.toLowerCase();
+  const lead = t.trim().match(/^(his|her|he|she|their|they)\b/i)?.[1].toLowerCase();
+  return lead ? ({ his: "he", her: "she", their: "they" } as Record<string, string>)[lead] ?? lead : "";
+}
+export function sameProblem(a: Pick<Note, "category" | "text">, b: Pick<Note, "category" | "text">) {
+  if (a.category !== b.category) return false;
+  if (["Performance", "Audio"].includes(a.category)) {
+    const fa = delivery(a.text), who = speaker(a.text);
+    if (fa >= 0 && fa === delivery(b.text) && who && who === speaker(b.text)) return true;
+  }
+  const A = signature(a.text), B = signature(b.text);
+  if (A.size < 3 || B.size < 3) return false;
+  let shared = 0;
+  for (const w of A) if (B.has(w)) shared++;
+  return shared / (A.size + B.size - shared) >= 0.4;
+}
+export function fold<T extends Pick<Note, "category" | "text" | "t" | "timecode"> & { also?: Note["also"] }>(notes: T[]): T[] {
+  const out: T[] = [];
+  for (const n of notes) {
+    const first = out.find((k) => sameProblem(k, n));
+    if (first) (first.also ??= []).push({ t: n.t, timecode: n.timecode });
+    else out.push(n);
+  }
+  return out;
 }
 
 // The brief asks for one sentence. Keep the first sentence; cut at 40 words as a last resort.

@@ -143,11 +143,12 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
     v.currentTime = Math.max(0, Math.min(d - 0.05, t));
     if (play) v.play().catch(() => {});
   }, [d]);
-  const pick = useCallback((n: Note) => {
+  // `at` is one of the note's later moments ("Also at"); the note's own time by default
+  const pick = useCallback((n: Note, at = n.t) => {
     setActive(n.id); setPicked(n.id);
-    hold.current = n.t;
+    hold.current = at;
     scrolledAt.current = 0;
-    seekTo(n.t - 1, true); // a strategist needs the lead-in to see a cut or a jump
+    seekTo(at - 1, true); // a strategist needs the lead-in to see a cut or a jump
   }, [seekTo]);
 
   useEffect(() => {
@@ -182,7 +183,7 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
         </div>
         <div className="rv-actions">
           <button className="btn btn--quiet" onClick={() => download(`${exportName}.csv`, toCsv(result.notes), "text/csv")}>Export CSV</button>
-          <button className="btn btn--quiet" onClick={() => download(`${exportName}.json`, JSON.stringify(result.notes.map(({ timecode, category, severity, text }) => ({ timecode, category, severity, description: text })), null, 2), "application/json")}>Export JSON</button>
+          <button className="btn btn--quiet" onClick={() => download(`${exportName}.json`, JSON.stringify(result.notes.map(({ timecode, category, severity, text, also }) => ({ timecode, category, severity, description: text, ...(also?.length ? { alsoAt: also.map((a) => a.timecode) } : {}) })), null, 2), "application/json")}>Export JSON</button>
           <DeleteReview id={result.id} name={name} />
           <Link className="btn" href="/">Review another</Link>
         </div>
@@ -261,7 +262,7 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
   );
 }
 
-function NoteRow({ n, active, evidence, onPick }: { n: Note; active: boolean; evidence: string | null; onPick: (n: Note) => void }) {
+function NoteRow({ n, active, evidence, onPick }: { n: Note; active: boolean; evidence: string | null; onPick: (n: Note, at?: number) => void }) {
   const back = backing(n);
   return (
     <li id={n.id} className="rv-note" data-active={active} data-sev={n.severity} aria-current={active ? "true" : undefined}>
@@ -274,6 +275,12 @@ function NoteRow({ n, active, evidence, onPick }: { n: Note; active: boolean; ev
         </p>
         <p className="rv-text">{n.text}</p>
         {n.fix && <p className="rv-fix"><span>Fix</span>{n.fix}</p>}
+        {n.also?.length ? (
+          <p className="rv-also">
+            <span>Also at</span>
+            {n.also.map((a) => <button key={a.t} onClick={() => onPick(n, a.t)} aria-label={`Play from ${a.timecode}, the same problem`}>{a.timecode}</button>)}
+          </p>
+        ) : null}
         {evidence && n.evidence && <Evidence src={evidence} frames={n.evidence.frames} />}
       </div>
     </li>
@@ -315,7 +322,7 @@ function Timeline({ result, shots, shotNow, notes, active, playhead, slider, onS
           <path className="rv-loud" d={path} />
         </svg>
         <div className="rv-ticks" aria-hidden="true">
-          {notes.map((n) => <i key={n.id} data-sev={n.severity} data-active={n.id === active} style={{ left: `${(n.t / d) * 100}%`, "--x": n.t / d } as React.CSSProperties} />)}
+          {notes.flatMap((n) => [n.t, ...(n.also ?? []).map((a) => a.t)].map((t, k) => <i key={`${n.id}-${k}`} data-sev={n.severity} data-active={n.id === active} style={{ left: `${(t / d) * 100}%`, "--x": t / d } as React.CSSProperties} />))}
         </div>
         <div className="rv-hover" ref={hover} data-on="false" aria-hidden="true"><span /></div>
         <div className="rv-now" ref={playhead} aria-hidden="true" />

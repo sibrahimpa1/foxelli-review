@@ -120,6 +120,7 @@ export type Note = {
   sources: Source[];
   why: string; // at most 6 words: what made the system flag it
   evidence?: { frames: number[]; box?: "upper" | "lower" }; // times to draw from the user's own file
+  also?: { t: number; timecode: string }[]; // later moments with the same problem, folded into this note
 };
 
 export type Signals = {

@@ -20,7 +20,7 @@ Measured on the 12 example cuts with strategist notes (143 notes). A model judge
 | Synthetic defects found by measurement alone | freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s |
 | Typical, edge and adversarial cases | 33 of 33 pass |
 
-The cost of that recall is length: a review holds about 92 notes per cut, where the strategists wrote 12. Three ways of shortening the list were measured, and each lost found issues as fast as it removed notes, so the list stays whole and the review screen carries it. [WRITEUP.md](WRITEUP.md) has the numbers.
+The cost of that recall is length: the measured run held about 92 notes per cut, where the strategists wrote 12. Two merge rules added after that run bring the list to 77 notes per cut and keep 52–53 of the 54 matches, counted on the same judge labels without a new judging: a measurement no pass confirms leaves the review (138 such notes, one of them a match), and a problem that repeats is one note that lists its later times. Three other ways of shortening the list were measured, and each lost found issues as fast as it removed notes, so the list stays long and the review screen carries it. [WRITEUP.md](WRITEUP.md) has the numbers.
 
 The runs behind the table were each made with a guide that never saw that series' notes. Every review made in the live app stays on its Reviews page, with the video, until it is deleted.
 
@@ -45,7 +45,7 @@ This is a fixed workflow, not an agent. The steps are known in advance, run in p
 
 - **Measure:** one ffmpeg decode gives every cut, the loudness, silences, freezes, black frames and sudden changes inside a shot. Detectors turn these into exact findings at $0.
 - **Watch:** Gemini 4 Hydrogen sees the episode in 55 s pieces that overlap by 5 s. Timecodes are read from a bar burnt into the picture, not from the model's clock.
-- **Merge:** notes about the same moment become one note, critical notes are capped at 20%, and a measurement that no pass mentions stays under "more findings" unless it is critical.
+- **Merge:** notes about the same moment become one note, critical notes are capped at 20%, a measurement that no pass mentions stays under "more findings", and the same problem at several moments is one note that lists the later times ("Also at").
 
 ## Stack and model
 
@@ -114,7 +114,7 @@ Keys on a review: `N` and `P` for the next and previous note, `Space` to play, `
 pnpm install                 # Node 26, pnpm 12; also downloads the ffmpeg binaries
 cp .env.example .env.local   # set OPENROUTER_API_KEY, SITE_PASSWORD_HASH and SESSION_SECRET
 pnpm dev                     # http://localhost:3000; files stay on disk under .cache/v3
-pnpm check                   # lint, types and 10 tests; needs no key and no footage
+pnpm check                   # lint, types and 11 tests; needs no key and no footage
 ```
 
 `node scripts/set-password.ts` prints a `SITE_PASSWORD_HASH` for a password you choose. On Vercel, link a private Blob store and the app uses it instead of the disk. The live app is a Vercel project connected to this repository: a push to `main` deploys it.

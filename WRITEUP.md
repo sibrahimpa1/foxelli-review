@@ -10,7 +10,7 @@ A fixed workflow, not an agent: the steps are known in advance, run in parallel 
 
 1. **Measure.** One ffmpeg decode gives a 360 px copy with the time burnt into a bar, every cut, loudness, silences, freezes, black frames and sudden changes inside a shot. Detectors turn these into exact findings at $0.
 2. **Watch.** Gemini 4 Hydrogen sees the episode in 55 s pieces: a viewer pass, two shot-by-shot passes where every shot gets a verdict, and a voice and acting pass. A shot log (who is on screen, clothes, place, light, props) is compared across the episode for character consistency and continuity. A sound-only pass and quarter-speed replays of the sudden changes run beside them. Timecodes are read from the bar, not from the model's clock.
-3. **Merge.** Code joins notes about the same moment, caps critical notes at 20% and moves each timecode into its shot. A measurement no pass mentions stays under "more findings" unless it is critical.
+3. **Merge.** Code joins notes about the same moment, caps critical notes at 20% and moves each timecode into its shot. A measurement no pass mentions stays under "more findings"; a repeated problem is one note with its later times.
 
 ## Results
 
@@ -27,9 +27,9 @@ Measured on the 12 example cuts (143 strategist notes). A model judge decides wh
 
 ## The trade-off: recall costs length
 
-A live review holds about 92 notes per cut; the strategists wrote 12. So 95% of the AI notes match no strategist note. That is not the false-positive rate, because strategists note only part of what is wrong, and the real rate is not measured yet.
+The measured run held about 92 notes per cut; the strategists wrote 12, so 95% of the AI notes match no strategist note. That is not the false-positive rate, because strategists note only part of what is wrong; the real rate is not measured yet. Two merge rules added since cut the list to 77 and keep 52–53 of the 54 matches on the same judge labels (not judged again).
 
-I tried three ways to shorten the list on one cut, where the live setup writes 63 notes and finds 16 of 38. Each lost found issues as fast as notes: a second model checking every note (42–49 notes, 12–15 found), rules against weak notes (54 notes, 13–14 found) and one note per 2.5 s (35 notes, 9–10 found). The brief weighs issues found above false positives, so the list stays whole and the interface carries the length: notes are grouped by shot, the list follows the video, and critical notes can be shown alone. A two-pass setup is three environment variables away: on the same cuts it finds 22% with 46 notes per cut, at $0.23 and 43 s per review.
+Three other ways to shorten the list, tried on one cut (63 notes, 16 of 38 found), each lost found issues as fast as notes: a second model checking every note (42–49 notes, 12–15 found), rules against weak notes (54 notes, 13–14 found) and one note per 2.5 s (35 notes, 9–10 found). The brief weighs issues found above false positives, so the list stays long and the interface carries it: notes grouped by shot, a list that follows the video, a critical-only filter. A two-pass setup (three environment variables) finds 22% with 46 notes per cut, at $0.23 and 43 s per review.
 
 ## Limits and next steps
 
