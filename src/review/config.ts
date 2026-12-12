@@ -3,7 +3,7 @@
 const num = (k: string, d: number) => (process.env[k] ? Number(process.env[k]) : d);
 const str = <T extends string>(k: string, d: T) => (process.env[k] as T | undefined) ?? d;
 
-export const PIPELINE_VERSION = "v3.2";
+export const PIPELINE_VERSION = "v3.3";
 
 export type Reasoning = "low" | "medium" | "high";
 export type StepConfig = { model: string; temperature: number; maxTokens: number; reasoning: Reasoning; timeoutMs: number; why: string };
@@ -17,7 +17,7 @@ export const TRANSCRIPT_CONTEXT = str<string>("REVIEW_TRANSCRIPT", "off") === "o
 
 // Which picture views run on every piece. voice and visual are specialists: one job each, so the general views'
 // weakest categories (voice, acting, AI glitches, character drift) get a pass of their own.
-export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots,shots2,voice").split(",").filter(Boolean) as ("watch" | "shots" | "shots2" | "voice" | "visual" | "dialogue")[];
+export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots,shots2,voice,dialogue").split(",").filter(Boolean) as ("watch" | "shots" | "shots2" | "voice" | "visual" | "dialogue")[];
 
 // Second round, per piece: "gap" sees the notes already written and looks only for what they miss; "verify" gives
 // every kept note a real/not-real verdict ("report" records it, "filter" moves rejected notes to "more").
@@ -66,7 +66,7 @@ export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "
   },
   dialogue: {
     model: VIDEO_MODEL, temperature: 0.3, maxTokens: 8000, reasoning: REASONING, timeoutMs: 150_000,
-    why: "Experimental, off by default. Specialist: the words only, read from the transcript against the picture.",
+    why: "Specialist: the words only, read from the transcript against the picture. The other passes found 5 of the 21 strategist notes on dialogue.",
   },
   visual: {
     model: VIDEO_MODEL, temperature: 0.3, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,

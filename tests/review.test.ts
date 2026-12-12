@@ -73,6 +73,13 @@ test("merge: clusters across views, admits audio notes, keeps unconfirmed measur
   assert.ok(r.more.some((n) => n.why === "measured +12 LU at the cut") && !r.notes.some((n) => n.sources.join() === "detector"), "a measurement no view confirmed goes to more");
   assert.ok(r.more.some((n) => n.why === "measured 10 s shot"), "a measured long hold goes to more");
   assert.ok(r.more.some((n) => n.text.startsWith("His jacket")) && !r.notes.some((n) => n.text.startsWith("His jacket")), "a change only the character log reported goes to more");
+  // a note on the words of a line stays its own note next to a story note at the same moment, unless both say the same thing
+  const lines = merge({ duration: 60, shots, findings: [], views: [
+    { source: "watch", notes: [note(22, "clarity", "We cannot tell which room she walks into."), note(41, "story-beat", "The ending line about the locked door leaves no hook.")] },
+    { source: "dialogue", notes: [note(22.5, "dialogue", "\"I never asked for this\" repeats what she said a moment ago."), note(41.5, "dialogue", "The ending line about the locked door leaves no hook for later.")] },
+  ] });
+  assert.equal(lines.notes.filter((n) => n.t >= 22 && n.t < 26).length, 2, "the dialogue note is not swallowed");
+  assert.deepEqual(lines.notes.filter((n) => n.t >= 41).map((n) => n.sources), [["watch", "dialogue"]], "the same sentence from both passes is one note");
   assert.ok(r.notes.every((n) => n.text.split(" ").length <= 40));
   // ceiling and critical cap
   const cuts = Array.from({ length: 19 }, (_, i) => i * 1.5 + 0.75); // every note in its own shot

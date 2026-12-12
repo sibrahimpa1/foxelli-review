@@ -17,8 +17,8 @@ type Cand = { t: number; kind: Kind; severity: Severity; text: string; fix: stri
 type Cluster = { rep: Cand; sources: Set<Source>; severity: Severity; members: Cand[] };
 
 // which note represents a cluster, and which wins under the ceiling when agreement and severity tie
-const PRIORITY: Record<Source, number> = { detector: 0, slowed: 1, shots: 2, watch: 3, visual: 4, voice: 5, audio: 6 };
-const LABEL: Record<Source, string> = { detector: "measured", slowed: "slowed view", shots: "shot-by-shot view", watch: "watch view", voice: "voice and acting view", visual: "picture and character view", audio: "audio view" };
+const PRIORITY: Record<Source, number> = { detector: 0, slowed: 1, shots: 2, watch: 3, visual: 4, voice: 5, dialogue: 6, audio: 7 };
+const LABEL: Record<Source, string> = { detector: "measured", slowed: "slowed view", shots: "shot-by-shot view", watch: "watch view", voice: "voice and acting view", dialogue: "dialogue view", visual: "picture and character view", audio: "audio view" };
 
 export function merge(o: {
   views: { source: Source; notes: ViewNote[] }[];
@@ -44,9 +44,14 @@ export function merge(o: {
     const out: Cluster[] = [];
     for (const c of list) {
       const cat = KIND_TO_CATEGORY[c.kind];
-      const hit = out.find((k) => (KIND_TO_CATEGORY[k.rep.kind] === cat && (Math.abs(k.rep.t - c.t) <= 2 || (SAME_SHOT && shotOf(k.rep.t) === shotOf(c.t))))
+      // A note on the words of a line is its own problem even when another pass has a story note at the same
+      // moment. Merged by time alone, 64 of the dialogue pass's 90 notes on the 12 example cuts disappeared into
+      // such notes and 3 of its 5 new matches went with them. It joins another pass's note only when both say
+      // the same thing.
+      const apart = (k: Cluster) => (c.source === "dialogue") !== k.members.every((m) => m.source === "dialogue");
+      const hit = out.find((k) => (!apart(k) && KIND_TO_CATEGORY[k.rep.kind] === cat && (Math.abs(k.rep.t - c.t) <= 2 || (SAME_SHOT && shotOf(k.rep.t) === shotOf(c.t))))
         // the same problem filed under two categories: within 1 s and sharing most of its content words
-        || (Math.abs(k.rep.t - c.t) <= 1 && overlap(k.rep.text, c.text) >= 0.35));
+        || (Math.abs(k.rep.t - c.t) <= (apart(k) ? 2 : 1) && overlap(k.rep.text, c.text) >= 0.35));
       if (!hit) { out.push({ rep: c, sources: new Set([c.source]), severity: c.severity, members: [c] }); continue; }
       hit.members.push(c);
       hit.sources.add(c.source);
@@ -63,7 +68,7 @@ export function merge(o: {
     let t = k.rep.t;
     // Model views put notes at the shot start; strategists note the moment they notice, a median 1.7 s later.
     // Move into the shot by at most 1.5 s and never past its middle. Measured and slowed-view times are exact.
-    if (!["detector", "slowed", "voice", "visual"].includes(k.rep.source)) t = t + Math.min(SHAPE.clampMax, (nextCut(t) - t) / 2);
+    if (!["detector", "slowed", "voice", "dialogue", "visual"].includes(k.rep.source)) t = t + Math.min(SHAPE.clampMax, (nextCut(t) - t) / 2);
     const why = k.rep.source === "detector" ? k.rep.why! : k.sources.size > 1 ? `${k.sources.size} views agree` : LABEL[k.rep.source];
     const frames = k.rep.frames ?? (["character", "continuity"].includes(k.rep.kind) ? [Math.max(0, t - 0.6), t + 0.4] : [t]);
     return {

@@ -109,8 +109,8 @@ Rough cuts often have a problem on every second or third line. Note each one at 
 ${shotList(o.shots, o.from, o.to, o.duration)}${transcriptBlock(o.lines ?? [])}`;
 }
 
-// Experimental, off by default (REVIEW_VIEWS=...,dialogue): a pass on the words alone. The live passes find about
-// one in five of the strategists' notes on dialogue; this one reads the transcript against the picture, line by line.
+// A pass on the words alone: the other passes find about one in five of the strategists' notes on dialogue. This
+// one reads the transcript against the picture, line by line. It was written without reading those notes.
 export function dialogueTask(o: { from: number; to: number; duration: number; shots: number[]; lines?: Line[] }) {
   return `# Task
 You are reviewing ${span(o.from, o.to, o.duration)} for what is said only. Ignore how the lines sound, the acting, framing and editing; other reviewers cover them.

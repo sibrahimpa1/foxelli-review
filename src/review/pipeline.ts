@@ -83,6 +83,7 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
       const jobs: Promise<void>[] = [];
       const heartbeat = setInterval(() => emit({ type: "heartbeat" }), 8000);
       let audioDone: Promise<void> = Promise.resolve();
+      let heard = false; // the sound-only pass finished, so an empty transcript means nobody speaks
       if (audio) {
         jobs.push(audioDone = runView("audio", "audio", async () => {
           const out = await gw.json({
@@ -90,6 +91,7 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
             content: [{ type: "text", text: COMMON + "\n\nThis call has sound only, no picture." }, { type: "input_audio", input_audio: { data: (await dataUrl(audio, "audio/mpeg")).split(",")[1], format: "mp3" } }, { type: "text", text: audioTask({ duration: p.duration, silences: signals.silences }) }],
           });
           lines = out.lines;
+          heard = true;
           return out.notes;
         }));
       }
@@ -97,11 +99,12 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
         const label = chunks.length > 1 ? ` ${i + 1}/${chunks.length}` : "";
         const clip = clips[i];
         for (const mode of VIEWS) {
-          // the dialogue pass files its notes with the voice pass: both sit on a spoken line and are not moved into the shot
-          jobs.push(runView(`${mode}${label}`, mode === "shots2" ? "shots" : mode === "dialogue" ? "voice" : mode, async () => {
+          if (mode === "dialogue" && !audio) continue; // nothing is said
+          jobs.push(runView(`${mode}${label}`, mode === "shots2" ? "shots" : mode, async () => {
             const video: Part = { type: "video_url", video_url: { url: await dataUrl(await clip, "video/mp4") } };
             const withLines = TRANSCRIPT_CONTEXT || mode === "dialogue";
             if (withLines) await audioDone;
+            if (mode === "dialogue" && heard && !lines.length) return []; // nobody speaks in this episode
             const task = { watch: watchTask, shots: shotsTask, shots2: shotsTask, voice: voiceTask, visual: visualTask, dialogue: dialogueTask }[mode]({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots, lines: withLines ? lines : [] });
             const content: Part[] = [{ type: "text", text: COMMON + "\n\n" + guide }, video, { type: "text", text: task }];
             const base = { step: `${mode}${label}`, promptId: PROMPT_IDS[mode], cfg: STEPS[mode], mediaSeconds: c.end - c.start, content };

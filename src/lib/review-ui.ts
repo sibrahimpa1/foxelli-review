@@ -20,6 +20,7 @@ const PASS: Record<string, string> = {
   shots: "Shot by shot",
   shots2: "Shot by shot, second look",
   voice: "Voice and acting",
+  dialogue: "Dialogue",
   visual: "Picture check",
   audio: "Sound only",
   slowed: "Slow motion",
@@ -42,7 +43,7 @@ export function backing(n: Note): string | null {
 
 // "Start here": the notes most like what a strategist writes. On the 12 example cuts, story notes were the kind
 // most likely to match a strategist note in each of the four series (learned from the other three), so they come
-// first, critical ones before the rest. The first 15 per cut hold 21 of the 53 matches; a random 15 hold 11.
+// first, critical ones before the rest. The first 15 per cut hold 18 of the 57 matches; a random 15 hold 12.
 // Nothing leaves the review: this only says where to begin. Returned in the order of the video.
 const FIRST = ["Story", "Editing", "Continuity", "Visual defects", "Character consistency", "Performance", "Audio"];
 export function startHere<T extends Pick<Note, "category" | "severity" | "t">>(notes: T[], k = 15): T[] {

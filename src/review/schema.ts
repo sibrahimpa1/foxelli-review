@@ -104,7 +104,7 @@ export const AudioOutput = z.strictObject({ lines: z.array(AudioLine), notes: z.
 export type AudioLine = z.infer<typeof AudioLine>;
 
 // Where a note came from: a model view or a deterministic detector.
-export const SOURCES = ["watch", "shots", "voice", "visual", "audio", "slowed", "detector"] as const;
+export const SOURCES = ["watch", "shots", "voice", "dialogue", "visual", "audio", "slowed", "detector"] as const;
 export type Source = (typeof SOURCES)[number];
 
 // The final note, in the brief's format plus the evidence a strategist needs to check it.

@@ -16,13 +16,13 @@ Measured on the 12 example cuts with strategist notes (143 notes). A model judge
 | Strategist notes found as the same note | **38%** (95% CI 31–43) |
 | Found as the same or a related note | 79% |
 | Median timecode error | 0.55 s |
-| Cost and time per review | $0.97, 134 s |
+| Cost and time per review | $0.97, 134 s (the dialogue pass added since costs about $0.14 more) |
 | Synthetic defects found by measurement alone | freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s |
 | Typical, edge and adversarial cases | 33 of 33 pass |
 
-The cost of that recall is length: the measured run held about 92 notes per cut, where the strategists wrote 12. Three merge rules added after that run bring the list to 74 notes per cut and keep 52–53 of the 54 matches, counted on the same judge labels without a new judging: a measurement no pass confirms leaves the review (138 such notes, one of them a match), so does a change that only the character log reports (46 notes, no match), and a problem that repeats is one note that lists its later times.
+The cost of that recall is length: the measured run held about 92 notes per cut, where the strategists wrote 12. Four changes made after that run bring the list to 79 notes per cut and the matches to 57 of 143 (40%), counted on the same judge labels plus a judging of the new notes: a measurement no pass confirms leaves the review (138 such notes, one of them a match), so does a change that only the character log reports (46 notes, no match), a problem that repeats is one note that lists its later times, and a pass that reads only the dialogue was added (5 new matches for about 6 more notes per cut).
 
-How many of those notes are wrong: a model rater watched the video around 312 of the notes that match no strategist note. It rated 62% correct, 34% incorrect (the thing described is not there) and 4% true but minor. With matched and measured notes counted as true, about 30% of the list is incorrect (95% CI 23–36%). That is an upper estimate: the same rater also called 6 of 25 notes that a strategist confirmed wrong, mostly notes about how a line is delivered. So it is not used to filter the list, and no person has rated the notes yet. Three other ways of shortening the list were measured, and each lost found issues as fast as it removed notes, so the list stays long and the review screen carries it. [WRITEUP.md](WRITEUP.md) has the numbers.
+How many of those notes are wrong (measured on the list before the dialogue pass): a model rater watched the video around 312 of the notes that match no strategist note. It rated 62% correct, 34% incorrect (the thing described is not there) and 4% true but minor. With matched and measured notes counted as true, about 30% of the list is incorrect (95% CI 23–36%). That is an upper estimate: the same rater also called 6 of 25 notes that a strategist confirmed wrong, mostly notes about how a line is delivered. So it is not used to filter the list, and no person has rated the notes yet. Three other ways of shortening the list were measured, and each lost found issues as fast as it removed notes, so the list stays long and the review screen carries it. [WRITEUP.md](WRITEUP.md) has the numbers.
 
 The runs behind the table were each made with a guide that never saw that series' notes. Every review made in the live app stays on its Reviews page, with the video, until it is deleted.
 
@@ -36,10 +36,11 @@ flowchart LR
   F --> W[Viewer pass, per 55 s piece]
   F --> S[Shot by shot, twice per piece: a verdict for every shot]
   F --> V[Voice and acting, per piece]
+  F --> G[Dialogue: the transcript against the picture, per piece]
   F --> C[Shot log per piece, then one text step compares characters and continuity]
   F --> A[Sound only]
   F --> L[Quarter speed at sudden changes]
-  D & W & S & V & C & A & L --> M[Merge in code: cluster, cap critical, move each timecode into its shot]
+  D & W & S & V & G & C & A & L --> M[Merge in code: cluster, cap critical, move each timecode into its shot]
   M --> R[Notes, more findings, receipt]
 ```
 
@@ -47,7 +48,7 @@ This is a fixed workflow, not an agent. The steps are known in advance, run in p
 
 - **Measure:** one ffmpeg decode gives every cut, the loudness, silences, freezes, black frames and sudden changes inside a shot. Detectors turn these into exact findings at $0.
 - **Watch:** Gemini 4 Hydrogen sees the episode in 55 s pieces that overlap by 5 s. Timecodes are read from a bar burnt into the picture, not from the model's clock.
-- **Merge:** notes about the same moment become one note, critical notes are capped at 20%, a measurement or a character change that no other pass confirms stays under "more findings", and the same problem at several moments is one note that lists the later times ("Also at").
+- **Merge:** notes about the same moment become one note, critical notes are capped at 20%, a measurement or a character change that no other pass confirms stays under "more findings", a note on the words of a line stays a note of its own, and the same problem at several moments is one note that lists the later times ("Also at").
 
 ## Stack and model
 
@@ -175,7 +176,7 @@ What the cases caught before the fixes:
 
 ## Cost and speed
 
-- A review of a 1.5–3.5 min episode makes 13–23 model calls, costs about $0.97 and takes 134 s (median; slowest 146 s). Every review shows its own cost, time and one row per model call.
+- A review of a 1.5–3.5 min episode makes 15–27 model calls and costs about $1.11. The run measured before the dialogue pass took 134 s (median; slowest 146 s); that pass runs beside the others and its own time on production is not measured yet. Every review shows its own cost, time and one row per model call.
 - A file that was already reviewed returns its stored result at $0.
 - A cheaper setup is three environment variables away: `REVIEW_VIEWS=watch,shots REVIEW_REASONING=low REVIEW_LEDGER=off` runs two passes per piece at low reasoning. Measured on the same 12 cuts: 22% of the strategist notes (95% CI 16–29), 46 notes per cut, median timecode error 0.46 s, $0.23 and 43 s per review. That is a quarter of the cost and a third of the time for a bit more than half of the found issues.
 - The media step takes about 3 s on a laptop, and 34 s for a 165 s 1080p episode on one Vercel vCPU.
