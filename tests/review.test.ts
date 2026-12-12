@@ -47,7 +47,7 @@ test("detectors: volume jump at a cut, freeze, black frames, long shot; nothing 
   assert.equal(quiet.filter((x) => x.why.includes("LU")).length, 0);
 });
 
-test("merge: clusters across views, admits audio notes, keeps unconfirmed measurements out, clamps, caps", () => {
+test("merge: clusters across views, admits audio notes, keeps unconfirmed measurements and character-log changes out, clamps, caps", () => {
   const shots = [10, 20, 30, 40, 50];
   const r = merge({
     duration: 60, shots,
@@ -59,6 +59,7 @@ test("merge: clusters across views, admits audio notes, keeps unconfirmed measur
       { source: "watch", notes: [note(10, "character", "Her hair changes colour between shots."), note(25, "voice-audio", "Line is too quiet.")] },
       { source: "shots", notes: [note(11, "character", "Hair colour changes from blonde to brown."), note(40, "story-beat", "Ending does not land.", "critical")] },
       { source: "audio", notes: [note(25.5, "voice-audio", "Quiet line."), note(52, "voice-audio", "Robotic delivery.")] },
+      { source: "visual", notes: [note(45, "character", "His jacket turns from red to blue between shots.")] },
     ],
   });
   const hair = r.notes.find((n) => n.category === "Character consistency")!;
@@ -70,6 +71,7 @@ test("merge: clusters across views, admits audio notes, keeps unconfirmed measur
   assert.ok(r.notes.some((n) => n.text.startsWith("Robotic")), "an audio-view note on its own is kept");
   assert.ok(r.more.some((n) => n.why === "measured +12 LU at the cut") && !r.notes.some((n) => n.sources.join() === "detector"), "a measurement no view confirmed goes to more");
   assert.ok(r.more.some((n) => n.why === "measured 10 s shot"), "a measured long hold goes to more");
+  assert.ok(r.more.some((n) => n.text.startsWith("His jacket")) && !r.notes.some((n) => n.text.startsWith("His jacket")), "a change only the character log reported goes to more");
   assert.ok(r.notes.every((n) => n.text.split(" ").length <= 40));
   // ceiling and critical cap
   const cuts = Array.from({ length: 19 }, (_, i) => i * 1.5 + 0.75); // every note in its own shot

@@ -20,7 +20,9 @@ Measured on the 12 example cuts with strategist notes (143 notes). A model judge
 | Synthetic defects found by measurement alone | freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s |
 | Typical, edge and adversarial cases | 33 of 33 pass |
 
-The cost of that recall is length: the measured run held about 92 notes per cut, where the strategists wrote 12. Two merge rules added after that run bring the list to 77 notes per cut and keep 52–53 of the 54 matches, counted on the same judge labels without a new judging: a measurement no pass confirms leaves the review (138 such notes, one of them a match), and a problem that repeats is one note that lists its later times. Three other ways of shortening the list were measured, and each lost found issues as fast as it removed notes, so the list stays long and the review screen carries it. [WRITEUP.md](WRITEUP.md) has the numbers.
+The cost of that recall is length: the measured run held about 92 notes per cut, where the strategists wrote 12. Three merge rules added after that run bring the list to 74 notes per cut and keep 52–53 of the 54 matches, counted on the same judge labels without a new judging: a measurement no pass confirms leaves the review (138 such notes, one of them a match), so does a change that only the character log reports (46 notes, no match), and a problem that repeats is one note that lists its later times.
+
+How many of those notes are wrong: a model rater watched the video around 312 of the notes that match no strategist note. It rated 62% correct, 34% incorrect (the thing described is not there) and 4% true but minor. With matched and measured notes counted as true, about 30% of the list is incorrect (95% CI 23–36%). That is an upper estimate: the same rater also called 6 of 25 notes that a strategist confirmed wrong, mostly notes about how a line is delivered. So it is not used to filter the list, and no person has rated the notes yet. Three other ways of shortening the list were measured, and each lost found issues as fast as it removed notes, so the list stays long and the review screen carries it. [WRITEUP.md](WRITEUP.md) has the numbers.
 
 The runs behind the table were each made with a guide that never saw that series' notes. Every review made in the live app stays on its Reviews page, with the video, until it is deleted.
 
@@ -45,7 +47,7 @@ This is a fixed workflow, not an agent. The steps are known in advance, run in p
 
 - **Measure:** one ffmpeg decode gives every cut, the loudness, silences, freezes, black frames and sudden changes inside a shot. Detectors turn these into exact findings at $0.
 - **Watch:** Gemini 4 Hydrogen sees the episode in 55 s pieces that overlap by 5 s. Timecodes are read from a bar burnt into the picture, not from the model's clock.
-- **Merge:** notes about the same moment become one note, critical notes are capped at 20%, a measurement that no pass mentions stays under "more findings", and the same problem at several moments is one note that lists the later times ("Also at").
+- **Merge:** notes about the same moment become one note, critical notes are capped at 20%, a measurement or a character change that no other pass confirms stays under "more findings", and the same problem at several moments is one note that lists the later times ("Also at").
 
 ## Stack and model
 
@@ -151,6 +153,7 @@ The last three need the example episodes in `../data`, and the scoring needs the
 node scripts/evals/v3adapter.ts --run <name> --in .cache/v3/runs/<name>
 node scripts/eval.ts --run <name> --repeats 3 --shuffle --budget 9   # Sonnet judge, three shuffled repeats
 node scripts/evals/brief.ts --run <name>                             # recall, timecode error, cost; no model calls
+node scripts/evals/accuracy.ts --run <name> --budget 2               # are the unmatched notes true? a model rater on short clips
 ```
 
 `node scripts/evals/ablation.ts` collects every scored run into `evals/ablation.json`, which the "How it works" page reads.
@@ -180,7 +183,7 @@ What the cases caught before the fixes:
 ## Known limits
 
 - The setup was tuned on the same 12 cuts it is scored on, so 38% is optimistic by an unknown margin.
-- The share of AI notes that are not real problems is not measured yet for the live setup. A judge put it at 19% for an earlier pipeline.
+- Up to about 30% of the notes describe something a model rater could not find in the video (95% CI 23–36%; counts in `evals/accuracy.json`). The rater is wrong itself on about a quarter of the notes a strategist confirmed, so the real share is lower. Notes from the voice pass alone (51% rated incorrect) and lip-sync claims (54%) are the weakest; they stay because the voice pass alone also finds 7 of the 54 matches. No person has rated the notes yet.
 - Weakest areas: character look (0 of 6 strategist notes found), framing (0 of 7) and dialogue (18%).
 - A volume jump inside a shot is flagged from 15 LU, which misses a 10 dB jump on the benchmark. At 12 LU the detector fired 1.4 times a minute on real cuts, with one real hit.
 - There is no queue: how many reviews run at once is limited by the function plan. There are no accounts and no note editing.

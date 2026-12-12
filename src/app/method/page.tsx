@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ablation from "../../../evals/ablation.json";
+import accuracy from "../../../evals/accuracy.json";
 import bench from "../../../evals/results/bench-detectors.json";
 import cases from "../../../evals/results/cases-detectors.json";
 import { LIMITS, SHAPE, STEPS } from "@/review/config";
@@ -110,7 +111,8 @@ export default function Method() {
         {live && (
           <div className="prose">
             <p>The live setup finds {pc(live.recall.all.point)} of the strategists&apos; notes, and {pc(LIVE.related)} when a note about the same moment and the same kind of problem also counts. It is strongest on {LIVE.strong}, and weakest on {LIVE.weak}. The last row is for comparison only: the brief allows the video alone.</p>
-            <p>The price is a long list: about {Math.round(live.aiNotes.all / cuts)} notes per cut, where a strategist writes 12. About 9 in 10 of them match no strategist note. Some of those are real problems the strategist did not write down and some are wrong; how many of each has not been measured for the live setup. Since that run, measurements no pass confirmed are left out of the review and repeated problems are folded into one note: on the same judge results that is about 77 notes per cut, with 52 to 53 of the 54 matches kept.</p>
+            <p>The price is a long list: about {Math.round(live.aiNotes.all / cuts)} notes per cut, where a strategist writes 12. About 9 in 10 of them match no strategist note. Since that run, measurements and character changes that no pass confirmed are left out of the review and repeated problems are folded into one note: on the same judge results that is about {Math.round(accuracy.notes / accuracy.cuts)} notes per cut, with 52 to 53 of the 54 matches kept.</p>
+            <p>Some of the notes that match no strategist note are real problems the strategist did not write down, and some are wrong. To count them, a model watched the video around {accuracy.sampled} of those notes and rated each claim: {pc(accuracy.verdicts.correct / accuracy.ofDecided.decided)} correct, {pc(accuracy.ofDecided.incorrect)} incorrect (the thing described is not there) and {pc(accuracy.verdicts.minor / accuracy.ofDecided.decided)} true but minor. With the matched and the measured notes counted as true, about {pc(accuracy.wholeList.incorrect)} of the whole list is incorrect (95% CI {pc(accuracy.wholeList.incorrectCI[0])} to {pc(accuracy.wholeList.incorrectCI[1])}). Notes about voices and lip-sync are wrong most often, about half the time. That is an upper estimate: the same rater also called {accuracy.control.wrong} of {accuracy.control.decided} notes that a strategist had confirmed wrong, so it is not used to filter the list. No person has rated the notes yet.</p>
             <p>Three ways to shorten the list were tried: a second model checking every note, rules against weak notes, and a limit on notes per second. Each lost found problems as fast as it lost notes. So the list stays whole, and the review screen groups it by shot, follows the video and can show the critical notes alone.</p>
             <p>These figures are on the optimistic side, because the setup was tuned on the same {cuts} cuts it is scored on.</p>
           </div>

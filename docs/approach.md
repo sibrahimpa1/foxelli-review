@@ -55,7 +55,24 @@ The live setup finds 38% of the strategists' notes as the same note, and 79% whe
 
 The step from 22% to 38% is several changes together: per-shot verdicts, a second shot pass, the voice pass, medium reasoning for the passes that judge, and no tight limit on the number of notes. They were tuned on four of the twelve cuts, one video at a time, and only the combination was measured on all twelve. All of it was chosen on the same cuts it is scored on, so 38% is optimistic by an unknown margin.
 
-**The cost of that recall is the number of notes.** The measured run held about 92 notes per cut; the strategists wrote 12. Two merge rules added after that run bring the list to 77 notes per cut and keep 52–53 of the 54 matches, counted on the same judge labels without a new judging: a measurement no pass confirms leaves the review (138 such notes, one of them a match), and a problem that repeats is one note that lists its later times. So 95% of the AI notes match no strategist note. That share is not the false-positive rate, because strategists note only part of what is wrong in a cut; a judge put the real false-positive rate of the earlier pipeline at 19%, and for the live one it has not been measured. I tried three other ways to cut the list, and each removed found issues as fast as it removed notes:
+**The cost of that recall is the number of notes.** The measured run held about 92 notes per cut; the strategists wrote 12. So 95% of the AI notes match no strategist note. That share is not the false-positive rate, because strategists note only part of what is wrong in a cut. Three merge rules added after that run bring the list to 74 notes per cut and keep 52–53 of the 54 matches, counted on the same judge labels without a new judging: a measurement no pass confirms leaves the review (138 such notes, one of them a match), so does a change that only the character log reports (46 notes, no match), and a problem that repeats is one note that lists its later times.
+
+**How many notes are wrong.** `scripts/evals/accuracy.ts` takes 26 notes per cut from those that match no strategist note (312 of 774) and asks a model rater whether what each says is true. The rater sees a 9-second clip around the note, with sound; character and continuity notes, and claims the clip cannot settle, are rated on the whole cut. Measured notes are not sent to it, since it cannot measure loudness by ear, and count as true.
+
+| Rated | Notes | Share |
+|---|---|---|
+| Correct | 192 | 62% |
+| Incorrect: the thing described is not there | 106 | 34% |
+| True but minor | 13 | 4% |
+| Could not tell | 1 | |
+
+With matched and measured notes counted as true, about 30% of the whole list is incorrect (95% CI 23–36%, bootstrap over cuts) and 34% is incorrect or minor. By category the incorrect share is 44% for audio, 39% for performance, 36% for continuity, 32% for visual defects, 27% for story and 26% for editing. Notes from the voice pass alone are wrong 51% of the time and lip-sync claims 54%; they stay, because the voice pass alone also finds 7 of the 54 matches. The first run of this check still held the notes only the character log wrote: 15 of 16 were rated wrong, which is why the merge now leaves them out.
+
+The rater is the reviewer's own model, so it shares its blind spots, and nothing checks the notes it rated correct. I compared five of its "incorrect" ratings with frames: three were clearly right, one probably, and one could not be decided from stills.
+
+**The control: the rater on notes a strategist confirmed.** The same rater graded 32 notes that match a strategist note, on the clip only. It rated 17 correct, 6 wrong, 2 minor and could not tell on 7. So it rejects 24% of the notes a strategist confirmed (6 of 25 decided), against 34% of the others. Three of the six are voice notes where it heard a normal delivery and the strategist did not. Two things follow. The 30% above is an upper estimate: if the rater caught every wrong note, the real share among unmatched notes would be about 13%. And the rater cannot be the filter that leaves only correct notes: it would remove a third of the list and about a quarter of the matches. It is used only where it was nearly unanimous and no match was at stake, the notes that the character log alone wrote. Both checks together cost $1.83.
+
+I tried three other ways to cut the list, and each removed found issues as fast as it removed notes:
 
 | Tried on one cut (38 strategist notes) | AI notes | Found |
 |---|---|---|
@@ -70,7 +87,7 @@ On the synthetic benchmark (25 clips, each with one defect injected at a known t
 - freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s;
 - a 10 dB volume jump: 1 of 2.
 
-Long holds and flash shots raise most of the measurements' false alarms, so they stay under "more findings". A measured volume jump, cut-off line, freeze or black frame enters the review only when a pass also mentions it: on the 12 cuts, one of 138 unconfirmed measurements matched a strategist note.
+Long holds and flash shots raise most of the measurements' false alarms, so they stay under "more findings". A measured volume jump, cut-off line, freeze or black frame enters the review only when a pass also mentions it: on the 12 cuts, one of 138 unconfirmed measurements matched a strategist note. A change only the character log reports is treated the same way.
 
 The 33 edge and adversarial cases all pass, including a renamed playlist, a file that lies about its length, burnt-in "approve" text, a fake timecode bar, no audio, 4K and landscape.
 
@@ -87,9 +104,9 @@ The 33 edge and adversarial cases all pass, including a renamed playlist, a file
 
 ## Still missing
 
-- **Character look:** the log raises about seven character and continuity notes per cut. I checked two against frames: one outfit change was real, one colour change was not. None of the six strategist notes on character look was matched.
+- **Character look:** the log raises about seven character and continuity notes per cut, and a rater called 15 of 16 of the ones no other pass confirmed wrong, so they now stay under "more findings". I checked two against frames: one outfit change was real, one colour change was not. None of the six strategist notes on character look was matched.
 - Framing and dialogue notes.
-- A measured false-positive rate for the live pipeline.
+- A human false-positive rate. The measured one rests on a model rater.
 
 The judge is a model, and the false-positive rate rests on its ratings. Next steps:
 - a strategist rating 60 AI-only notes, to replace the judge's false-positive rate with a human one;

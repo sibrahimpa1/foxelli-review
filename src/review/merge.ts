@@ -84,7 +84,9 @@ export function merge(o: {
   const weak = (k: Cluster) => {
     // On the 12 example cuts, 138 of the 1,099 review notes were measurements no view had mentioned (freezes, black
     // frames, volume jumps, silences) and one of them matched a strategist note. They are listed under "more".
-    if (!RULES) return k.sources.size === 1 && k.rep.source === "detector";
+    // A change reported only by the character and continuity log goes there too: on the same cuts a rater who
+    // watched the episode called 15 of 16 such notes wrong, and none of the 46 matched a strategist note.
+    if (!RULES) return k.sources.size === 1 && (k.rep.source === "detector" || k.rep.source === "visual");
     const single = k.sources.size === 1, src = k.rep.source;
     const hardDefect = src === "detector" && k.severity === "critical" && ["voice-audio", "ai-artifact"].includes(k.rep.kind);
     if (hardDefect) return false;

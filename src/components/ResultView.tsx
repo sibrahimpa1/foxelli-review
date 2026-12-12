@@ -250,7 +250,7 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
             {result.more.length > 0 && (
               <details className="rv-more">
                 <summary>{count(result.more.length, "more finding")}, not part of the review</summary>
-                <p className="small muted">Measurements no pass confirmed and lower-confidence notes. They are left out of the review and the export.</p>
+                <p className="small muted">Measurements and character changes no pass confirmed, and lower-confidence notes. They are left out of the review and the export.</p>
                 <ol className="rv-list">{result.more.map((n) => <NoteRow key={n.id} n={n} active={active === n.id} evidence={picked === n.id ? playable : null} onPick={pick} />)}</ol>
               </details>
             )}
