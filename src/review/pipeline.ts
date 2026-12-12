@@ -11,7 +11,7 @@ import { detect } from "./detectors.ts";
 import { Gateway, type CallCache, type Part } from "./gateway.ts";
 import { chunkPlan, cutChunk, dataUrl, prepare, probe, slowedClip } from "./media.ts";
 import { merge, oneSentence, plain } from "./merge.ts";
-import { audioTask, combineTask, COMMON, compareTask, gapTask, ledgerTask, guideBlock, PROMPT_IDS, shotsTask, slowedTask, verifyTask, visualTask, voiceTask, watchTask } from "./prompts.ts";
+import { audioTask, combineTask, COMMON, compareTask, dialogueTask, gapTask, ledgerTask, guideBlock, PROMPT_IDS, shotsTask, slowedTask, verifyTask, visualTask, voiceTask, watchTask } from "./prompts.ts";
 import { AudioOutput, CombineOutput, LedgerOutput, ShotsOutput, VerifyOutput, ViewOutput, type AudioLine, type Progress, type ReviewResult, type Source, type ViewNote, type ViewStatus } from "./schema.ts";
 import { LIVE_GUIDE } from "./guides.ts";
 
@@ -97,10 +97,12 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
         const label = chunks.length > 1 ? ` ${i + 1}/${chunks.length}` : "";
         const clip = clips[i];
         for (const mode of VIEWS) {
-          jobs.push(runView(`${mode}${label}`, mode === "shots2" ? "shots" : mode, async () => {
+          // the dialogue pass files its notes with the voice pass: both sit on a spoken line and are not moved into the shot
+          jobs.push(runView(`${mode}${label}`, mode === "shots2" ? "shots" : mode === "dialogue" ? "voice" : mode, async () => {
             const video: Part = { type: "video_url", video_url: { url: await dataUrl(await clip, "video/mp4") } };
-            if (TRANSCRIPT_CONTEXT) await audioDone;
-            const task = { watch: watchTask, shots: shotsTask, shots2: shotsTask, voice: voiceTask, visual: visualTask }[mode]({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots, lines: TRANSCRIPT_CONTEXT ? lines : [] });
+            const withLines = TRANSCRIPT_CONTEXT || mode === "dialogue";
+            if (withLines) await audioDone;
+            const task = { watch: watchTask, shots: shotsTask, shots2: shotsTask, voice: voiceTask, visual: visualTask, dialogue: dialogueTask }[mode]({ from: c.start, to: c.end, duration: p.duration, shots: signals.shots, lines: withLines ? lines : [] });
             const content: Part[] = [{ type: "text", text: COMMON + "\n\n" + guide }, video, { type: "text", text: task }];
             const base = { step: `${mode}${label}`, promptId: PROMPT_IDS[mode], cfg: STEPS[mode], mediaSeconds: c.end - c.start, content };
             const notes = mode === "shots" || mode === "shots2"

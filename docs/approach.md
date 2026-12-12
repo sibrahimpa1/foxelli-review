@@ -83,6 +83,8 @@ I tried three other ways to cut the list, and each removed found issues as fast 
 
 The brief weighs issues found at 40% and false positives at 25%, so the live setup keeps the notes. The interface carries the length instead: notes are grouped by shot, critical notes can be shown alone, and the list follows the video.
 
+**Where to begin.** The list cannot be cut, but it can say where to start. Which kind of note a strategist is most likely to have written was learned on three series and tried on the fourth, for each series in turn: story and clarity notes came first every time. "Start here" lists 15 notes per cut, story first and critical before the rest. On the 12 cuts those 15 hold 21 of the 53 matches, where 15 picked at random hold 11. They are 14% of the strategists' notes, below the baseline, so they are a shortlist on top of the full review and not a replacement for it. The number of passes that agree on a note, its severity alone and its source gave no such order.
+
 On the synthetic benchmark (25 clips, each with one defect injected at a known time), the measurements alone found:
 - freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s;
 - a 10 dB volume jump: 1 of 2.
@@ -105,7 +107,7 @@ The 33 edge and adversarial cases all pass, including a renamed playlist, a file
 ## Still missing
 
 - **Character look:** the log raises about seven character and continuity notes per cut, and a rater called 15 of 16 of the ones no other pass confirmed wrong, so they now stay under "more findings". I checked two against frames: one outfit change was real, one colour change was not. None of the six strategist notes on character look was matched.
-- Framing and dialogue notes.
+- Framing and dialogue notes. A pass that reads only the words (the transcript against the picture, `REVIEW_VIEWS=watch,shots,shots2,voice,dialogue`) exists but is off: it was tried on one cut, the one with the most strategist notes on dialogue. It wrote 7 notes for $0.18; three matched a strategist note and three more were about the same moment, but only one of the matches was new (8 of 24 found instead of 7). One cut is too little to turn it on.
 - A human false-positive rate. The measured one rests on a model rater.
 
 The judge is a model, and the false-positive rate rests on its ratings. Next steps:

@@ -40,10 +40,22 @@ export function backing(n: Note): string | null {
   return passes > 1 ? `${passes} passes agree` : null;
 }
 
+// "Start here": the notes most like what a strategist writes. On the 12 example cuts, story notes were the kind
+// most likely to match a strategist note in each of the four series (learned from the other three), so they come
+// first, critical ones before the rest. The first 15 per cut hold 21 of the 53 matches; a random 15 hold 11.
+// Nothing leaves the review: this only says where to begin. Returned in the order of the video.
+const FIRST = ["Story", "Editing", "Continuity", "Visual defects", "Character consistency", "Performance", "Audio"];
+export function startHere<T extends Pick<Note, "category" | "severity" | "t">>(notes: T[], k = 15): T[] {
+  if (notes.length < k + 5) return []; // a short list needs no shortlist
+  const rank = (n: T) => { const i = FIRST.indexOf(n.category); return (i < 0 ? FIRST.length : i) * 2 + (n.severity === "critical" ? 0 : 1); };
+  return [...notes].sort((a, b) => rank(a) - rank(b) || a.t - b.t).slice(0, k).sort((a, b) => a.t - b.t);
+}
+
 // Spreadsheet-safe CSV: a cell starting with = + - @ is prefixed so it cannot run as a formula.
 export function toCsv(notes: Note[]) {
   const cell = (s: string) => { const v = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; return `"${v.replace(/"/g, '""')}"`; };
-  return ["timecode,category,severity,description,also_at", ...notes.map((n) => [n.timecode, n.category, n.severity, n.text, (n.also ?? []).map((a) => a.timecode).join(" ")].map(cell).join(","))].join("\n");
+  const first = new Set(startHere(notes));
+  return ["timecode,category,severity,description,also_at,start_here", ...notes.map((n) => [n.timecode, n.category, n.severity, n.text, (n.also ?? []).map((a) => a.timecode).join(" "), first.has(n) ? "yes" : ""].map(cell).join(","))].join("\n");
 }
 export function download(name: string, body: string, type: string) {
   const a = document.createElement("a");

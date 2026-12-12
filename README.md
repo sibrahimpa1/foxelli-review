@@ -104,7 +104,7 @@ Each idea was run on the example cuts and kept only if the numbers improved. The
 | Page | What it does |
 |---|---|
 | New review | Drop a file (MP4, MOV, MKV or WebM, up to 400 MB and 6 minutes). Progress shows four steps: upload, measure, watch, write up |
-| A review | Player on the left, notes on the right, grouped by shot with a thumbnail. The list follows the video. Filters for critical notes and for each category. A timeline shows shots, loudness, silences and every note. Export as CSV or JSON |
+| A review | Player on the left, notes on the right, grouped by shot with a thumbnail. "Start here" at the top lists the 15 notes most like a strategist's, each a link to its note. The list follows the video. Filters for critical notes and for each category. A timeline shows shots, loudness, silences and every note. Export as CSV or JSON |
 | Reviews | Every reviewed episode stays here with a playback copy, so nothing has to be run twice. A review can be deleted |
 | How it works | The pipeline step by step, the eval tables, the benchmark and the case results |
 
@@ -116,7 +116,7 @@ Keys on a review: `N` and `P` for the next and previous note, `Space` to play, `
 pnpm install                 # Node 26, pnpm 12; also downloads the ffmpeg binaries
 cp .env.example .env.local   # set OPENROUTER_API_KEY, SITE_PASSWORD_HASH and SESSION_SECRET
 pnpm dev                     # http://localhost:3000; files stay on disk under .cache/v3
-pnpm check                   # lint, types and 11 tests; needs no key and no footage
+pnpm check                   # lint, types and 12 tests; needs no key and no footage
 ```
 
 `node scripts/set-password.ts` prints a `SITE_PASSWORD_HASH` for a password you choose. On Vercel, link a private Blob store and the app uses it instead of the disk. The live app is a Vercel project connected to this repository: a push to `main` deploys it.

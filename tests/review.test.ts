@@ -8,10 +8,11 @@ import { fakeOpenRouter, longVideo, testVideo, TMP } from "./helpers.ts";
 import { parseSignals, probe, ReviewRefused } from "../src/review/media.ts";
 import { detect } from "../src/review/detectors.ts";
 import { merge, oneSentence } from "../src/review/merge.ts";
+import { startHere, toCsv } from "../src/lib/review-ui.ts";
 import { BudgetError, Gateway } from "../src/review/gateway.ts";
 import { LIMITS, SHAPE, STEPS } from "../src/review/config.ts";
 import { reviewEpisode } from "../src/review/pipeline.ts";
-import { ViewOutput, type Signals, type ViewNote } from "../src/review/schema.ts";
+import { ViewOutput, type Note, type Signals, type ViewNote } from "../src/review/schema.ts";
 import { statSync } from "node:fs";
 
 const sig = (o: Partial<Signals> = {}): Signals => ({ duration: 60, shots: [5, 10, 15], loudness: [], silences: [], freezes: [], blacks: [], glitchWindows: [], ...o });
@@ -202,6 +203,19 @@ test("merge: the same problem at several moments is one note that lists the late
   assert.equal(r.notes.filter((n) => n.category === "Continuity").length, 1, "the same prop error folds");
   assert.equal(r.notes.filter((n) => n.category === "Editing").length, 2, "different problems in one category stay apart");
   assert.equal(r.notes.length, 5);
+});
+
+test("start here: story notes first, critical before the rest, in video order; a short list has no shortlist", () => {
+  const mk = (t: number, category: Note["category"], severity: "critical" | "minor" = "minor") => ({ t, category, severity, timecode: `0:${t}`, text: `note ${t}`, also: undefined });
+  assert.deepEqual(startHere(Array.from({ length: 19 }, (_, i) => mk(i, "Story"))), []);
+  const notes = [...Array.from({ length: 20 }, (_, i) => mk(i, "Audio")), ...Array.from({ length: 12 }, (_, i) => mk(20 + i, "Story")), mk(40, "Editing", "critical"), mk(41, "Editing"), mk(42, "Editing"), mk(43, "Story", "critical")];
+  const first = startHere(notes);
+  assert.equal(first.length, 15);
+  assert.equal(first.filter((n) => n.category === "Story").length, 13, "every story note is in");
+  assert.deepEqual(first.filter((n) => n.category === "Editing").map((n) => n.t), [40, 41], "then editing, the critical one first");
+  assert.deepEqual(first.map((n) => n.t), [...first.map((n) => n.t)].sort((a, b) => a - b), "listed in video order");
+  const rows = toCsv(notes as never).split("\n");
+  assert.ok(rows[0].endsWith("start_here") && rows.filter((r) => r.endsWith('"yes"')).length === 15);
 });
 
 test("end to end: a failing model degrades to a partial result instead of throwing", async () => {

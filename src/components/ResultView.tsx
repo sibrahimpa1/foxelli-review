@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Note, ReviewResult } from "@/review/schema";
-import { backing, CATS, clock, count, download, money, passLabel, secs, tc, toCsv, when } from "@/lib/review-ui";
+import { backing, CATS, clock, count, download, money, passLabel, secs, startHere, tc, toCsv, when } from "@/lib/review-ui";
 
 type Shot = { n: number; start: number; end: number };
 
@@ -51,6 +51,7 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
     return [...by].sort((a, b) => a[0] - b[0]).map(([i, list]) => ({ shot: shots[i], notes: list }));
   }, [notes, shots, shotAt]);
   const crit = result.notes.filter((n) => n.severity === "critical").length;
+  const start = useMemo(() => startHere(result.notes), [result.notes]);
   const thumbs = useShotThumbs(playable, useMemo(() => [...new Set(result.notes.map((n) => shotAt(n.t)))].map((i) => shots[i]), [result.notes, shots, shotAt]));
 
   useEffect(() => { document.title = `${name} · Cut review`; if (fresh) title.current?.focus(); }, [name, fresh]);
@@ -151,6 +152,12 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
     seekTo(at - 1, true); // a strategist needs the lead-in to see a cut or a jump
   }, [seekTo]);
 
+  // from the "Start here" shortlist: play the moment and bring the full note into view
+  const jump = useCallback((n: Note) => {
+    pick(n);
+    if (!follow || reducedMotion()) document.getElementById(n.id)?.scrollIntoView({ block: stacked() ? "start" : "center" });
+  }, [pick, follow]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
@@ -183,7 +190,7 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
         </div>
         <div className="rv-actions">
           <button className="btn btn--quiet" onClick={() => download(`${exportName}.csv`, toCsv(result.notes), "text/csv")}>Export CSV</button>
-          <button className="btn btn--quiet" onClick={() => download(`${exportName}.json`, JSON.stringify(result.notes.map(({ timecode, category, severity, text, also }) => ({ timecode, category, severity, description: text, ...(also?.length ? { alsoAt: also.map((a) => a.timecode) } : {}) })), null, 2), "application/json")}>Export JSON</button>
+          <button className="btn btn--quiet" onClick={() => download(`${exportName}.json`, JSON.stringify(result.notes.map((n) => ({ timecode: n.timecode, category: n.category, severity: n.severity, description: n.text, ...(n.also?.length ? { alsoAt: n.also.map((a) => a.timecode) } : {}), ...(start.includes(n) ? { startHere: true } : {}) })), null, 2), "application/json")}>Export JSON</button>
           <DeleteReview id={result.id} name={name} />
           <Link className="btn" href="/">Review another</Link>
         </div>
@@ -228,6 +235,20 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
             </div>
           </div>
           <div className="rv-scroll" ref={scroller}>
+            {start.length > 0 && !cat && !critOnly && (
+              <section className="rv-start" aria-labelledby="rv-start-h">
+                <h2 id="rv-start-h">Start here</h2>
+                <p className="small muted">The {start.length} notes most likely to match what a strategist would write: story and clarity first, critical ones before the rest. All {result.notes.length} notes follow, in the order of the video.</p>
+                <ol className="rv-list">
+                  {start.map((n) => (
+                    <li key={n.id} className="rv-start-row">
+                      <button className="rv-at" onClick={() => jump(n)} aria-label={`Play from ${n.timecode} and show the note`}>{n.timecode}</button>
+                      <p className="rv-text">{n.severity === "critical" && <span className="rv-crit">Critical</span>} {n.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
             {groups.map((g) => (
               <section key={g.shot.n} className="rv-shot" data-now={shotNow === g.shot.n - 1} aria-label={`Shot ${g.shot.n}`}>
                 <button className="rv-shot-rail" onClick={() => seekTo(g.shot.start, true)} aria-label={`Play shot ${g.shot.n} from ${tc(g.shot.start)}`}>

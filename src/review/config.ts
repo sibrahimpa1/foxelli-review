@@ -17,7 +17,7 @@ export const TRANSCRIPT_CONTEXT = str<string>("REVIEW_TRANSCRIPT", "off") === "o
 
 // Which picture views run on every piece. voice and visual are specialists: one job each, so the general views'
 // weakest categories (voice, acting, AI glitches, character drift) get a pass of their own.
-export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots,shots2,voice").split(",").filter(Boolean) as ("watch" | "shots" | "shots2" | "voice" | "visual")[];
+export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots,shots2,voice").split(",").filter(Boolean) as ("watch" | "shots" | "shots2" | "voice" | "visual" | "dialogue")[];
 
 // Second round, per piece: "gap" sees the notes already written and looks only for what they miss; "verify" gives
 // every kept note a real/not-real verdict ("report" records it, "filter" moves rejected notes to "more").
@@ -27,7 +27,7 @@ export const VERIFY = str<string>("REVIEW_VERIFY", "off") as "off" | "report" | 
 export const COMBINE = str<string>("REVIEW_COMBINE", "off") === "on";
 export const LEDGER = str<string>("REVIEW_LEDGER", "on") === "on";
 
-export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "gap" | "verify" | "ledger" | "compare" | "combine" | "audio" | "slowed", StepConfig> = {
+export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "dialogue" | "gap" | "verify" | "ledger" | "compare" | "combine" | "audio" | "slowed", StepConfig> = {
   watch: {
     model: VIDEO_MODEL, temperature: 0.3, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,
     why: "Hydrogen: same recall as Neon on our cuts (18.2% vs 19.6%, inside judge noise) at half the price. Low reasoning: about 60% of a pass's cost was hidden reasoning.",
@@ -63,6 +63,10 @@ export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "
   voice: {
     model: VIDEO_MODEL, temperature: 0.3, maxTokens: 5000, reasoning: REASONING, timeoutMs: 150_000,
     why: "Specialist: delivery, emotion, pauses and lip sync only. The general views found 6% of strategist voice and acting notes.",
+  },
+  dialogue: {
+    model: VIDEO_MODEL, temperature: 0.3, maxTokens: 8000, reasoning: REASONING, timeoutMs: 150_000,
+    why: "Experimental, off by default. Specialist: the words only, read from the transcript against the picture.",
   },
   visual: {
     model: VIDEO_MODEL, temperature: 0.3, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,

@@ -3,7 +3,7 @@
 // prefix), then the media, then the per-call task with times and the shot list.
 import { KINDS, KIND_HELP, tc } from "./schema.ts";
 
-export const PROMPT_IDS = { combine: "combine.v1", ledger: "ledger.v1", compare: "compare.v1", gap: "gap.v3", verify: "verify.v3", watch: "watch.v6", shots: "shots.v8", shots2: "shots.v8", voice: "voice.v3", visual: "visual.v3", audio: "audio.v6", slowed: "slowed.v5" } as const;
+export const PROMPT_IDS = { combine: "combine.v1", ledger: "ledger.v1", compare: "compare.v1", gap: "gap.v3", verify: "verify.v3", watch: "watch.v6", shots: "shots.v8", shots2: "shots.v8", voice: "voice.v3", dialogue: "dialogue.v1", visual: "visual.v3", audio: "audio.v6", slowed: "slowed.v5" } as const;
 
 const kinds = KINDS.map((k) => `- ${k}: ${KIND_HELP[k]}`).join("\n");
 
@@ -104,6 +104,25 @@ For every spoken line, watch the face and listen, and ask what a strategist woul
 - sync: lips that do not move, move out of time, or keep moving after the line;
 - voice: a voice that does not fit the character or changes between lines, a line too quiet or too loud against the rest.
 Rough cuts often have a problem on every second or third line. Note each one at the moment of the line; kind is performance or voice-audio.
+
+# Detected shots in this part
+${shotList(o.shots, o.from, o.to, o.duration)}${transcriptBlock(o.lines ?? [])}`;
+}
+
+// Experimental, off by default (REVIEW_VIEWS=...,dialogue): a pass on the words alone. The live passes find about
+// one in five of the strategists' notes on dialogue; this one reads the transcript against the picture, line by line.
+export function dialogueTask(o: { from: number; to: number; duration: number; shots: number[]; lines?: Line[] }) {
+  return `# Task
+You are reviewing ${span(o.from, o.to, o.duration)} for what is said only. Ignore how the lines sound, the acting, framing and editing; other reviewers cover them.
+The dialogue of the whole episode is below, transcribed from the soundtrack. Go through this part line by line while you watch, and for each line ask what a strategist would ask the writer or editor to change:
+- an unclear line: the viewer cannot tell what or who it refers to, because the picture has not shown or named that thing, place or person;
+- a line that contradicts what we see, what was said earlier, or what the speaker can know at that point;
+- a line nobody would say in this moment: stiff, over-explaining, or repeating what we just saw or heard;
+- a missing line: a moment that needs a few words to make sense (a reaction, an answer, a name), or a question nobody answers;
+- a line to cut or move: it slows the scene, gives the turn away too early, or sits in the wrong place;
+- the last line of the episode, if it leaves nothing to come back for.
+Write each note at the time of the line and quote the line. When you can, put the new or changed line in the fix, in quotes. kind is dialogue, or clarity when the problem is that the viewer cannot follow.
+A few lines in an episode have such a problem, not every line. If the transcript differs from what you hear, trust what you hear.
 
 # Detected shots in this part
 ${shotList(o.shots, o.from, o.to, o.duration)}${transcriptBlock(o.lines ?? [])}`;
