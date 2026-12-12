@@ -8,7 +8,7 @@ import { fakeOpenRouter, longVideo, testVideo, TMP } from "./helpers.ts";
 import { parseSignals, probe, ReviewRefused } from "../src/review/media.ts";
 import { detect } from "../src/review/detectors.ts";
 import { merge, oneSentence } from "../src/review/merge.ts";
-import { startHere, toCsv } from "../src/lib/review-ui.ts";
+import { count, passCost, startHere, toCsv } from "../src/lib/review-ui.ts";
 import { BudgetError, Gateway } from "../src/review/gateway.ts";
 import { LIMITS, SHAPE, STEPS } from "../src/review/config.ts";
 import { reviewEpisode } from "../src/review/pipeline.ts";
@@ -210,6 +210,15 @@ test("merge: the same problem at several moments is one note that lists the late
   assert.equal(r.notes.filter((n) => n.category === "Continuity").length, 1, "the same prop error folds");
   assert.equal(r.notes.filter((n) => n.category === "Editing").length, 2, "different problems in one category stay apart");
   assert.equal(r.notes.length, 5);
+});
+
+test("receipt: a pass costs the sum of its own calls, and plurals are spelled", () => {
+  const trace = [{ step: "watch 1/2", costUsd: 0.2 }, { step: "ledger 1/2", costUsd: 0.1 }, { step: "compare", costUsd: 0.05 }, { step: "dialogue 1/2", costUsd: 0.07 }];
+  assert.equal(passCost(trace, "dialogue 1/2", 0.52), 0.07);
+  assert.ok(Math.abs(passCost(trace, "character and continuity", 0.62) - 0.15) < 1e-9);
+  assert.equal(passCost([], "audio", 0.03), 0.03, "an old review without a trace keeps its stored figure");
+  assert.equal(count(6, "pass"), "6 passes");
+  assert.equal(count(1, "pass"), "1 pass");
 });
 
 test("start here: story notes first, critical before the rest, in video order; a short list has no shortlist", () => {

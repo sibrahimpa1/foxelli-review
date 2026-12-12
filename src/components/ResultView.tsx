@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Note, ReviewResult } from "@/review/schema";
-import { backing, CATS, clock, count, download, money, passLabel, secs, startHere, tc, toCsv, when } from "@/lib/review-ui";
+import { backing, CATS, clock, count, download, money, passCost, passLabel, secs, startHere, tc, toCsv, when } from "@/lib/review-ui";
 
 type Shot = { n: number; start: number; end: number };
 
@@ -448,7 +448,7 @@ function Receipt({ result }: { result: ReviewResult }) {
           <thead><tr><th>Step</th><th className="num">Notes</th><th className="num">Time</th><th className="num">Cost</th></tr></thead>
           <tbody>
             <tr><td>Measured with ffmpeg: {count(result.counts.shots, "shot")}, {count(result.signals.silences.length, "silence")}, {count(result.counts.glitchWindows, "sudden change")}</td><td className="num">–</td><td className="num">–</td><td className="num">$0</td></tr>
-            {result.views.map((v) => <tr key={v.name}><td>{passLabel(v.name)}{!v.ok && <span className="rv-partial"> did not finish: {v.error}</span>}</td><td className="num">{v.notes}</td><td className="num">{secs(v.ms)}</td><td className="num">{money(v.costUsd)}</td></tr>)}
+            {result.views.map((v) => <tr key={v.name}><td>{passLabel(v.name)}{!v.ok && <span className="rv-partial"> did not finish: {v.error}</span>}</td><td className="num">{v.notes}</td><td className="num">{secs(v.ms)}</td><td className="num">{money(passCost(result.trace, v.name, v.costUsd))}</td></tr>)}
           </tbody>
           <tfoot><tr><td>Total: {count(result.trace.length, "model call")}, pipeline {result.version}</td><td className="num">{result.notes.length}</td><td className="num">{secs(result.ms)}</td><td className="num">{money(result.costUsd)}</td></tr></tfoot>
         </table>

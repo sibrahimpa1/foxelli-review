@@ -209,6 +209,11 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
         notes = notes.filter((n) => !out.has(n.id));
       }
     }
+    // a pass costs what its own calls cost; the difference taken while it ran also counted the passes beside it
+    for (const s of statuses) {
+      const own = gw.trace.filter((r) => (s.name === "character and continuity" ? /^(?:ledger|compare)/.test(r.step) : r.step === s.name));
+      s.costUsd = Number(own.reduce((a, r) => a + r.costUsd, 0).toFixed(4));
+    }
     const partial = statuses.filter((s) => !s.ok).map((s) => s.name);
     if (opts.noModels) partial.push("model views (not run)");
     const result: ReviewResult = {

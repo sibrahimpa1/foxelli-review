@@ -9,7 +9,14 @@ export const money = (x: number) => `$${x.toFixed(x < 0.1 ? 3 : 2)}`;
 export const secs = (ms: number) => (ms < 60_000 ? `${Math.round(ms / 1000)} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
 
 const one = new Intl.PluralRules("en");
-export const count = (n: number, noun: string) => `${n} ${one.select(n) === "one" ? noun : `${noun}s`}`;
+export const count = (n: number, noun: string) => `${n} ${one.select(n) === "one" ? noun : `${noun}${/(?:s|x|ch|sh)$/.test(noun) ? "es" : "s"}`}`;
+
+// What one pass cost: the sum of its own model calls in the trace. (The pipeline used to store the change in the
+// running total while the pass ran, which also counted the passes running beside it.)
+export function passCost(trace: { step: string; costUsd: number }[], name: string, stored: number) {
+  const rows = trace.filter((r) => (name === "character and continuity" ? /^(?:ledger|compare)/.test(r.step) : r.step === name));
+  return rows.length ? rows.reduce((a, r) => a + r.costUsd, 0) : stored;
+}
 
 const stamp = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 export const when = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : stamp.format(d); };

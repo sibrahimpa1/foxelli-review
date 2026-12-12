@@ -117,7 +117,7 @@ Keys on a review: `N` and `P` for the next and previous note, `Space` to play, `
 pnpm install                 # Node 26, pnpm 12; also downloads the ffmpeg binaries
 cp .env.example .env.local   # set OPENROUTER_API_KEY, SITE_PASSWORD_HASH and SESSION_SECRET
 pnpm dev                     # http://localhost:3000; files stay on disk under .cache/v3
-pnpm check                   # lint, types and 12 tests; needs no key and no footage
+pnpm check                   # lint, types and 13 tests; needs no key and no footage
 ```
 
 `node scripts/set-password.ts` prints a `SITE_PASSWORD_HASH` for a password you choose. On Vercel, link a private Blob store and the app uses it instead of the disk. The live app is a Vercel project connected to this repository: a push to `main` deploys it.
