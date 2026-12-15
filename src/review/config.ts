@@ -9,6 +9,10 @@ export type Reasoning = "low" | "medium" | "high";
 export type StepConfig = { model: string; temperature: number; maxTokens: number; reasoning: Reasoning; timeoutMs: number; why: string };
 
 const VIDEO_MODEL = str("REVIEW_VIDEO_MODEL", "google/gemini-4-hydrogen");
+// Offered to the router from the third try of a call that keeps getting 429 / 5xx. With zero data retention on, one
+// provider route serves the video model, so the router has nothing else to fall back to. Neon found the same share
+// of strategist notes on our cuts at twice the price, and it is paid only when used. Empty turns it off.
+export const FALLBACK_MODEL = str<string>("REVIEW_FALLBACK_MODEL", "google/gemini-4-neon");
 // Medium for the views that judge (watch, shot-by-shot, voice): on the test cut the shot view went from 29% to 34-37%
 // of strategist notes. Factual steps (transcript, ledger, slowed windows) stay on low.
 const REASONING = str<Reasoning>("REVIEW_REASONING", "medium");
@@ -92,7 +96,11 @@ export const LIMITS = {
   maxCostUsd: num("REVIEW_MAX_COST_USD", 5), // reserved before each call, not checked after; a 2.5 min episode costs about $1.30
   // Vercel Hobby caps a function at 300 s: stop at 270 s and return what has arrived (Pro allows 800 s)
   deadlineMs: num("REVIEW_DEADLINE_MS", 270_000),
-  attempts: 2, // one retry, on 429 / 5xx / network only, never after a timeout
+  // 429 / 5xx / network only, never after a timeout. Waits double from retryBaseMs up to 30 s: 2, 4, 8, 16, 30 s,
+  // so a call rides out a provider outage of about a minute. One retry 2 s later did not: on 2026-12-15 every
+  // call of a review got HTTP 502 twice within 5 s and the review came back empty.
+  attempts: num("REVIEW_ATTEMPTS", 6),
+  retryBaseMs: num("REVIEW_RETRY_BASE_MS", 2000),
 };
 
 export const SHAPE = {

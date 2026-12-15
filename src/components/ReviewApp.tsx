@@ -67,6 +67,7 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
   const [name, setName] = useState("");
   const started = useRef(0);
   const [elapsed, setElapsed] = useState(0);
+  const [last, setLast] = useState<File | null>(null); // kept so a failed review can be tried again without choosing the file again
 
   // A finished review takes the address /r/<id> without leaving this screen. When the address comes back to
   // "/" (the logo, "New review", "Review another"), the screen goes back to the upload.
@@ -89,6 +90,7 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
 
   const start = useCallback(async (file: File) => {
     setStages([]); setViews([]); setResult(null); setName(file.name);
+    setLast(file);
     try {
       if (file.size > MAX_MB * 1e6) throw new Error(`The file is ${Math.round(file.size / 1e6)} MB; the limit is ${MAX_MB} MB. Export a smaller copy and upload that.`);
       const m = await probeLocal(file);
@@ -103,6 +105,7 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? `The review could not start (${res.status}). Upload the file again.`);
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buf = "";
+      let finished = false;
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -114,10 +117,12 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
           const p = JSON.parse(line) as Progress;
           if (p.type === "stage") setStages((s) => [...s, { stage: p.stage, detail: p.detail }]);
           else if (p.type === "view") setViews((v) => [...v, p.view]);
-          else if (p.type === "result") { setResult(p.result); setPhase({ kind: "done" }); history.replaceState(null, "", `/r/${p.result.id}`); }
+          else if (p.type === "result") { finished = true; setResult(p.result); setPhase({ kind: "done" }); history.replaceState(null, "", `/r/${p.result.id}`); }
           else if (p.type === "error") throw new Error(p.message);
         }
       }
+      // the stream closed with neither a result nor an error (the server stopped mid-review)
+      if (!finished) throw new Error("The connection closed before the review finished. Try again.");
     } catch (e) {
       setPhase({ kind: "error", message: (e as Error).message });
     }
@@ -133,7 +138,12 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
       ) : (
         <>
           <Home onFile={start} />
-          {phase.kind === "error" && <p className="rv-error" role="alert">{phase.message}</p>}
+          {phase.kind === "error" && (
+            <div className="rv-failed" role="alert">
+              <p className="rv-error">{phase.message}</p>
+              {last && <button type="button" className="btn" onClick={() => start(last)}>Try again with {last.name}</button>}
+            </div>
+          )}
           <p className="small muted rv-terms">The original file is deleted when the review ends. The notes and a small playback copy stay in this password-protected workspace, so a review can be reopened; the copy expires after 30 days, and a review can be deleted at any time.</p>
           <ReviewList limit={3} heading="Recent reviews" />
         </>

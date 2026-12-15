@@ -1,9 +1,9 @@
 // The only place that talks to a model. Strict JSON schema output, explicit parameters, a budget reserved
-// before each call, a call cap, one retry on transient errors, one repair attempt on a schema miss, and a
-// trace row for every call. No retries after a timeout, no free-text JSON digging.
+// before each call, a call cap, retries with exponential backoff on transient errors, one repair attempt on a
+// schema miss, and a trace row for every call. No retries after a timeout, no free-text JSON digging.
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { LIMITS, PRICES, VIDEO_TOKENS_PER_SECOND, type StepConfig } from "./config.ts";
+import { FALLBACK_MODEL, LIMITS, PRICES, VIDEO_TOKENS_PER_SECOND, type StepConfig } from "./config.ts";
 import type { TraceRow } from "./schema.ts";
 
 export type Part =
@@ -96,8 +96,7 @@ export class Gateway {
     if (++this.calls > LIMITS.maxCalls) throw new BudgetError(`call cap of ${LIMITS.maxCalls} reached`);
     const est = this.estimate(o.cfg, o.content, o.mediaSeconds);
     if (this.spent + this.reserved + est > LIMITS.maxCostUsd) throw new BudgetError(`cost cap $${LIMITS.maxCostUsd} would be passed`);
-    const left = this.o.deadline - Date.now();
-    if (left < 15_000) throw new BudgetError("review deadline reached");
+    if (this.o.deadline - Date.now() < 15_000) throw new BudgetError("review deadline reached");
     if (!this.o.apiKey) throw new BudgetError("no model key configured");
     this.reserved += est;
     try {
@@ -107,16 +106,19 @@ export class Gateway {
         let err = "";
         let timedOut = false;
         try {
-          const signals = [AbortSignal.timeout(Math.min(o.cfg.timeoutMs, left - 5_000))];
+          // the time left is read on every attempt: a call that waited through retries has less of it
+          const signals = [AbortSignal.timeout(Math.max(1_000, Math.min(o.cfg.timeoutMs, this.o.deadline - Date.now() - 5_000)))];
           if (this.o.signal) signals.push(this.o.signal);
           const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
             method: "POST",
             headers: { Authorization: `Bearer ${this.o.apiKey}`, "Content-Type": "application/json", "X-Title": "cut-review" },
-            body: JSON.stringify(body),
+            // from the third try the router may also answer with the fallback model (same schema, same privacy routing)
+            body: JSON.stringify(attempt >= 3 && FALLBACK_MODEL && FALLBACK_MODEL !== o.cfg.model ? { ...body, models: [FALLBACK_MODEL] } : body),
             signal: AbortSignal.any(signals),
           });
           status = res.status;
           const j = (await res.json().catch(() => ({}))) as {
+            model?: string;
             choices?: { message?: { content?: string | null }; finish_reason?: string; error?: { message?: string } }[];
             usage?: { cost?: number; prompt_tokens?: number; completion_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } };
             error?: { message?: string };
@@ -126,6 +128,7 @@ export class Gateway {
             const cost = j.usage?.cost ?? 0;
             this.spent += cost;
             this.trace.push(row({
+              ...(j.model && j.model !== o.cfg.model ? { model: j.model } : {}), // the fallback answered
               inTokens: j.usage?.prompt_tokens ?? 0, outTokens: j.usage?.completion_tokens ?? 0,
               reasoningTokens: j.usage?.completion_tokens_details?.reasoning_tokens ?? 0, costUsd: cost, ms: Date.now() - t0,
             }));
@@ -137,6 +140,7 @@ export class Gateway {
           // provider messages can carry account URLs and key ids: keep the gist, drop links
           err = (j.error?.message ?? c0?.error?.message ?? (res.ok ? `empty answer (finish: ${c0?.finish_reason ?? "none"}, ${j.usage?.completion_tokens ?? 0} tokens)` : `HTTP ${status}`)).replace(/https?:\/\/\S+/g, "").replace(/\s*To increase, visit\s*/i, " ").replace(/\s+/g, " ").trim().slice(0, 160);
           if (status === 402) err = `out of model credit (${err})`;
+          else if (status >= 400 && !err.includes(`HTTP ${status}`)) err = `${err} (HTTP ${status})`;
         } catch (e) {
           timedOut = (e as Error).name === "TimeoutError";
           err = timedOut ? "timeout" : (e as Error).message.slice(0, 200);
@@ -144,7 +148,10 @@ export class Gateway {
         this.trace.push(row({ ok: false, error: `${status || ""} ${err}`.trim(), ms: Date.now() - t0 }));
         const transient = status === 429 || status >= 500 || (status === 0 && !timedOut);
         if (attempt >= LIMITS.attempts || !transient || this.o.signal?.aborted) throw new Error(`${o.step}: ${err}`);
-        await new Promise((r) => setTimeout(r, 2000 + Math.random() * 1000));
+        // exponential backoff with jitter; give up when the wait would leave no time for the call itself
+        const wait = Math.min(LIMITS.retryBaseMs * 2 ** (attempt - 1), 30_000) * (1 + Math.random() * 0.25);
+        if (this.o.deadline - Date.now() - wait < 20_000) throw new Error(`${o.step}: ${err}`);
+        await new Promise((r) => setTimeout(r, wait));
       }
     } finally {
       this.reserved -= est;

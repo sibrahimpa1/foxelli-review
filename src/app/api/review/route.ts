@@ -6,7 +6,7 @@ import { reviewEpisode, ReviewRefused } from "@/review/pipeline.ts";
 import { PIPELINE_VERSION } from "@/review/config.ts";
 import { callCache, discardBlobUpload, fetchBlobUpload, getResult, hasMedia, KEEP_MEDIA, putMedia, putResult, removeUpload, uploadPath, USE_BLOB } from "@/review/storage.ts";
 import { addSpend, lock, sameOrigin, spendOk } from "@/review/guard.ts";
-import type { Progress, ReviewResult } from "@/review/schema.ts";
+import { modelOutage, type Progress, type ReviewResult } from "@/review/schema.ts";
 
 export const maxDuration = 300; // Vercel Hobby maximum; the pipeline stops itself at 270 s
 
@@ -74,6 +74,9 @@ export async function POST(req: Request) {
         lock.set(sha, job);
         const result = await job;
         await addSpend(result.costUsd);
+        // every pass failed: an empty list is not a review, so it is not stored and not shown as one
+        const outage = modelOutage(result);
+        if (outage) throw new ReviewRefused("models", outage);
         if (name) result.name = name;
         await putResult(result);
         if (KEEP_MEDIA) {

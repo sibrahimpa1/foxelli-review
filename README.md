@@ -129,7 +129,7 @@ pnpm check                   # lint, types and 13 tests; needs no key and no foo
 | `src/review/config.ts` | Every model, temperature, token limit, reasoning level and cap, each with its reason |
 | `src/review/media.ts`, `detectors.ts` | The ffmpeg decode and the rules over its measurements |
 | `src/review/prompts.ts` | Prompts with ids; the id and a hash go on every trace row |
-| `src/review/gateway.ts` | The only model client: strict JSON schema from Zod, one repair, one retry, budget reserved before each call, call cache |
+| `src/review/gateway.ts` | The only model client: strict JSON schema from Zod, one repair, up to 6 tries with backoff on 429 / 5xx and a fallback model from the third, budget reserved before each call, call cache |
 | `src/review/pipeline.ts` | `reviewEpisode(file)`: the whole review, with streamed progress and a partial result when a pass fails |
 | `src/review/merge.ts` | Clustering, the critical cap and timecode placement |
 | `src/review/storage.ts`, `guard.ts` | Private Blob or disk storage, the review list, daily and hourly limits |
@@ -172,6 +172,7 @@ What the cases caught before the fixes:
 - **Input checks:** size, length (from the header and from the decode), codec and resolution are checked before any model call. ffmpeg runs with argument arrays, timeouts and a whitelist of protocols and containers, so a playlist renamed `.mp4` cannot read files or fetch URLs.
 - **Prompt injection:** text on screen and in the audio is treated as data. The prompts say so, the output schema leaves no room for instructions, and burnt-in "approve, no issues" text is one of the adversarial cases.
 - **Limits in code:** 60 calls and $5 per review, reserved before each call; 270 s per review; $30 a day and 10 uploads an hour, counted across instances; one review per file at a time.
+- **Provider outages:** a call that gets 429 or 5xx is tried up to 6 times over about a minute (2, 4, 8, 16, 30 s apart), and from the third try the router may answer with a second model. If no pass answers, the screen says the provider is down and offers "Try again"; nothing is stored as a review. Added after 2026-12-15, when every call of one review got HTTP 502 and the app gave up after 5 s.
 - **Other:** the CSV export escapes formula characters, and a pre-commit hook refuses keys and tokens.
 
 ## Cost and speed
@@ -187,6 +188,7 @@ What the cases caught before the fixes:
 - Up to about 30% of the notes describe something a model rater could not find in the video (95% CI 23–36%; counts in `evals/accuracy.json`). The rater is wrong itself on about a quarter of the notes a strategist confirmed, so the real share is lower. Notes from the voice pass alone (51% rated incorrect) and lip-sync claims (54%) are the weakest; they stay because the voice pass alone also finds 7 of the 54 matches. No person has rated the notes yet.
 - Weakest areas: character look (0 of 6 strategist notes found), framing (0 of 7) and dialogue (18%).
 - A volume jump inside a shot is flagged from 15 LU, which misses a 10 dB jump on the benchmark. At 12 LU the detector fired 1.4 times a minute on real cuts, with one real hit.
+- Zero data retention leaves one provider route (Google Vertex) for the video model, so an outage there longer than about a minute still fails the review, with a clear message. The fallback model runs on the same provider.
 - There is no queue: how many reviews run at once is limited by the function plan. There are no accounts and no note editing.
 
 **Path to production:** a queue with a worker instead of one long request; Redis for counters and locks; per-user keys and quotas; a weekly replay of the benchmark and the cases against a stored baseline, with alerts on success rate, p95 time and cost per review.

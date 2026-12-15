@@ -182,6 +182,19 @@ export const summarize = (r: ReviewResult): ReviewSummary => ({
   costUsd: r.costUsd, ms: r.ms, partial: r.partial.length > 0,
 });
 
+// No model pass answered, so there is nothing to show or store as a review: say whose side it is on and what to do.
+// A run with no model key (local, detectors only) is not an outage and keeps its result.
+export function modelOutage(r: { views: ViewStatus[] }): string | null {
+  if (!r.views.length || r.views.some((v) => v.ok)) return null;
+  const why = r.views.find((v) => v.error)?.error ?? "";
+  if (why.includes("no model key")) return null;
+  const code = why.match(/HTTP (\d{3})/)?.[1];
+  if (why.includes("out of model credit")) return "The review could not run: the model account is out of credit. Nothing was reviewed. Please tell the owner of this workspace.";
+  if (code === "429" || code?.startsWith("5") || /fetch failed|network|socket|ECONN|terminated/i.test(why))
+    return `The model provider is not answering right now${code ? ` (HTTP ${code} on every pass, after several tries)` : ""}, so nothing was reviewed. This is an outage on the provider's side and usually passes within minutes: try again shortly.`;
+  return `No model pass finished (${why.replace(/^[^:]+: /, "").slice(0, 120) || "no reason given"}), so nothing was reviewed. Try again.`;
+}
+
 export type Progress =
   | { type: "stage"; stage: string; detail?: string }
   | { type: "view"; view: ViewStatus }

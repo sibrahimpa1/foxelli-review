@@ -23,7 +23,7 @@ export const addSpend = recordSpend;
 
 // One review per file at a time on an instance: a double click or a second tab waits for the same result.
 const running = new Map<string, Promise<unknown>>();
-export const lock = { get: (id: string) => running.get(id), set: (id: string, p: Promise<unknown>) => { running.set(id, p); p.finally(() => running.delete(id)); } };
+export const lock = { get: (id: string) => running.get(id), set: (id: string, p: Promise<unknown>) => { running.set(id, p); p.finally(() => running.delete(id)).catch(() => {}); } }; // the caller handles a failed review; this chain must not surface it again as an unhandled rejection
 
 // Vercel sets x-real-ip; behind other proxies the last x-forwarded-for hop is the one our edge saw.
 export const clientKey = (req: Request) => req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "local";

@@ -1,4 +1,5 @@
 // Runs on a clean clone with no API key and no internal footage: `pnpm test`.
+import "./setup.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
@@ -10,9 +11,9 @@ import { detect } from "../src/review/detectors.ts";
 import { merge, oneSentence } from "../src/review/merge.ts";
 import { count, passCost, startHere, toCsv } from "../src/lib/review-ui.ts";
 import { BudgetError, Gateway } from "../src/review/gateway.ts";
-import { LIMITS, SHAPE, STEPS } from "../src/review/config.ts";
+import { FALLBACK_MODEL, LIMITS, SHAPE, STEPS } from "../src/review/config.ts";
 import { reviewEpisode } from "../src/review/pipeline.ts";
-import { ViewOutput, type Note, type Signals, type ViewNote } from "../src/review/schema.ts";
+import { modelOutage, ViewOutput, type Note, type Signals, type ViewNote } from "../src/review/schema.ts";
 import { statSync } from "node:fs";
 
 const sig = (o: Partial<Signals> = {}): Signals => ({ duration: 60, shots: [5, 10, 15], loudness: [], silences: [], freezes: [], blacks: [], glitchWindows: [], ...o });
@@ -107,7 +108,7 @@ test("probe refuses files over the duration limit, non-video files and playlists
   await assert.rejects(probe(long, 500 * 1024 * 1024), (e: unknown) => e instanceof ReviewRefused && e.reason === "size");
 });
 
-test("gateway: strict schema request, one repair, one retry on 429, no retry on 400, scrubbed errors", async () => {
+test("gateway: strict schema request, one repair, retry on 429, no retry on 400, scrubbed errors", async () => {
   let n = 0;
   const fake = fakeOpenRouter(() => (++n === 1 ? { status: 429 } : n === 2 ? { content: '{"notes":[{"t":"x"}]}' } : { content: '{"notes":[]}' }));
   try {
@@ -242,4 +243,40 @@ test("end to end: a failing model degrades to a partial result instead of throwi
     assert.ok(r.notes.length === 0 && r.more.length >= 1 && r.more.every((n) => n.sources.join() === "detector"), "with no model pass the measurements are listed, not presented as a review");
     assert.ok(r.views.every((v) => !v.ok && !/https?:/.test(v.error ?? "")));
   } finally { fake.restore(); }
+});
+
+test("gateway: a provider outage is retried with backoff, then named with its status; an all-failed review is an outage, not a review", async () => {
+  // 502 on the first four tries, then the provider is back: the call succeeds
+  let n = 0;
+  const flaky = fakeOpenRouter(() => (++n <= 4 ? { status: 502 } : { content: '{"notes":[]}' }));
+  try {
+    const gw = new Gateway({ reviewId: "t", apiKey: "k", deadline: Date.now() + 120_000 });
+    assert.deepEqual(await gw.json({ step: "watch", promptId: "p", cfg: STEPS.watch, schema: ViewOutput, content: [{ type: "text", text: "hi" }], mediaSeconds: 1 }), { notes: [] });
+    assert.equal(flaky.calls.length, 5);
+    // the first two tries ask for the model alone; from the third the fallback model is offered too
+    const offered = flaky.calls.map((c) => (c.body as { models?: string[] }).models);
+    assert.deepEqual(offered, [undefined, undefined, [FALLBACK_MODEL], [FALLBACK_MODEL], [FALLBACK_MODEL]]);
+    assert.equal(gw.trace.filter((r) => !r.ok).length, 4);
+  } finally { flaky.restore(); }
+
+  // the provider stays down: every allowed try is used, no more, and the error carries the status
+  const down = fakeOpenRouter(() => ({ status: 502 }));
+  try {
+    const gw = new Gateway({ reviewId: "t", apiKey: "k", deadline: Date.now() + 120_000 });
+    await assert.rejects(gw.json({ step: "watch", promptId: "p", cfg: STEPS.watch, schema: ViewOutput, content: [{ type: "text", text: "hi" }], mediaSeconds: 1 }), /HTTP 502/);
+    assert.equal(down.calls.length, LIMITS.attempts);
+    // no time left for another try: stop instead of waiting past the review's deadline
+    const late = new Gateway({ reviewId: "t", apiKey: "k", deadline: Date.now() + 19_000 });
+    const before = down.calls.length;
+    await assert.rejects(late.json({ step: "late", promptId: "p", cfg: STEPS.watch, schema: ViewOutput, content: [{ type: "text", text: "late" }], mediaSeconds: 1 }), /HTTP 502/);
+    assert.equal(down.calls.length - before, 1);
+
+    const r = await reviewEpisode(testVideo(), { apiKey: "test" });
+    assert.match(modelOutage(r) ?? "", /provider is not answering.*HTTP 502/);
+  } finally { down.restore(); }
+
+  const view = (ok: boolean, error?: string) => ({ name: "watch", ok, ms: 1, costUsd: 0, notes: 0, error });
+  assert.equal(modelOutage({ views: [view(false, "watch: x (HTTP 502)"), view(true)] }), null, "one pass that answered makes a partial review");
+  assert.equal(modelOutage({ views: [view(false, "no model key configured")] }), null, "a run without a key keeps its measurements");
+  assert.match(modelOutage({ views: [view(false, "watch: out of model credit (Insufficient credits)")] }) ?? "", /out of credit/);
 });

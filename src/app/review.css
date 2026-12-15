@@ -53,7 +53,8 @@
 .rv-terms { margin-top: var(--space-lg); max-width: 84ch; }
 .rv-error { margin-top: var(--space-md); color: var(--color-error); max-width: 72ch; }
 .rv-error::before { content: "Problem: "; font-weight: 500; }
-.rv-home + .rv-error { margin-top: var(--space-lg); }
+.rv-home + .rv-error, .rv-home + .rv-failed { margin-top: var(--space-lg); }
+.rv-failed .btn { margin-top: var(--space-sm); }
 
 /* waiting: a bar of the placeholder colour, and one hairline that travels while something loads */
 .rv-sk { display: block; background: var(--color-paper-3); }
