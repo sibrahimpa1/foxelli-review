@@ -108,6 +108,44 @@ export const SOURCES = ["watch", "shots", "voice", "dialogue", "visual", "audio"
 export type Source = (typeof SOURCES)[number];
 
 // The final note, in the brief's format plus the evidence a strategist needs to check it.
+// The editor's answer: the review written from the merged candidates. Code applies it (src/review/edit.ts).
+const EditNote = z.strictObject({
+  main: z.string().describe("the id of the candidate at whose moment this note is placed"),
+  ids: z.array(z.string()).describe("every candidate id this note replaces, main included"),
+  severity: z.enum(SEVERITIES),
+  text: z.string().describe("one sentence, at most 25 words"),
+  fix: z.string().describe("what to change, at most 12 words"),
+});
+export const EditOutput = z.strictObject({
+  notes: z.array(EditNote).describe("the review, the most important note first"),
+  smaller: z.array(EditNote).describe("the second list: true, distinct problems that did not make the review"),
+  notThere: z.array(z.string()).describe("ids of the candidates you could not see or hear in the video, or that misread the scene"),
+});
+export type EditOutput = z.infer<typeof EditOutput>;
+
+// The observer: a neutral description of a part of the episode, written without seeing any note.
+export const ObserveOutput = z.strictObject({
+  lines: z.array(z.strictObject({ t: z.number(), who: z.string(), words: z.string(), delivery: z.string().describe("emotion, force and pace in a few words"), audible: z.string().describe("clear, hard to hear or inaudible"), mouth: z.string().describe("moves with the words, does not match, or not visible") })),
+  sound: z.string().describe("music, effects and silence, and how loud the voices are against them"),
+  shots: z.array(z.strictObject({ from: z.number(), to: z.number(), what: z.string(), cut: z.string().describe("how this shot follows from the one before") })),
+  odd: z.array(z.strictObject({ t: z.number(), what: z.string() })),
+});
+export type ObserveOutput = z.infer<typeof ObserveOutput>;
+export const WholeOutput = z.strictObject({
+  beats: z.array(z.strictObject({ from: z.number(), to: z.number(), where: z.string(), what: z.string() })),
+  props: z.array(z.strictObject({ what: z.string(), firstSeen: z.number(), note: z.string() })),
+  setups: z.array(z.strictObject({ at: z.number(), setup: z.string(), paidOff: z.string().describe("where and how it pays off, or 'not in this episode'") })),
+});
+export type WholeOutput = z.infer<typeof WholeOutput>;
+// The check: every note against the observers' descriptions, claim by claim.
+export const CheckOutput = z.strictObject({ notes: z.array(z.strictObject({
+  id: z.string(),
+  claims: z.array(z.strictObject({ claim: z.string(), status: z.enum(["shown", "silent", "opposite"]), quote: z.string().describe("the observer's words, at most 15 words, or empty") })),
+  verdict: z.enum(["confirmed", "partly", "contradicted"]),
+  text: z.string().describe("for partly: the note without the contradicted claim; else empty"),
+})) });
+export type CheckOutput = z.infer<typeof CheckOutput>;
+
 export type Note = {
   id: string;
   t: number; // seconds
@@ -121,6 +159,15 @@ export type Note = {
   why: string; // at most 6 words: what made the system flag it
   evidence?: { frames: number[]; box?: "upper" | "lower" }; // times to draw from the user's own file
   also?: { t: number; timecode: string }[]; // later moments with the same problem, folded into this note
+  replaces?: string[]; // an edited note: the ids of the candidates it was written from, its own first
+  rank?: number; // an edited note: its place in the editor's order of importance, from 1
+  // why a candidate is not in the review: the editor folded it into another note, did not find it in the video,
+  // or found it too small to act on; "unconfirmed" is a measurement or log entry no pass confirmed
+  // "smaller" is a note the editor wrote for its second list: true and distinct, not important enough for the review
+  // "contradicted": the blind check found the opposite of the note's main claim in the observers' descriptions
+  left?: "smaller" | "contradicted" | "repeat" | "not-there" | "not-worth-it" | "unconfirmed";
+  check?: string; // the observer's words that decided the check, for a note it removed or amended
+  was?: string; // the note's text before the check took a contradicted claim out of it
 };
 
 export type Signals = {
@@ -167,6 +214,8 @@ export type ReviewResult = {
   ms: number;
   trace: TraceRow[];
   verify?: { id: string; real: boolean; reason: string }[]; // second-round verdicts, when the verify step ran
+  edit?: { candidates: number; ok: boolean; error?: string }; // the editor step: how many notes it started from
+  check?: { ok: boolean; checked: number; contradicted: number; amended: number; observers: number; error?: string }; // the blind check
 };
 
 // One row in the list of reviews: small enough to load 60 at once.

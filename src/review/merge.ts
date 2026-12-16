@@ -17,8 +17,8 @@ type Cand = { t: number; kind: Kind; severity: Severity; text: string; fix: stri
 type Cluster = { rep: Cand; sources: Set<Source>; severity: Severity; members: Cand[] };
 
 // which note represents a cluster, and which wins under the ceiling when agreement and severity tie
-const PRIORITY: Record<Source, number> = { detector: 0, slowed: 1, shots: 2, watch: 3, visual: 4, voice: 5, dialogue: 6, audio: 7 };
-const LABEL: Record<Source, string> = { detector: "measured", slowed: "slowed view", shots: "shot-by-shot view", watch: "watch view", voice: "voice and acting view", dialogue: "dialogue view", visual: "picture and character view", audio: "audio view" };
+export const PRIORITY: Record<Source, number> = { detector: 0, slowed: 1, shots: 2, watch: 3, visual: 4, voice: 5, dialogue: 6, audio: 7 };
+export const LABEL: Record<Source, string> = { detector: "measured", slowed: "slowed view", shots: "shot-by-shot view", watch: "watch view", voice: "voice and acting view", dialogue: "dialogue view", visual: "picture and character view", audio: "audio view" };
 
 export function merge(o: {
   views: { source: Source; notes: ViewNote[] }[];
@@ -180,7 +180,11 @@ export function plain(s: string) {
 
 export function oneSentence(s: string) {
   const clean = s.replace(/\s+/g, " ").replace(/^[-•\s]+/, "").trim();
-  const first = clean.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? clean;
+  // a full stop inside a quoted line ("Go on. Take it.") does not end the note
+  const hide = (q: string) => q.replace(/[.!?]/g, "\u0000");
+  const masked = clean.replace(/["“][^"”]{0,160}["”]/g, hide).replace(/(?<=^|[\s(])['‘](?:[^'’]|['’](?=\w)){2,160}?['’](?=[\s,.;:!?)]|$)/g, hide);
+  const end = masked.match(/^.+?[.!?](?=\s|$)/)?.[0].length ?? clean.length;
+  const first = clean.slice(0, end);
   const words = first.split(" ");
   const out = words.length > 40 ? words.slice(0, 40).join(" ").replace(/[,;:]$/, "") + "." : first;
   return out.charAt(0).toUpperCase() + out.slice(1);

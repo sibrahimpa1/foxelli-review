@@ -3,7 +3,7 @@
 // prefix), then the media, then the per-call task with times and the shot list.
 import { KINDS, KIND_HELP, tc } from "./schema.ts";
 
-export const PROMPT_IDS = { combine: "combine.v1", ledger: "ledger.v1", compare: "compare.v1", gap: "gap.v3", verify: "verify.v3", watch: "watch.v6", shots: "shots.v8", shots2: "shots.v8", voice: "voice.v3", dialogue: "dialogue.v1", visual: "visual.v3", audio: "audio.v6", slowed: "slowed.v5" } as const;
+export const PROMPT_IDS = { edit: "edit.v5", observe: "observe.v1", whole: "whole.v1", check: "check.v2", combine: "combine.v1", ledger: "ledger.v1", compare: "compare.v1", gap: "gap.v3", verify: "verify.v3", watch: "watch.v6", shots: "shots.v8", shots2: "shots.v8", voice: "voice.v3", dialogue: "dialogue.v1", visual: "visual.v3", audio: "audio.v6", slowed: "slowed.v5" } as const;
 
 const kinds = KINDS.map((k) => `- ${k}: ${KIND_HELP[k]}`).join("\n");
 
@@ -173,6 +173,93 @@ Several reviewers left notes on the same shots of an episode. A strategist write
 
 # Shots
 ${groups.map((g) => `shot ${g.shot}\n${g.notes.map((n) => `  ${n.id} [${n.severity}] ${n.text}`).join("\n")}`).join("\n")}`;
+}
+
+export function editTask(o: { duration: number; max: number; video: boolean; name?: string; shots: number[]; lines?: Line[]; notes: { id: string; t: number; category: string; sources: string[]; text: string; fix: string }[] }) {
+  return `# Task
+You are the lead strategist. Several reviewers watched this ${tc(o.duration)} episode${o.name ? ` (file name: "${o.name}")` : ""} and left the ${o.notes.length} candidate notes below. The list repeats itself, some notes are wrong, and many would never make a strategist stop the video. Write the review that goes to the editor: few notes, each one true, specific and worth a change.
+
+${o.video ? `Watch the whole episode first, with sound. Then:
+1. Check every candidate against the video at its time. When you cannot see or hear what it claims, or it misreads the scene, it is not there: leave it out and list its id in "notThere".` : `You have the reviewers' notes, the shot list and the transcript, not the video. Read all of them first so you know the whole episode. Then:
+1. Check every candidate against the transcript and the other candidates. When the transcript or several other reviewers contradict what it claims, it is not there: leave it out and list its id in "notThere".`} A note that says a setup goes nowhere, or that something is never explained, is wrong when a later scene pays it off or explains it.
+2. One note per problem. Candidates that describe the same underlying problem are one note, also when they sit at different times or under different categories: a line that is unclear, the missing shot that would explain it and the later line that refers back to it are one problem. Place the note where the problem first shows and list every candidate it replaces.
+3. Choose what this studio's strategists would write. The house guide above says what they check and, in its calibration section, what they leave alone. Most of their notes are, most frequent first:
+   - a line or moment the viewer cannot follow: what a line refers to, who is meant, what just happened, why a character does this;
+   - a line to rewrite, add, move or cut, and a line delivered with the wrong emotion, intonation or pace;
+   - acting that does not fit the moment;
+   - a shot that is not needed or holds too long, and a shot that is missing: a reaction, a close-up, an insert of what the line names;
+   - a character who looks like a different person, and a shot that looks plainly AI-made or physically impossible.
+   They rarely write about sound levels and the mix, lip-sync, a background or set detail that changes, framing, music, colour or measured values. Keep one of those only when any viewer would notice it and be thrown by it.
+   A problem several reviewers reported independently weighs more than one a single reviewer saw. Keep a continuity or picture-glitch note that only one reviewer wrote when the defect is blatant on a phone at normal speed, and not otherwise.
+   These strategists also write short notes that can look small to you. They belong in the review when they are true: a line said with the wrong feeling or force (too flat, should be angrier, firmer), a reaction or shot that is cut before it lands, a shot where the viewer cannot tell what it shows or whose point of view it is, a voice-over or a word to cut. A note that a line contradicts the picture or an earlier line is kept only when the viewer would be lost by it; it is not a logic check.
+   Prefer a note the editor can act on in one shot or one line to a general remark about the whole episode. A recurring name or character that is "not introduced" is not a problem when the episode is clearly not the first of its series.
+4. Write every kept note new, as one sentence of at most 25 words, the way a strategist talks to an editor: exactly what is wrong at that moment (who, which object, the line in quotes) and what the viewer loses. Plain words, no stock endings, no timecode inside the sentence. "fix" says what to change in at most 12 words.
+5. "notes" is the review the editor reads first: the notes you would send if you could send only those, the most important first. An episode of this length rarely needs more than ${o.max}, and a clean cut needs far fewer. Never fill the list up.
+6. "smaller" is a second list the editor opens after the review. Put there every other problem that is really in the video, is not already covered by a note, and that an editor could fix in one shot or one line. Write these the same way, at most ${o.max} of them. Leave out of both lists what is not there, what repeats a note, and what no viewer would notice.
+
+Use only what the candidates and the ${o.video ? "video" : "transcript"} show; do not add a problem that no candidate names.
+
+"main" is the id of the candidate at whose moment the note is placed; "ids" lists every candidate the note replaces, main included. A candidate that is in neither list and not in "notThere" counts as true but not worth a change.
+
+# Candidate notes
+${o.notes.map((n) => `${n.id} ${tc(n.t)} [${n.category}; ${n.sources.length > 1 ? `${n.sources.length} reviewers` : "1 reviewer"}] ${n.text}${n.fix ? ` (fix: ${n.fix})` : ""}`).join("\n")}
+
+# Detected shots
+${shotList(o.shots, 0, o.duration, o.duration)}${transcriptBlock(o.lines ?? [])}`;
+}
+
+// The observer sees no note and no house guide: it only describes. Its times are episode times read from the bar.
+export const OBSERVE_INTRO = `You are shown a part of a vertical drama episode, with sound. A black bar above the picture shows the episode time as HH:MM:SS.mmm; give every time in seconds of episode time, read from that bar.`;
+export function observeTask(o: { from: number; to: number; duration: number }) {
+  return `# Task
+Describe ${span(o.from, o.to, o.duration)} exactly as it is. Do not judge quality, do not look for problems and do not guess what happens outside this part. List every spoken line and every shot.
+- lines: the exact words, who says them (how the speaker looks), how they are said (emotion, force and pace in a few words), whether they are clear, hard to hear or inaudible, and whether the speaker's mouth moves with the words, does not match, or is not visible.
+- sound: music, effects and silence, and how loud the voices are against them.
+- shots: for each, who is visible, their hair and clothing, what they hold, where they stand relative to each other and to the place, and what they do; and how the shot follows from the one before (same place and positions, or what changed).
+- odd: anything that looks or sounds physically wrong, frozen, warped or artificially generated.`;
+}
+export function wholeTask(o: { duration: number }) {
+  return `# Task
+Describe this whole ${tc(o.duration)} episode in order, exactly as it is, without judging it.
+- beats: what happens and what is said, one or two sentences each, with the place.
+- props: every object that matters (a weapon, a letter, a trap, a rope), when it is first seen and what is done with it.
+- setups: everything that is set up or announced, and where and how it pays off, or "not in this episode".`;
+}
+const seen = (x: { lines: { t: number; who: string; words: string; delivery: string; audible: string; mouth: string }[]; sound: string; shots: { from: number; to: number; what: string; cut: string }[]; odd: { t: number; what: string }[] }) => [
+  ...x.lines.map((l) => `  line at ${tc(l.t)}, ${l.who}: "${l.words}" | delivery: ${l.delivery} | ${l.audible} | mouth ${l.mouth}`),
+  `  sound: ${x.sound}`,
+  ...x.shots.map((h) => `  shot ${tc(h.from)}-${tc(h.to)}: ${h.what} | cut: ${h.cut}`),
+  ...x.odd.map((d) => `  odd at ${tc(d.t)}: ${d.what}`),
+].join("\n");
+export function checkTask(o: { from: number; to: number; duration: number; notes: { id: string; t: number; category: string; text: string }[]; observers: Parameters<typeof seen>[0][]; whole?: { beats: { from: number; to: number; where: string; what: string }[]; props: { what: string; firstSeen: number; note: string }[]; setups: { at: number; setup: string; paidOff: string }[] } }) {
+  const two = o.observers.length > 1;
+  return `# Task
+Reviewers wrote the notes below about ${span(o.from, o.to, o.duration)} of a drama episode. ${two ? "Two observers" : "An observer"} watched and listened to that part without seeing the notes and described it. Check every note against ${two ? "the two descriptions" : "the description"}.
+
+For each note:
+1. List its factual claims, at most three: what it says is seen or heard (who does what, how a line is said, what is or is not shown or audible). Leave out the opinion (too slow, adds nothing, weak).
+2. Give each claim a status:
+   - "shown": ${two ? "an observer" : "the observer"} describes the same thing;
+   - "silent": ${two ? "neither description speaks" : "the description does not speak"} about it. Small things are often missed (a warped hand, a pattern, a short glitch, a detail of clothing): that is not a contradiction;
+   - "opposite": ${two ? "an observer describes the opposite at that moment and the other observer does not support the note" : "the observer describes the opposite at that moment"}. Quote the words.
+   Only four kinds of claim can be "opposite", because only these can be settled from a description:
+   a. how a line is said: the note says calmly, flatly or without strain, and the observer heard panting, strain, urgency or fear in that line (or the reverse);
+   b. whether something is heard: the note says a sound, a line or music is missing or cannot be heard, and the observer heard it clearly;
+   c. whether a mouth moves: the note says a line plays over a closed or frozen mouth, and the observer saw it move with the words;
+   d. whether something is there at all: the note says a person, an object, an action or a shot is missing or never shown, and the observer describes it at that moment; or the note says someone is free, untied, absent or alone, and the observer describes the opposite state.
+   A claim about how something looks is never "opposite": that a move looks unnatural, stiff or fake, that an effect, a face or a place looks wrong, that clothing, hair or an object changes between shots, that a position or a distance jumps. The observers describe what happens, not how well it is made, so their account of the action says nothing against such a note: "shown" or "silent".
+   A difference of degree is not the opposite either: "too calm" against "calm", "flat" against "steady, even", "a bright smile" against "a slight smile", "blank" against "surprised" are "shown" or "silent".
+3. The verdict: "contradicted" when the claim the note is built on is "opposite"; "partly" when only a side claim is "opposite" and the note still stands without it, and then "text" is the note with that claim removed and nothing else changed; otherwise "confirmed".
+A note about the story (a setup that goes nowhere, something never explained) is checked against the summary of the whole episode.
+Give one verdict for every note id.
+${o.whole ? `
+# Summary of the whole episode
+${[...o.whole.beats.map((b) => `  ${tc(b.from)}-${tc(b.to)} (${b.where}): ${b.what}`), ...o.whole.props.map((q) => `  prop ${q.what}: first seen ${tc(q.firstSeen)}: ${q.note}`), ...o.whole.setups.map((u) => `  setup at ${tc(u.at)}: ${u.setup} -> ${u.paidOff}`)].join("\n")}
+` : ""}
+# Notes
+${o.notes.map((n) => `${n.id} ${tc(n.t)} [${n.category}] ${n.text}`).join("\n")}
+
+${o.observers.map((x, i) => `# Observer${two ? ` ${i + 1}` : ""}\n${seen(x)}`).join("\n\n")}`;
 }
 
 export function gapTask(o: { from: number; to: number; duration: number; shots: number[]; lines?: Line[]; have: { t: number; text: string }[] }) {

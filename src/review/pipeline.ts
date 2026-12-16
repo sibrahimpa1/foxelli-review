@@ -6,13 +6,15 @@ import { createReadStream } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { COMBINE, GAP, LEDGER, LIMITS, PIPELINE_VERSION, SHAPE, STEPS, TRANSCRIPT_CONTEXT, VERIFY, VIEWS } from "./config.ts";
+import { CHECK, COMBINE, EDIT, EDIT_VIDEO, GAP, LEDGER, LIMITS, OBSERVERS, PIPELINE_VERSION, SHAPE, STEPS, TRANSCRIPT_CONTEXT, VERIFY, VIEWS } from "./config.ts";
 import { detect } from "./detectors.ts";
 import { Gateway, type CallCache, type Part } from "./gateway.ts";
 import { chunkPlan, cutChunk, dataUrl, prepare, probe, slowedClip } from "./media.ts";
+import { applyEdit, maxNotes } from "./edit.ts";
+import { applyCheck } from "./check.ts";
 import { merge, oneSentence, plain } from "./merge.ts";
-import { audioTask, combineTask, COMMON, compareTask, dialogueTask, gapTask, ledgerTask, guideBlock, PROMPT_IDS, shotsTask, slowedTask, verifyTask, visualTask, voiceTask, watchTask } from "./prompts.ts";
-import { AudioOutput, CombineOutput, LedgerOutput, ShotsOutput, VerifyOutput, ViewOutput, type AudioLine, type Progress, type ReviewResult, type Source, type ViewNote, type ViewStatus } from "./schema.ts";
+import { audioTask, combineTask, COMMON, compareTask, dialogueTask, editTask, gapTask, ledgerTask, guideBlock, OBSERVE_INTRO, observeTask, wholeTask, checkTask, PROMPT_IDS, shotsTask, slowedTask, verifyTask, visualTask, voiceTask, watchTask } from "./prompts.ts";
+import { AudioOutput, CheckOutput, CombineOutput, EditOutput, ObserveOutput, WholeOutput, LedgerOutput, ShotsOutput, VerifyOutput, ViewOutput, type AudioLine, type Progress, type ReviewResult, type Source, type ViewNote, type ViewStatus } from "./schema.ts";
 import { LIVE_GUIDE } from "./guides.ts";
 
 export { ReviewRefused } from "./media.ts";
@@ -25,6 +27,7 @@ export type ReviewOptions = {
   apiKey?: string;
   signal?: AbortSignal;
   id?: string; // precomputed sha256 of the file
+  name?: string; // the uploaded file's name: the editor reads it for the episode number
 };
 
 export async function hashFile(file: string): Promise<string> {
@@ -52,6 +55,8 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
     const views: { source: Source; notes: ViewNote[] }[] = [];
     const statuses: ViewStatus[] = [];
     let lines: AudioLine[] = [];
+    const observed: (ObserveOutput | null)[][] = OBSERVERS.map(() => []);
+    let whole: WholeOutput | null = null;
     const guide = guideBlock(opts.guide ?? LIVE_GUIDE);
 
     const runView = async (name: string, source: Source, fn: () => Promise<ViewNote[]>) => {
@@ -115,6 +120,31 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
             return notes.filter((n) => n.t >= c.start - 1 && n.t <= c.end + 1);
           }));
         }
+      }
+      // The observers: each piece described with sound by two different models that see no note and no guide, and
+      // one neutral summary of the whole episode. They run beside the passes; the check after the editor reads them.
+      if (CHECK && EDIT) {
+        for (const [k, model] of OBSERVERS.entries()) for (const [i, c] of chunks.entries()) {
+          jobs.push((async () => {
+            const describe = async () => gw.json({
+                step: `observe ${k + 1}${chunks.length > 1 ? ` ${i + 1}/${chunks.length}` : ""}`, promptId: PROMPT_IDS.observe, cfg: { ...STEPS.observe, model }, schema: ObserveOutput, mediaSeconds: c.end - c.start,
+                content: [{ type: "text", text: OBSERVE_INTRO }, { type: "video_url", video_url: { url: await dataUrl(await clips[i], "video/mp4") } }, { type: "text", text: observeTask({ from: c.start, to: c.end, duration: p.duration }) }],
+              });
+            // one more try when the first times out or fails and there is time: a piece with one observer is checked
+            // on that observer's word alone
+            try { observed[k][i] = await describe(); } catch {
+              try { observed[k][i] = t0 + LIMITS.deadlineMs - Date.now() > 300_000 ? await describe() : null; } catch { observed[k][i] = null; } // a piece nobody described is simply not checked
+            }
+          })());
+        }
+        jobs.push((async () => {
+          try {
+            whole = await gw.json({
+              step: "whole", promptId: PROMPT_IDS.whole, cfg: STEPS.whole, schema: WholeOutput, mediaSeconds: p.duration,
+              content: [{ type: "text", text: OBSERVE_INTRO }, { type: "video_url", video_url: { url: await dataUrl(proxy, "video/mp4") } }, { type: "text", text: wholeTask({ duration: p.duration }) }],
+            });
+          } catch { whole = null; }
+        })());
       }
       if (signals.glitchWindows.length) {
         jobs.push(runView("slowed", "slowed", async () => {
@@ -209,9 +239,67 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
         notes = notes.filter((n) => !out.has(n.id));
       }
     }
+    // The editor. Every pass above looks for problems; none of them sees what the others wrote, so the merged list
+    // repeats itself and carries notes a second look does not confirm. One call with the whole episode and the whole
+    // list writes the review. When it fails, the unedited list is returned and the result says so.
+    let edit: ReviewResult["edit"];
+    if (EDIT && !opts.noModels && gw.hasKey && notes.length) {
+      emit({ type: "stage", stage: "edit", detail: `Editing ${notes.length} candidate notes into the review` });
+      const s0 = Date.now();
+      // The editor watches the episode again (about a minute). With less than 110 s left before the deadline it works
+      // from the notes, the shot list and the transcript alone, which takes half as long and still removes the repeats.
+      // one more try when the first answer fails and there is time for it: an unedited list is the worst outcome
+      for (let attempt = 0; attempt < 2 && !edit?.ok; attempt++) {
+      if (attempt && t0 + LIMITS.deadlineMs - Date.now() < 150_000) break;
+      const withVideo = EDIT_VIDEO && t0 + LIMITS.deadlineMs - Date.now() > 110_000;
+      try {
+        const out = await gw.json({
+          step: "edit", promptId: PROMPT_IDS.edit, cfg: STEPS.edit, schema: EditOutput, mediaSeconds: p.duration,
+          content: [{ type: "text", text: COMMON + "\n\n" + guide }, ...(withVideo ? [{ type: "video_url" as const, video_url: { url: await dataUrl(proxy, "video/mp4") } }] : []), { type: "text", text: editTask({ video: withVideo, duration: p.duration, max: maxNotes(p.duration), name: opts.name, shots: signals.shots, lines, notes }) }],
+        });
+        const candidates = notes.length;
+        ({ notes, more } = applyEdit({ notes, more, out, duration: p.duration }));
+        edit = { candidates, ok: true };
+      } catch (e) {
+        edit = { candidates: notes.length, ok: false, error: (e as Error).message.slice(0, 160) };
+      }
+      }
+      const st = { name: "edit", ok: edit!.ok, ms: Date.now() - s0, costUsd: 0, notes: edit!.ok ? notes.length : 0, ...(edit!.error ? { error: edit!.error } : {}) };
+      statuses.push(st);
+      emit({ type: "view", view: st });
+    }
+    // The blind check. Every note of the two lists is compared with what the observers saw and heard in its piece.
+    let check: ReviewResult["check"];
+    if (CHECK && edit?.ok) {
+      const listed = [...notes, ...more.filter((n) => n.left === "smaller")];
+      emit({ type: "stage", stage: "check", detail: `Checking ${listed.length} notes against what two observers saw and heard` });
+      const s0 = Date.now();
+      try {
+        const taken = new Set<string>();
+        const parts = chunkList.map((c, i) => {
+          const mine = listed.filter((n) => !taken.has(n.id) && n.t >= c.start - 0.01 && (n.t < c.end || i === chunkList.length - 1));
+          mine.forEach((n) => taken.add(n.id));
+          return { c, i, notes: mine, obs: observed.map((o) => o[i]).filter((x): x is ObserveOutput => Boolean(x)) };
+        }).filter((x) => x.notes.length && x.obs.length);
+        if (!parts.length) throw new Error("no observer description came back");
+        const outs = await Promise.all(parts.map((x) => gw.json({
+          step: `check${chunkList.length > 1 ? ` ${x.i + 1}/${chunkList.length}` : ""}`, promptId: PROMPT_IDS.check, cfg: STEPS.check, schema: CheckOutput, mediaSeconds: 0,
+          content: [{ type: "text" as const, text: checkTask({ from: x.c.start, to: x.c.end, duration: p.duration, notes: x.notes, observers: x.obs, whole: whole ?? undefined }) }],
+        }).catch(() => null)));
+        if (!outs.some(Boolean)) throw new Error("the check did not answer");
+        const r = applyCheck({ notes, more, verdicts: outs.flatMap((o) => o?.notes ?? []) });
+        ({ notes, more } = r);
+        check = { ok: true, checked: r.checked, contradicted: r.contradicted, amended: r.amended, observers: Math.max(...parts.map((x) => x.obs.length)) };
+      } catch (e) {
+        check = { ok: false, checked: 0, contradicted: 0, amended: 0, observers: 0, error: (e as Error).message.slice(0, 160) };
+      }
+      const st = { name: "check", ok: check.ok, ms: Date.now() - s0, costUsd: 0, notes: check.contradicted, ...(check.error ? { error: check.error } : {}) };
+      statuses.push(st);
+      emit({ type: "view", view: st });
+    }
     // a pass costs what its own calls cost; the difference taken while it ran also counted the passes beside it
     for (const s of statuses) {
-      const own = gw.trace.filter((r) => (s.name === "character and continuity" ? /^(?:ledger|compare)/.test(r.step) : r.step === s.name));
+      const own = gw.trace.filter((r) => (s.name === "character and continuity" ? /^(?:ledger|compare)/.test(r.step) : s.name === "check" ? /^(?:check|observe|whole)/.test(r.step) : r.step === s.name));
       s.costUsd = Number(own.reduce((a, r) => a + r.costUsd, 0).toFixed(4));
     }
     const partial = statuses.filter((s) => !s.ok).map((s) => s.name);
@@ -221,7 +309,7 @@ export async function reviewEpisode(file: string, opts: ReviewOptions = {}): Pro
       file: { duration: p.duration, width: p.width, height: p.height, bytes },
       notes, more, views: statuses.sort((a, b) => a.name.localeCompare(b.name)), partial, signals,
       counts: { shots: signals.shots.length + 1, dialogueLines: lines.length, volumeJumps, glitchWindows: signals.glitchWindows.length },
-      costUsd: Number(gw.costUsd.toFixed(4)), ms: Date.now() - t0, trace: gw.trace, verify,
+      costUsd: Number(gw.costUsd.toFixed(4)), ms: Date.now() - t0, trace: gw.trace, verify, edit, check,
     };
     emit({ type: "result", result });
     return result;

@@ -3,7 +3,7 @@
 const num = (k: string, d: number) => (process.env[k] ? Number(process.env[k]) : d);
 const str = <T extends string>(k: string, d: T) => (process.env[k] as T | undefined) ?? d;
 
-export const PIPELINE_VERSION = "v3.3";
+export const PIPELINE_VERSION = "v4.2";
 
 export type Reasoning = "low" | "medium" | "high";
 export type StepConfig = { model: string; temperature: number; maxTokens: number; reasoning: Reasoning; timeoutMs: number; why: string };
@@ -21,6 +21,11 @@ export const TRANSCRIPT_CONTEXT = str<string>("REVIEW_TRANSCRIPT", "off") === "o
 
 // Which picture views run on every piece. voice and visual are specialists: one job each, so the general views'
 // weakest categories (voice, acting, AI glitches, character drift) get a pass of their own.
+// The blind check: observers describe each piece without seeing the notes, then every note is compared with what
+// they saw and heard. Two different models, so a note is removed only when one says the opposite and the other
+// does not support the note.
+export const CHECK = str("REVIEW_CHECK", "on") === "on";
+export const OBSERVERS = str<string>("REVIEW_OBSERVERS", `${VIDEO_MODEL},google/gemini-4-neon`).split(",").filter(Boolean);
 export const VIEWS = str<string>("REVIEW_VIEWS", "watch,shots,shots2,voice,dialogue").split(",").filter(Boolean) as ("watch" | "shots" | "shots2" | "voice" | "visual" | "dialogue")[];
 
 // Second round, per piece: "gap" sees the notes already written and looks only for what they miss; "verify" gives
@@ -30,8 +35,11 @@ export const VERIFY = str<string>("REVIEW_VERIFY", "off") as "off" | "report" | 
 // Notes on story, editing and performance inside one shot become one note (strategists write one note per shot).
 export const COMBINE = str<string>("REVIEW_COMBINE", "off") === "on";
 export const LEDGER = str<string>("REVIEW_LEDGER", "on") === "on";
+// The last step: an editor sees the whole episode and every merged note, and writes the review that is shown.
+export const EDIT = str<string>("REVIEW_EDIT", "on") === "on";
+export const EDIT_VIDEO = str<string>("REVIEW_EDIT_VIDEO", "on") === "on";
 
-export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "dialogue" | "gap" | "verify" | "ledger" | "compare" | "combine" | "audio" | "slowed", StepConfig> = {
+export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "dialogue" | "gap" | "verify" | "ledger" | "compare" | "combine" | "edit" | "audio" | "slowed" | "observe" | "whole" | "check", StepConfig> = {
   watch: {
     model: VIDEO_MODEL, temperature: 0.3, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,
     why: "Hydrogen: same recall as Neon on our cuts (18.2% vs 19.6%, inside judge noise) at half the price. Low reasoning: about 60% of a pass's cost was hidden reasoning.",
@@ -55,6 +63,22 @@ export const STEPS: Record<"watch" | "shots" | "shots2" | "voice" | "visual" | "
   combine: {
     model: VIDEO_MODEL, temperature: 0.1, maxTokens: 8000, reasoning: "low", timeoutMs: 90_000,
     why: "Text only: rewrites several notes on one shot as one sentence. No new judgement, so low reasoning.",
+  },
+  edit: {
+    model: str("REVIEW_EDIT_MODEL", VIDEO_MODEL), temperature: 0.1, maxTokens: num("REVIEW_EDIT_MAX_TOKENS", 14_000), reasoning: str<Reasoning>("REVIEW_EDIT_REASONING", "low"), timeoutMs: 120_000,
+    why: "The editor: watches the whole episode with every candidate note in hand, keeps one note per problem that is really there, words it, and sorts it into the review or the second list. Two lists of up to 24 notes with its reasoning ran into an 8,000-token limit on 2 of 12 cuts, hence 14,000.",
+  },
+  observe: {
+    model: VIDEO_MODEL, temperature: 0, maxTokens: 8000, reasoning: "low", timeoutMs: 150_000,
+    why: "The observer: describes one piece with sound (every line and how it is said, every shot, anything odd) without seeing a note. The model is set per observer.",
+  },
+  whole: {
+    model: VIDEO_MODEL, temperature: 0, maxTokens: 6000, reasoning: "low", timeoutMs: 120_000,
+    why: "A neutral summary of the whole episode: beats, props, setups and where they pay off. Story notes are checked against it.",
+  },
+  check: {
+    model: VIDEO_MODEL, temperature: 0, maxTokens: 8000, reasoning: "low", timeoutMs: 90_000,
+    why: "Text only: compares each note of one piece with the observers' descriptions, claim by claim.",
   },
   gap: {
     model: str("REVIEW_GAP_MODEL", VIDEO_MODEL), temperature: 0.5, maxTokens: 12000, reasoning: REASONING, timeoutMs: 150_000,
@@ -95,7 +119,7 @@ export const LIMITS = {
   maxCalls: num("REVIEW_MAX_CALLS", 60), // a fixed workflow: 5 calls per 55 s piece plus 3; no loop can run past this
   maxCostUsd: num("REVIEW_MAX_COST_USD", 5), // reserved before each call, not checked after; a 2.5 min episode costs about $1.30
   // Vercel Hobby caps a function at 300 s: stop at 270 s and return what has arrived (Pro allows 800 s)
-  deadlineMs: num("REVIEW_DEADLINE_MS", 270_000),
+  deadlineMs: num("REVIEW_DEADLINE_MS", 600_000),
   // 429 / 5xx / network only, never after a timeout. Waits double from retryBaseMs up to 30 s: 2, 4, 8, 16, 30 s,
   // so a call rides out a provider outage of about a minute. One retry 2 s later did not: on 2026-12-15 every
   // call of a review got HTTP 502 twice within 5 s and the review came back empty.
@@ -111,6 +135,14 @@ export const SHAPE = {
   clampMax: 1.5, // AI notes land a median 1.7 s before the strategist's; move them into the shot, never past it
   criticalShare: 0.2, // strategists mark ~10% "must"; severity carries no ranking signal, so it is capped
   slowedWindows: 6,
+  // The editor's ceiling, not its target: one note per 6 s, between 10 and 24. On the tuning cuts it stopped at 15-18
+  // of its own accord; a ceiling of one per 10 s cut it off at 9 on the roughest cut and lost half its matches.
+  editSecondsPerNote: num("REVIEW_EDIT_SECONDS_PER_NOTE", 6),
+  editMin: 10,
+  // The same ceiling holds for the editor's second list of smaller notes. A shorter review (its first 8 to 12 notes)
+  // was measured and dropped: those matched a strategist note no more often than the rest (14% against 16%).
+  editMax: num("REVIEW_EDIT_MAX", 24),
+  editCriticalShare: 0.25,
   proxyWidth: 360,
   barHeight: 44,
 };

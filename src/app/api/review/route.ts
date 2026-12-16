@@ -8,7 +8,7 @@ import { callCache, discardBlobUpload, fetchBlobUpload, getResult, hasMedia, KEE
 import { addSpend, lock, sameOrigin, spendOk } from "@/review/guard.ts";
 import { modelOutage, type Progress, type ReviewResult } from "@/review/schema.ts";
 
-export const maxDuration = 300; // Vercel Hobby maximum; the pipeline stops itself at 270 s
+export const maxDuration = 800; // Vercel Pro maximum with Fluid compute; the pipeline stops itself at 600 s
 
 // The uploaded file's name is shown in the list of reviews: keep the last path part, no control characters.
 const cleanName = (v: unknown) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, "").split(/[\\/]/).pop()!.trim().slice(0, 120);
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
         if (!(await spendOk())) throw new Error("The daily review budget is spent. Try again tomorrow.");
         // the playback copy is encoded while the model views are out, so it adds no time
         let media: Promise<void> | undefined;
-        const job = reviewEpisode(file, { id: sha, cache: callCache, signal: req.signal, onProgress: (p) => {
+        const job = reviewEpisode(file, { id: sha, name: name || undefined, cache: callCache, signal: req.signal, onProgress: (p) => {
           if (p.type === "stage" && p.stage === "views" && KEEP_MEDIA) media ??= keepMedia(file, sha).catch(() => {});
           if (p.type !== "result") send(p);
         } });
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
         if (KEEP_MEDIA) {
           media ??= keepMedia(file, sha).catch(() => {});
           // never past the function limit: a review without its playback copy is still a review
-          await Promise.race([media, new Promise<void>((r) => setTimeout(r, Math.max(5_000, 290_000 - (Date.now() - t0))))]);
+          await Promise.race([media, new Promise<void>((r) => setTimeout(r, Math.max(5_000, (maxDuration - 10) * 1000 - (Date.now() - t0))))]);
         }
         send({ type: "result", result });
       } catch (e) {

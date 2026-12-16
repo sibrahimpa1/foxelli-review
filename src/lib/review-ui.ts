@@ -33,6 +33,7 @@ const PASS: Record<string, string> = {
   slowed: "Slow motion",
   "character and continuity": "Characters and continuity",
   gap: "Second look",
+  edit: "Editor",
   verify: "Verification",
 };
 export function passLabel(name: string) {
@@ -59,11 +60,28 @@ export function startHere<T extends Pick<Note, "category" | "severity" | "t">>(n
   return [...notes].sort((a, b) => rank(a) - rank(b) || a.t - b.t).slice(0, k).sort((a, b) => a.t - b.t);
 }
 
+// What the editor left out of the review, by reason. Reviews made before the editor have one unnamed group.
+const LEFT: { left: NonNullable<Note["left"]>; title: (n: number) => string; note: string }[] = [
+  { left: "contradicted", title: (n) => `${count(n, "note")} contradicted by a second look`, note: "Two observers described the video with sound without seeing any note. What they saw or heard at these moments was the opposite of the note, so it was taken out." },
+  { left: "repeat", title: (n) => `${count(n, "repeat")} of a note in the review`, note: "The same problem written again by another pass, or at another moment. The review keeps one note for it." },
+  { left: "not-worth-it", title: (n) => `${n} too small to act on`, note: "The editor found these true but would not stop the video for them." },
+  { left: "not-there", title: (n) => `${n} not found in the video`, note: "The editor watched for these and could not see or hear them." },
+  { left: "unconfirmed", title: (n) => `${count(n, "measurement")} no pass confirmed`, note: "Volume jumps, freezes and character changes that code measured and no viewing pass noticed." },
+];
+// The editor's second list: true, distinct notes it would not send first. Shown under the review and in the export.
+export const smallerNotes = (more: Note[]) => more.filter((n) => n.left === "smaller");
+export function leftOut(more: Note[]) {
+  const groups = LEFT.map((g) => ({ ...g, notes: more.filter((n) => n.left === g.left) })).filter((g) => g.notes.length).map((g) => ({ key: g.left, title: g.title(g.notes.length), note: g.note, notes: g.notes }));
+  const old = more.filter((n) => !n.left);
+  return { groups, old, dropped: groups.reduce((a, g) => a + g.notes.length, 0) };
+}
+
 // Spreadsheet-safe CSV: a cell starting with = + - @ is prefixed so it cannot run as a formula.
-export function toCsv(notes: Note[]) {
+export function toCsv(notes: Note[], smaller: Note[] = []) {
   const cell = (s: string) => { const v = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; return `"${v.replace(/"/g, '""')}"`; };
   const first = new Set(startHere(notes));
-  return ["timecode,category,severity,description,also_at,start_here", ...notes.map((n) => [n.timecode, n.category, n.severity, n.text, (n.also ?? []).map((a) => a.timecode).join(" "), first.has(n) ? "yes" : ""].map(cell).join(","))].join("\n");
+  const row = (n: Note, list: string) => [n.timecode, n.category, n.severity, n.text, n.fix ?? "", (n.also ?? []).map((a) => a.timecode).join(" "), first.has(n) ? "yes" : "", list].map(cell).join(",");
+  return ["timecode,category,severity,description,fix,also_at,start_here,list", ...notes.map((n) => row(n, "review")), ...smaller.map((n) => row(n, "smaller"))].join("\n");
 }
 export function download(name: string, body: string, type: string) {
   const a = document.createElement("a");

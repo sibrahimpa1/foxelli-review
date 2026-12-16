@@ -47,7 +47,8 @@ async function worker() {
     const dest = join(out, `${name}.json`);
     if (existsSync(dest) && !flag("force")) { console.log(`skip ${name} (exists)`); continue; }
     if (spent >= budget) { stopped = true; console.log(`budget $${budget} reached, stopping`); break; }
-    const r = await reviewEpisode(c.file, { guide: guideFor(c.series), cache: callCache, noModels });
+    // the file name a studio would give the cut: the episode number, no series title
+    const r = await reviewEpisode(c.file, { guide: guideFor(c.series), cache: callCache, noModels, name: `${c.episode} v${c.v}.mp4` });
     spent += r.costUsd;
     writeFileSync(dest, JSON.stringify(r));
     const failed = r.partial.length ? `, incomplete: ${r.partial.join(", ")}` : "";
