@@ -8,7 +8,7 @@ The brief allows the video only: no series bible, no character names, no cast im
 
 ## What I built instead: focused views, chosen by measurements
 
-The design is a fixed workflow. Code measures, the model watches and words, and code decides what is kept.
+The design is a fixed workflow. Code measures, the model watches and words, an editor call chooses the review, and code applies its choice.
 
 1. **One ffmpeg decode** produces:
    - a 360 px copy with the original time burnt into a bar above the picture;
@@ -35,7 +35,16 @@ The design is a fixed workflow. Code measures, the model watches and words, and 
    - A note on the words of a line stays a note of its own, unless another pass says the same thing at that moment.
    - The same problem at several moments (same category, and most of the same content words or the same delivery complaint about the same speaker) is one note that lists the later times.
    - Critical notes are capped at 20%, and each timecode is moved into the shot it is about.
-   - Everything left out stays visible under "more findings", outside the review and the export.
+   - What this leaves is the list of candidates, about 79 per cut.
+5. **Edit, one call:** the model gets the whole 360 px copy, the house guide, the shot list, the transcript and every candidate (timecode, category, how many passes reported it, text, fix). It is asked to:
+6. **Check, blind:** while the passes run, two observers (Gemini 4 Hydrogen and Gemini 4 Neon) describe each piece with sound: every line with its delivery, audibility and whether the mouth moves, the sound, every shot, anything odd. They get no note and no house guide, so they cannot agree with a note out of politeness. A third call writes a neutral summary of the whole episode for story notes. After the edit, one text call per piece compares each note of the two lists with the descriptions, claim by claim, and code applies the verdicts.
+   - check each candidate against the video and name the ones it cannot see or hear;
+   - write one note per problem, also when the candidates for it sit at different times or under different categories;
+   - keep what this studio's strategists would write (an unclear line or moment first, then lines, acting, shots, character look and plainly AI-made shots; sound levels, lip-sync and background details only when any viewer would be thrown);
+   - reword each kept note as one sentence of at most 25 words, with a fix of at most 12;
+   - put in the review the notes it would send if it could send only those, the most important first; the ceiling is one note per 6 s, between 10 and 24;
+   - put in a second list every other problem that is really in the video, not covered by a note, and fixable in one shot or one line, under the same ceiling.
+   Code applies the answer. A note keeps the timecode, category and evidence frames of the candidate it is placed at; the later moments of the same problem are listed with it; critical notes are capped at one in four, in the editor's order. A note the review has no room for moves to the second list, and a note there is never critical. Every candidate is in one of the two lists or listed below them as a repeat, too small to act on, not found in the video, or an unconfirmed measurement. An id the model made up is ignored, an answer with no usable note counts as a failure, and a failed editor returns the candidates with a notice.
 
 The house guide that tells the model what strategists care about is distilled from the example notes. For evaluation, each series is reviewed with a guide built only from the other three series.
 
@@ -85,15 +94,75 @@ I tried three other ways to cut the list, and each removed found issues as fast 
 | Rules that drop weak single-source notes | 54 | 13–14 |
 | One note per 2.5 s | 35 | 9–10 |
 
-The brief weighs issues found at 40% and false positives at 25%, so the live setup keeps the notes. The interface carries the length instead: notes are grouped by shot, critical notes can be shown alone, and the list follows the video.
+The brief weighs issues found at 40% and false positives at 25%, so the first version kept the notes. The interface carried the length instead: notes are grouped by shot, critical notes can be shown alone, and the list follows the video.
 
-**Where to begin.** The list cannot be cut, but it can say where to start. Which kind of note a strategist is most likely to have written was learned on three series and tried on the fourth, for each series in turn: story and clarity notes came first every time. "Start here" lists 15 notes per cut, story first and critical before the rest. On the 12 cuts those 15 held 21 of the 53 matches before the dialogue pass, where 15 picked at random held 11; with the dialogue notes in the list they hold 18 of 57, against 12. That is 13% of the strategists' notes, below the baseline, so they are a shortlist on top of the full review and not a replacement for it. The number of passes that agree on a note, its severity alone and its source gave no such order.
+**Where to begin** (shown only when a review has 20 notes or more, that is, when the editor did not run). The list could not be cut in code, but it could say where to start. Which kind of note a strategist is most likely to have written was learned on three series and tried on the fourth, for each series in turn: story and clarity notes came first every time. "Start here" lists 15 notes per cut, story first and critical before the rest. On the 12 cuts those 15 held 21 of the 53 matches before the dialogue pass, where 15 picked at random held 11; with the dialogue notes in the list they hold 18 of 57, against 12. That is 13% of the strategists' notes, below the baseline, so they are a shortlist on top of the full review and not a replacement for it. The number of passes that agree on a note, its severity alone and its source gave no such order.
+
+**The editor, added after the first feedback.** The feedback on the first version: the notes were all over the place, and some were irrelevant. Reading the review of a fresh 130 s episode showed why. Of 62 notes, the same problem was written up to four times by different passes at different moments, a measured volume jump was marked critical, and some notes were cut off at a full stop inside a quoted line. The saved judge labels said the same from the other side: 7% of the 953 notes on the 12 cuts match a strategist note as the same note and 14% as the same or a related one; the 58 notes that carried a measurement matched none; and a note more passes agreed on was not more likely to match (16%, 11% and 6% as the same or a related note, for one, two and three passes), so no rule on sources or categories could pick the good ones.
+
+The editor step (5 above) was written on three cuts of two series and then run on all twelve. Judged by the same model judge, majority of three shuffled repeats:
+
+| Shown to the reviewer | Notes per cut | Notes that match a strategist note (same / same or related) | Strategist notes found (same / same or related) |
+|---|---|---|---|
+| All candidates (the first version) | 79 | 7% / 14% | 40% / 76% |
+| Edited review alone (v4.0) | 17 | 12% / 31% | 16% / 43% |
+| **Review and smaller notes (v4.1; live adds the second look)** | **18 + 18** | **10% / 22%** | **30% / 66%** |
+
+By series group: on the three cuts the prompt was written on, the edited notes match at 24% / 65% (the candidates there: 14% / 29%); on the other nine at 8% / 20% (candidates: 4% / 9%). Most of those nine are late versions with one to three strategist notes, so a review of 15 notes cannot score high there. The median timecode error of the 23 same-note matches is 1.2 s: a merged note sits where the problem first shows, which is not always where the strategist put it. The editor costs $0.08 and takes 42 to 85 s.
+
+What was tried on the way, each on the three tuning cuts unless noted:
+
+| Tried | Result |
+|---|---|
+| Medium reasoning and a verdict for every candidate | 218 s and $0.24 per cut, hit the output limit, and kept volume and background notes: 2 matches of 19, the same as picking at random. Low reasoning and a prompt that names what strategists write: $0.08 and about a minute |
+| A ceiling of one note per 10 s | 13 notes per cut, 9 of 72 strategist notes on the saved labels. With a loose ceiling the editor stopped at 15 to 18 by itself and found 15 |
+| The editor without the video (candidates, shot list and transcript only) | 37 s instead of 60 s, but 31% of its notes matched instead of 50%. Kept only as the fallback when under 110 s remain |
+| A stronger model as the editor (Gemini 4 Neon) | The same result on the saved labels (48% of its notes matched, against 46%) at 2.7 times the cost and 94 s. Not used |
+| A short review of the editor's first 8 to 12 notes, the rest below as "smaller notes" (all 12 cuts) | The first notes matched no more often than the whole list (14% against 16% as the same note, on the saved labels), so the split lost found notes (19 against 33) and bought no precision. Dropped. The second list of v4.1 is a different thing: it adds notes the editor had left out, it does not split its list |
+
+**Wrong notes after the edit.** The model rater used above watched the video around all 184 edited notes that are not measurements. Of the 161 that match no strategist note it called 50 incorrect (31%; before the edit 34%). With matched and measured notes counted as true that is about 25% of the review (95% CI 21–29%), against 30% (23–36%) before: inside the noise. The editor removes repeats and trivia; it does not remove errors, although its prompt asks it to check each candidate against the video. The rater's own error stays large: it called 6 of the 23 notes a strategist confirmed incorrect, and reading those six, the note was right in at least five (the rater saw a 9 s clip, or objected to one detail). So the rater is still not usable as a filter, and the real share of wrong notes is below 25% by an unknown margin. Counts are in `evals/accuracy-edited.json`.
+
+**Rough cuts and late cuts.** On the 7 cuts where the strategist wrote 10 or more notes, 47% of the edited notes are the same as or related to a strategist note (18% the same). On the 5 late cuts with 1 to 7 strategist notes it is 7% (2%), because the editor still writes about 15 notes there. Four signals were checked for a way to shorten the review on a clean cut or to put the right notes first, each against the judge's labels and the rater's verdicts:
+
+| Signal | Same or related, by group | Rated wrong, by group |
+|---|---|---|
+| The editor's order (notes 1–4, 5–8, 9–12, later) | 29%, 33%, 25%, 35% | no difference |
+| Critical or minor | 30%, 31% | 29%, 31% |
+| Passes that agree (1, 2, 3, 4) | 39%, 30%, 31%, 27% | 33%, 27%, 33%, 38% |
+| A quoted line that is not in the transcript | 27% against 31% | 18% against 30% (they are on-screen text, read correctly) |
+
+None separates the notes. Category does a little: story and editing notes are the same as a strategist note 20% and 18% of the time, audio, continuity and picture notes 0 to 3%, but those categories are in the brief, so they stay. What would help is not in the video: which version this is and what was already accepted.
+
+**The second list (v4.1).** The review alone fell below the brief's baseline on the heaviest criterion, so I traced where the matches went, on the three tuning cuts only. The candidates there match 30 of 72 strategist notes as the same note; the review kept 11. Of the 19 lost, 13 were candidates the editor had called too small to act on (a line said too flat, a reaction cut before it lands, a voice-over to remove), 3 were folded into a broader note and 2 were kept with a different point. Two things followed. The editor's prompt now says that these short notes belong in a review when they are true, and that a note about a line contradicting the picture is kept only when the viewer would be lost. And the editor writes a second list: every other problem that is really there and fixable in one shot or one line.
+
+Judged once, both lists together, on all 12 cuts (majority of three shuffled repeats): 36 notes per cut (18 + 18), 43 of 143 strategist notes found as the same note (30%) and 94 as the same or a related one (66%); 10% / 22% of the notes match. On the three tuning cuts 24% / 62% found, on the other nine 37% / 69%. Inside that run the review notes match more often than the smaller ones (13% / 24% against 7% / 19%), so the split carries some signal, where the editor's order inside one list carried none. The review's own share in that run (19% / 36% found) is a lower bound, since the judge gives each strategist note to one AI note across both lists. On rough cuts 35% of the review notes and 29% of the smaller ones match; on late cuts 10% and 4%. Median timecode error of the 43 same-note matches: 1.45 s. The editor now costs $0.10 and takes 43 to 90 s; with an 8,000-token output limit 2 of 12 answers were cut off and repaired by a second call, so the limit is 14,000. The wrong-note rater was not run again on these lists.
+
+One idea was dropped before any run: one problem per note. On the tuning cuts the edited notes that name two things matched as the same note more often than the single-claim ones (43% against 8%), so splitting them had nothing to gain.
+
+**The second look (v4.2).** The rater above says the editor does not remove errors, and reading the wrong notes showed a pattern: most are claims about how a line is said ("too calmly", "flat") or about something missing ("the sound is not heard", "the line plays over a closed mouth"). The passes that write those notes are asked to find problems, and a model asked to find problems finds them. So I checked the review of the fresh episode a different way: two models described it with sound without seeing a note, and I compared the 25 notes of the two lists with the descriptions by hand. 14 hold, 4 are arguable and 7 are contradicted (a character said to speak calmly is out of breath in both descriptions; a character said to be free was just tied up).
+
+That comparison is now a step. What was tried, on the fresh episode and two tuning cuts unless noted:
+
+| Tried | Result |
+|---|---|
+| A clip of 10 to 18 s around each note, described after the editor | The same verdicts as whole 55 s pieces on 73 of 78 notes, at twice the cost and 60 to 70 s more after the editor. Not used |
+| One observer, one compare call for the whole episode | Caught 3 of the 7 on the fresh episode; 2 of 9 removals questionable |
+| One observer, claim by claim, one call per piece | Caught more, and removed a true note and an arguable one on the fresh episode |
+| Two observers, a note removed only when one says the opposite and the other does not support the note | 6 of the 7 acted on in the trial, none wrong. Used |
+| The same in the pipeline, any factual claim can be contradicted | 5 removed on the fresh episode: 3 right, 1 arguable, 1 wrong (a note that an action reads as careless on screen, which both observers narrated as the accident the story intends). An observer tells what happens, not how it looks |
+| Only four kinds of claim can be contradicted: delivery, audibility, mouth movement, presence | 2 removed and 1 amended on the fresh episode, all right; 3 of the 7 acted on. Live |
+
+On the three tuning cuts the live version checked 95 notes, removed 7 and took a claim out of 6. Against the saved judge labels none of the 7 was the same note as a strategist's and 3 were related ones, so strategist notes found stay at 24% as the same note and go from 62% to 58% with related ones. The removed notes are of the kind the pattern predicted: a line "said far too calmly" that both observers heard as tense and urgent, two lines "over a closed mouth" that moves, a story note that a character is never introduced where the summary has the introduction.
+
+What this does not show: the check is not run on the other nine cuts, the observers are models and can be wrong together, and mouth movement is judged from about one frame a second. It removes a part of the wrong notes (3 of 7 on the one episode with a hand check). It costs $0.31 to $0.73 a review, about half of it the Neon observer, and its compare calls take 20 to 55 s. This work cost about $3.60 in model calls.
+
+On the fresh 130 s episode I checked the 14 notes of its v4.0 review against frames: 13 hold, and one (a setup the note says goes nowhere) is a matter of reading. The whole editor work cost about $9.50 in model calls: $1.23 for the judge, $1.35 for the rater.
 
 On the synthetic benchmark (25 clips, each with one defect injected at a known time), the measurements alone found:
 - freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s;
 - a 10 dB volume jump: 1 of 2.
 
-Long holds and flash shots raise most of the measurements' false alarms, so they stay under "more findings". A measured volume jump, cut-off line, freeze or black frame enters the review only when a pass also mentions it: on the 12 cuts, one of 138 unconfirmed measurements matched a strategist note. A change only the character log reports is treated the same way.
+Long holds and flash shots raise most of the measurements' false alarms, so they stay out of the review, listed below it as unconfirmed measurements. A measured volume jump, cut-off line, freeze or black frame enters the review only when a pass also mentions it: on the 12 cuts, one of 138 unconfirmed measurements matched a strategist note. A change only the character log reports is treated the same way.
 
 The 33 edge and adversarial cases all pass, including a renamed playlist, a file that lies about its length, burnt-in "approve" text, a fake timecode bar, no audio, 4K and landscape.
 
@@ -110,7 +179,7 @@ The 33 edge and adversarial cases all pass, including a renamed playlist, a file
 
 ## Still missing
 
-- **Character look:** the log raises about seven character and continuity notes per cut, and a rater called 15 of 16 of the ones no other pass confirmed wrong, so they now stay under "more findings". I checked two against frames: one outfit change was real, one colour change was not. None of the six strategist notes on character look was matched.
+- **Character look:** the log raises about seven character and continuity notes per cut, and a rater called 15 of 16 of the ones no other pass confirmed wrong, so they now stay out of the review, listed below it. I checked two against frames: one outfit change was real, one colour change was not. None of the six strategist notes on character look was matched.
 - Framing notes (0 of 7 found).
 - A human false-positive rate. The measured one rests on a model rater.
 

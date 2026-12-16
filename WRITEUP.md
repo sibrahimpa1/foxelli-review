@@ -4,38 +4,43 @@
 
 Gemini receives video as roughly one small still per second, so a hand that warps for three frames or a face that changes between two shots is mostly not in what it sees. With the video alone, as the brief requires, passes over the whole episode found 9% of the strategists' notes.
 
-## The approach: code measures, the model watches, code decides
+## The approach: code measures, the model watches, an editor decides
 
-A fixed workflow, not an agent: the steps are known in advance, run in parallel and are tested one by one.
+A fixed workflow, not an agent: the steps are known in advance and tested one by one.
 
-1. **Measure.** One ffmpeg decode gives a 360 px copy with the time burnt into a bar, every cut, loudness, silences, freezes, black frames and sudden changes inside a shot. Detectors turn these into exact findings at $0.
-2. **Watch.** Gemini 4 Hydrogen sees the episode in 55 s pieces: a viewer pass, two shot-by-shot passes where every shot gets a verdict, a voice and acting pass and a dialogue pass. A shot log (who is on screen, clothes, place, light, props) is compared across the episode for character consistency and continuity. A sound-only pass and quarter-speed replays of the sudden changes run beside them. Timecodes are read from the bar, not from the model's clock.
-3. **Merge.** Code joins notes about the same moment, caps critical notes at 20% and moves each timecode into its shot. A measurement or character change no pass confirms stays under "more findings"; a repeated problem is one note with its later times.
+1. **Measure.** One ffmpeg decode gives a 360 px copy with the time burnt into a bar, every cut, loudness, silences, freezes and black frames. Detectors turn these into exact findings at $0.
+2. **Watch.** Gemini 4 Hydrogen sees the episode in 55 s pieces: a viewer pass, two shot-by-shot passes where every shot gets a verdict, a voice and acting pass and a dialogue pass. A shot log is compared across the episode for continuity; a sound-only pass and quarter-speed replays run beside them. Timecodes are read from the bar.
+3. **Merge.** Code joins notes about the same moment. About 79 candidate notes per cut remain.
+4. **Edit.** One more call watches the episode with the candidates in hand and writes the review a strategist would send: one note per problem, each one sentence with a fix. Smaller true problems go to a second list; the rest stays one click away.
+5. **Check.** Two other models describe the episode with sound without seeing a note; a note that says the opposite of what they heard or saw (a line "too calm" where the actor pants) is taken out, with the observer's words.
 
 ## Results
 
-Measured on the 12 example cuts (143 strategist notes). A model judge decides whether an AI note matches a strategist note; I read 20 of its matches by hand (14 right, 5 arguable, 1 wrong). Differences under 4 points are noise.
+Measured on the 12 example cuts (143 strategist notes). A model judge decides whether an AI note matches a strategist note; of 20 matches I read by hand, 14 were right, 5 arguable, 1 wrong. Differences under 4 points are noise.
 
-| Setup (video only) | Issues found | Timecode error | Cost | Time |
+| Passes, before the edit | Issues found | Timecode error | Cost | Time |
 |---|---|---|---|---|
 | Whole episode, three passes | 9% | 0.85 s | $0.10 | 59 s |
 | 55 s pieces | 22% | 1.03 s | $0.23 | 55 s |
 | **Pieces, a verdict for every shot** | **38%** (95% CI 31–43) | **0.55 s** | $0.97 | 134 s |
 
-- Counting notes on the same moment and problem area, this setup finds 79%. The largest gain came from making the model answer for every shot instead of listing what stands out.
-- On synthetic clips with one injected defect, the measurements alone found freezes, black frames and sound cuts 2 of 2 times, within 0.6 s. All 33 edge and adversarial cases pass.
-- Added since: three merge rules and the dialogue pass. The live list is 79 notes per cut and holds 57 of the 143 notes (40%) on the same judge labels, for $0.14 more per review.
+The largest gain came from making the model answer for every shot. All 33 edge and adversarial cases pass.
 
-## The trade-off: recall costs length
+## The trade-off: a review, not a list
 
-The measured run held about 92 notes per cut; the strategists wrote 12, so 95% of the AI notes match no strategist note. That is not the false-positive rate, because strategists note only part of what is wrong. A model rater (the reviewer's own model, not a person) checked 312 of them against the video and called 34% wrong, about 30% of the whole list (95% CI 23–36%). That overstates it: the rater also rejected 6 of 25 notes a strategist confirmed, so it is not used as a filter.
+The first version showed every candidate: 79 notes per cut, where a strategist writes 12. The feedback: notes all over the place, some irrelevant. The editor and the check answer that. Pairs are same note / same or related.
 
-Three other ways to shorten the list, tried on one cut (63 notes, 16 of 38 found), each lost found issues as fast as notes: a second model checking each note (42–49 notes, 12–15 found), rules against weak notes (54 notes, 13–14 found) and one note per 2.5 s (35 notes, 9–10 found). The brief weighs issues found above false positives, so the list stays long and the interface carries it: a "Start here" shortlist of 15 (1.5 times the matches of a random 15), notes grouped by shot, a list that follows the video, a critical-only filter.
+| Shown | Notes per cut | Notes matching a strategist note | Strategist notes found |
+|---|---|---|---|
+| All candidates (first version) | 79 | 7% / 14% | 40% / 76% |
+| Edited review alone | 17 | 12% / 31% | 16% / 43% |
+| **Review + smaller notes** | **18 + 18** | **10% / 22%** | **30% / 66%** |
+
+The review alone lost recall, mostly candidates the editor called too small, so those form a second, collapsed list: both lists are under half of the candidates and find 30% (66%). The editor adds $0.10 and a minute. The check then removed 7 of 95 notes on the three tuning cuts, none a strategist had written as the same note, for $0.31 to $0.73 a review.
 
 ## Limits and next steps
 
-- The setup was tuned on the same 12 cuts it is scored on, so 38% is optimistic by an unknown margin.
-- Weakest areas: character look (0 of 6 strategist notes), framing (0 of 7) and dialogue (18% before the dialogue pass).
-- Next: a strategist rates 60 AI-only notes for a human false-positive rate, and a queue worker for long episodes.
+- The passes were tuned on the 12 cuts they are scored on, the editor's prompt on 3 of them. On the other 9 the notes of both lists match at 8% / 15% (candidates: 4% / 9%).
+- Wrong notes: a model rater calls about 25% of the review incorrect. The check removes a part (3 of 7 on a hand-checked episode); it is not measured on the other 9 cuts. Late cuts: 10% of the review matches; rough cuts: 35%.
 
-What else was tried and removed is in [docs/approach.md](docs/approach.md). The code was written with AI coding assistants and verified with the tests, the eval runs and hand checks.
+What else was tried is in [docs/approach.md](docs/approach.md). Written with AI coding assistants; verified by tests, eval runs and hand checks.

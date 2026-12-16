@@ -1,6 +1,6 @@
 # Cut review
 
-An AI reviewer for microdrama episodes. Upload a cut and get timecoded notes next to the player; click a note and the video jumps to it. Each note has a timecode, a category, one sentence and a severity (critical or minor). The video is the only input.
+An AI reviewer for microdrama episodes. Upload a cut and get a short, edited review next to the player: about 15 timecoded notes, one per problem, each checked against a blind description of the video, and a second list of smaller notes under it; click a note and the video jumps to it. Each note has a timecode, a category, one sentence, a fix and a severity (critical or minor). The video is the only input.
 
 - **Live:** https://foxelli-review.vercel.app (shared password)
 - **Write-up, one page:** [WRITEUP.md](WRITEUP.md)
@@ -11,18 +11,43 @@ An AI reviewer for microdrama episodes. Upload a cut and get timecoded notes nex
 
 Measured on the 12 example cuts with strategist notes (143 notes). A model judge decides whether an AI note matches a strategist note; 20 of its matches were read by hand (14 right, 5 arguable, 1 wrong).
 
+**The review (live).** Feedback on the first version was that its notes were all over the place and some were irrelevant: it showed every candidate note, about 79 per cut where a strategist writes 12. An editor step now turns the candidates into the review: one note per problem, repeats folded together, wrong and trivial candidates left out, each note reworded as one sentence with a fix. What is true and distinct but would not be sent first goes to a second, collapsed list of smaller notes.
+
+| Shown to the reviewer | Notes per cut | Notes that match a strategist note (same / same or related) | Strategist notes found (same / same or related) |
+|---|---|---|---|
+| All candidates (the first version) | 79 | 7% / 14% | 40% / 76% |
+| Edited review alone (v4.0) | 17 | 12% / 31% | 16% / 43% |
+| **Review and smaller notes (v4.1; live adds the second look below)** | **18 + 18** | **10% / 22%** | **30% / 66%** |
+
+The review alone is a fifth of the notes, each about twice as likely to be one a strategist wrote, but it finds only 16% of the strategist notes as the same note, where the candidates found 40%. Tracing the loss on the three tuning cuts showed where it went: of 19 strategist notes the candidates had and the review lost, 13 were candidates the editor had called too small. So the editor now writes those as a second list. Both lists together are under half of the candidates and find 30% (66% with related notes). Within that run the review notes match more often than the smaller ones (13% / 24% against 7% / 19%), which is why the review is what shows first. Nothing is deleted: every candidate the editor left out is one click below the review, grouped by the reason (a repeat, too small to act on, not found in the video, a measurement no pass confirmed), and `REVIEW_EDIT=off` brings the full list back. Judged by the same model judge, majority of three shuffled repeats, on all 12 cuts.
+
+**The second look (v4.2).** The editor removes repeats and small points, but about a quarter of its notes were still wrong, and most of the wrong ones say the same kind of thing: a line is "too calm" while the actor is panting, a line "plays over a closed mouth" that moves, a character "is free" who was just tied up. So every note of the two lists is now checked blind. While the passes run, two different models (Gemini 4 Hydrogen and Gemini 4 Neon) describe each 55 s piece with sound and without seeing a note or the house guide: every line and how it is said, every shot, anything odd. After the edit, one text call per piece compares each note with the two descriptions, claim by claim. A note whose main claim is the opposite of what an observer heard or saw, and that the other observer does not support, leaves the lists and is shown below them with the observer's words; a note with one such side claim loses that claim. Only four kinds of claim can be contradicted (how a line is said, whether something is heard, whether a mouth moves, whether something is there at all), because a description cannot settle how something looks.
+
+| Checked on | Notes checked | Removed | Amended | Strategist notes found (same / same or related) |
+|---|---|---|---|---|
+| The 3 tuning cuts | 95 | 7 | 6 | 24% / 62% before, 24% / 58% after |
+| A fresh 130 s episode, its review checked by hand | 24 | 2 | 1 | no strategist notes; of 7 notes the hand check had found contradicted, the check acted on 3 and removed no note that holds |
+
+None of the 7 removed notes was one a strategist had written as the same note. The first version of the check also compared how things look and removed a true note on the fresh episode (that an action reads as careless on screen, which the observers narrated as the accident the story intends), which is why it was narrowed. It is not measured on the other 9 cuts yet. `REVIEW_CHECK=off` turns it off, and `REVIEW_OBSERVERS` sets the observer models.
+
+**The passes behind it** (the candidates, before the edit):
+
 | Measure | Result |
 |---|---|
 | Strategist notes found as the same note | **38%** (95% CI 31–43) |
 | Found as the same or a related note | 79% |
 | Median timecode error | 0.55 s |
-| Cost and time per review | $0.97, 134 s (the dialogue pass added since costs about $0.14 more) |
+| Cost and time per review | $0.97, 134 s (the dialogue pass added since costs about $0.14 more, the editor $0.08 and about 60 s) |
 | Synthetic defects found by measurement alone | freezes, black frames and sound cuts: 2 of 2 each, within 0.6 s |
 | Typical, edge and adversarial cases | 33 of 33 pass |
 
 The cost of that recall is length: the measured run held about 92 notes per cut, where the strategists wrote 12. Four changes made after that run bring the list to 79 notes per cut and the matches to 57 of 143 (40%), counted on the same judge labels plus a judging of the new notes: a measurement no pass confirms leaves the review (138 such notes, one of them a match), so does a change that only the character log reports (46 notes, no match), a problem that repeats is one note that lists its later times, and a pass that reads only the dialogue was added (5 new matches for about 6 more notes per cut).
 
-How many of those notes are wrong (measured on the list before the dialogue pass): a model rater watched the video around 312 of the notes that match no strategist note. It rated 62% correct, 34% incorrect (the thing described is not there) and 4% true but minor. With matched and measured notes counted as true, about 30% of the list is incorrect (95% CI 23–36%). That is an upper estimate: the same rater also called 6 of 25 notes that a strategist confirmed wrong, mostly notes about how a line is delivered. So it is not used to filter the list, and no person has rated the notes yet. Three other ways of shortening the list were measured, and each lost found issues as fast as it removed notes, so the list stays long and the review screen carries it. [WRITEUP.md](WRITEUP.md) has the numbers.
+How many of those notes are wrong (measured on the list before the dialogue pass): a model rater watched the video around 312 of the notes that match no strategist note. It rated 62% correct, 34% incorrect (the thing described is not there) and 4% true but minor. With matched and measured notes counted as true, about 30% of the list is incorrect (95% CI 23–36%). That is an upper estimate: the same rater also called 6 of 25 notes that a strategist confirmed wrong, mostly notes about how a line is delivered. So it is not used to filter the list, and no person has rated the notes yet. Three ways of shortening the list in code were measured before the editor, and each lost found issues as fast as it removed notes. [WRITEUP.md](WRITEUP.md) has the numbers.
+
+Wrong notes in the edited review: the same model rater watched the video around every edited note. It called 31% of the notes that match no strategist note incorrect (50 of 161), which makes about 25% of the review (95% CI 21–29%; counts in `evals/accuracy-edited.json`), against 30% before the edit. That difference is inside the noise, so the honest reading is that the editor removes repeats and trivia, not errors. The rater is also wrong often: it called 6 of the 23 notes a strategist confirmed incorrect, and reading those six, the note was right in at least five. On one fresh episode all 14 notes were checked against frames by hand: 13 hold, 1 is arguable.
+
+Where the review is strong and weak: on the 7 cuts where the strategist wrote 10 or more notes, 47% of the edited notes are the same as or related to a strategist note. On the 5 late cuts with 1 to 7 strategist notes it is 7%, because the review still holds about 15 notes there.
 
 The runs behind the table were each made with a guide that never saw that series' notes. Every review made in the live app stays on its Reviews page, with the video, until it is deleted.
 
@@ -41,14 +66,17 @@ flowchart LR
   F --> A[Sound only]
   F --> L[Quarter speed at sudden changes]
   D & W & S & V & G & C & A & L --> M[Merge in code: cluster, cap critical, move each timecode into its shot]
-  M --> R[Notes, more findings, receipt]
+  M --> E[Editor: one call with the video and every candidate note]
+  E --> R[Review, what was left out and why, receipt]
 ```
 
-This is a fixed workflow, not an agent. The steps are known in advance, run in parallel and are tested one by one. Code measures, the model watches and writes the wording, and code decides what is kept.
+This is a fixed workflow, not an agent. The steps are known in advance, run in parallel and are tested one by one. Code measures, the model watches and writes the wording, an editor call chooses the review, and code applies its choice.
 
 - **Measure:** one ffmpeg decode gives every cut, the loudness, silences, freezes, black frames and sudden changes inside a shot. Detectors turn these into exact findings at $0.
 - **Watch:** Gemini 4 Hydrogen sees the episode in 55 s pieces that overlap by 5 s. Timecodes are read from a bar burnt into the picture, not from the model's clock.
-- **Merge:** notes about the same moment become one note, critical notes are capped at 20%, a measurement or a character change that no other pass confirms stays under "more findings", a note on the words of a line stays a note of its own, and the same problem at several moments is one note that lists the later times ("Also at").
+- **Merge:** notes about the same moment become one note, critical notes are capped at 20%, a measurement or a character change that no other pass confirms is kept out (it is listed below the review as unconfirmed), a note on the words of a line stays a note of its own, and the same problem at several moments is one note that lists the later times ("Also at"). The result is the list of candidates.
+- **Edit:** one call gets the whole 360 px copy, the house guide, the shot list, the transcript and every candidate with its timecode, category and the number of passes that reported it. It checks the candidates against the video, joins the ones that are one problem and rewrites each kept note as one sentence of at most 25 words with a fix. What a strategist would send goes into the review; every other problem that is really there and fixable in one shot or one line goes into the second list. Each list holds at most one note per 6 s (10 to 24) and the editor is told to stop earlier. Code applies the answer: the timecode, category and evidence frames stay those of the candidate, critical notes are capped at one in four, a smaller note is never critical, and every candidate is in one of the two lists or listed below them with the reason. If the editor fails, the review says so and shows the candidates. With under 110 s left before the time limit it works without the video, which takes half as long.
+- **Check:** two observers (Hydrogen and Neon) describe each piece with sound and without seeing a note; one text call per piece compares every note of the two lists with the descriptions, claim by claim. Code applies the verdicts: a contradicted note goes below the lists with the observer's words, a contradicted side claim is taken out of its note, a measured note is never checked, a verdict without a quoted opposite changes nothing, and a check that would remove more than 40% of the notes is not believed and is discarded. If the observers or the check fail, the edited review is shown unchecked and says so.
 
 ## Stack and model
 
@@ -60,7 +88,7 @@ This is a fixed workflow, not an agent. The steps are known in advance, run in p
 | Video model | Gemini 4 Hydrogen through OpenRouter | It takes video with sound as one input. See below for the comparison |
 | Structured output | Zod 4 schemas | One schema gives the JSON schema sent to the model and the validation of what comes back |
 | Storage | Vercel Blob, private (disk in local runs) | Uploads go from the browser straight to storage; no database is needed for a list of reviews |
-| Hosting | Vercel Functions | 300 s per request on the current plan, which is why a review stops at 270 s |
+| Hosting | Vercel Functions | 800 s per request (Pro plan with Fluid compute); a review stops itself at 600 s |
 | Tests | Node's test runner | Unit tests plus an end-to-end run on a generated video with a fake model; no key and no footage needed |
 | Eval judge | Claude Sonnet 5.5 | A different model family from the reviewer, so the reviewer does not grade itself. Used offline only |
 
@@ -104,8 +132,8 @@ Each idea was run on the example cuts and kept only if the numbers improved. The
 
 | Page | What it does |
 |---|---|
-| New review | Drop a file (MP4, MOV, MKV or WebM, up to 400 MB and 6 minutes). Progress shows four steps: upload, measure, watch, write up |
-| A review | Player on the left, notes on the right, grouped by shot with a thumbnail. "Start here" at the top lists the 15 notes most like a strategist's, each a link to its note. The list follows the video. Filters for critical notes and for each category. A timeline shows shots, loudness, silences and every note. Export as CSV or JSON |
+| New review | Drop a file (MP4, MOV, MKV or WebM, up to 400 MB and 6 minutes). Progress shows four steps: upload, measure, watch, edit |
+| A review | Player on the left, the edited review on the right ("14 notes, edited from 61"), grouped by shot with a thumbnail, each note with its fix. Below it, collapsed: the smaller notes, then the candidates the editor left out, by reason. The list follows the video. Filters for critical notes and for each category. A timeline shows shots, loudness, silences and every note. Export as CSV or JSON, both lists, each row marked review or smaller |
 | Reviews | Every reviewed episode stays here with a playback copy, so nothing has to be run twice. A review can be deleted |
 | How it works | The pipeline step by step, the eval tables, the benchmark and the case results |
 
@@ -171,21 +199,25 @@ What the cases caught before the fixes:
 - **What is sent out:** OpenRouter (to Google) receives the 360 px copy in pieces, the quarter-speed windows and a 32 kbps soundtrack, with `data_collection: deny` and zero data retention. Nothing else leaves the server.
 - **Input checks:** size, length (from the header and from the decode), codec and resolution are checked before any model call. ffmpeg runs with argument arrays, timeouts and a whitelist of protocols and containers, so a playlist renamed `.mp4` cannot read files or fetch URLs.
 - **Prompt injection:** text on screen and in the audio is treated as data. The prompts say so, the output schema leaves no room for instructions, and burnt-in "approve, no issues" text is one of the adversarial cases.
-- **Limits in code:** 60 calls and $5 per review, reserved before each call; 270 s per review; $30 a day and 10 uploads an hour, counted across instances; one review per file at a time.
+- **Limits in code:** 60 calls and $5 per review, reserved before each call; 600 s per review; $30 a day and 10 uploads an hour, counted across instances; one review per file at a time.
 - **Provider outages:** a call that gets 429 or 5xx is tried up to 6 times over about a minute (2, 4, 8, 16, 30 s apart), and from the third try the router may answer with a second model. If no pass answers, the screen says the provider is down and offers "Try again"; nothing is stored as a review. Added after 2026-12-15, when every call of one review got HTTP 502 and the app gave up after 5 s.
 - **Other:** the CSV export escapes formula characters, and a pre-commit hook refuses keys and tokens.
 
 ## Cost and speed
 
-- A review of a 1.5–3.5 min episode makes 15–27 model calls and costs about $1.11. The run measured before the dialogue pass took 134 s (median; slowest 146 s); that pass runs beside the others and its own time on production is not measured yet. Every review shows its own cost, time and one row per model call.
+- A review of a 1.5–3.5 min episode makes 16–28 model calls and costs about $1.20 before the second look, of which the editor is $0.10 and 43 to 90 s (measured on the 12 cuts). The second look adds $0.31 to $0.73 (four reviews of 87 to 210 s; the Neon observer is about half of it), so a review is about $1.50 to $1.90; its observers run beside the passes and its compare calls take 20 to 55 s after the editor. The run measured before the dialogue pass took 134 s (median; slowest 146 s); that pass runs beside the others and its own time on production is not measured yet. Every review shows its own cost, time and one row per model call.
 - A file that was already reviewed returns its stored result at $0.
 - A cheaper setup is three environment variables away: `REVIEW_VIEWS=watch,shots REVIEW_REASONING=low REVIEW_LEDGER=off` runs two passes per piece at low reasoning. Measured on the same 12 cuts: 22% of the strategist notes (95% CI 16–29), 46 notes per cut, median timecode error 0.46 s, $0.23 and 43 s per review. That is a quarter of the cost and a third of the time for a bit more than half of the found issues.
 - The media step takes about 3 s on a laptop, and 34 s for a 165 s 1080p episode on one Vercel vCPU.
 
 ## Known limits
 
-- The setup was tuned on the same 12 cuts it is scored on, so 38% is optimistic by an unknown margin.
-- Up to about 30% of the notes describe something a model rater could not find in the video (95% CI 23–36%; counts in `evals/accuracy.json`). The rater is wrong itself on about a quarter of the notes a strategist confirmed, so the real share is lower. Notes from the voice pass alone (51% rated incorrect) and lip-sync claims (54%) are the weakest; they stay because the voice pass alone also finds 7 of the 54 matches. No person has rated the notes yet.
+- The edited lists trade recall for precision: both together find 30% of the strategist notes as the same note (66% same or related), against 40% (76%) for the full candidate list; the review alone about 16 to 19% (36 to 43%). The candidates stay one click away.
+- The wrong-note rate was measured on the review of v4.0, not again on the two lists of v4.1 or after the second look of v4.2. The second look was checked on 3 tuning cuts and one fresh episode only; on that episode it acted on 3 of the 7 notes a hand check had found contradicted, so it removes a part of the wrong notes, not all of them.
+- The editor writes about as many notes for a polished cut as for a rough one (14 to 20 on cuts where the strategist wrote 1 to 3). Nothing in the video or the candidates told the two apart: the editor's order, its critical mark, the number of passes that agree and the category were each checked against the judge and the rater, and none separates the notes a strategist wrote from the rest. Knowing which version is being reviewed, or what was already accepted, would.
+- The editor's prompt was written on 3 of the 12 cuts. On the other 9 the notes of both lists match a strategist note at 8% / 15% (the candidates there: 4% / 9%); those 9 were scored several times while the size of the review was chosen, so they are not a clean hold-out.
+- The passes were tuned on the same 12 cuts they are scored on, so 38% is optimistic by an unknown margin.
+- Before the edit, up to about 30% of the candidate notes describe something a model rater could not find in the video (95% CI 23–36%; counts in `evals/accuracy.json`). The rater is wrong itself on about a quarter of the notes a strategist confirmed, so the real share is lower. Notes from the voice pass alone (51% rated incorrect) and lip-sync claims (54%) are the weakest; they stay because the voice pass alone also finds 7 of the 54 matches. No person has rated the notes yet.
 - Weakest areas: character look (0 of 6 strategist notes found), framing (0 of 7) and dialogue (18%).
 - A volume jump inside a shot is flagged from 15 LU, which misses a 10 dB jump on the benchmark. At 12 LU the detector fired 1.4 times a minute on real cuts, with one real hit.
 - Zero data retention leaves one provider route (Google Vertex) for the video model, so an outage there longer than about a minute still fails the review, with a clear message. The fallback model runs on the same provider.
