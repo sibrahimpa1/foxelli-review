@@ -8,10 +8,11 @@ import { ResultView } from "./ResultView";
 export function ResultLoader({ id }: { id: string }) {
   const [r, setR] = useState<ReviewResult | null | undefined>(undefined);
   const [src, setSrc] = useState<string | null>(`/api/media/${id}`);
-  useEffect(() => { fetch(`/api/review/${id}`).then((x) => (x.ok ? x.json() : null)).then(setR).catch(() => setR(null)); }, [id]);
+  const [current, setCurrent] = useState<string | null>(null); // the pipeline version the server runs now
+  useEffect(() => { fetch(`/api/review/${id}`).then((x) => { setCurrent(x.headers.get("X-Pipeline-Version")); return x.ok ? x.json() : null; }).then(setR).catch(() => setR(null)); }, [id]);
   if (r === undefined) return <Opening />;
   if (r === null) return <main className="page"><div className="empty"><p className="row-title">This review is not here</p><p>It was deleted, or the link is wrong.</p><p><Link className="btn" href="/reviews">See all reviews</Link></p></div></main>;
-  return <ResultView result={r} src={src} onFile={setSrc} />;
+  return <ResultView result={r} src={src} current={current} onFile={setSrc} />;
 }
 
 // The shape of the review screen while its notes are on the way, so nothing jumps when they land.

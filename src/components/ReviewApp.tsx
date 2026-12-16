@@ -88,6 +88,32 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
     return () => clearInterval(i);
   }, [phase.kind]);
 
+  // Starts the review on the server and follows its progress to the result.
+  const run = useCallback(async (body: Record<string, unknown>) => {
+    const res = await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? `The review could not start (${res.status}). Upload the file again.`);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = "";
+    let finished = false;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      const lines = buf.split("\n");
+      buf = lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const p = JSON.parse(line) as Progress;
+        if (p.type === "stage") setStages((s) => [...s, { stage: p.stage, detail: p.detail }]);
+        else if (p.type === "view") setViews((v) => [...v, p.view]);
+        else if (p.type === "result") { finished = true; setResult(p.result); setPhase({ kind: "done" }); history.replaceState(null, "", `/r/${p.result.id}`); }
+        else if (p.type === "error") throw new Error(p.message);
+      }
+    }
+    // the stream closed with neither a result nor an error (the server stopped mid-review)
+    if (!finished) throw new Error("The connection closed before the review finished. Try again.");
+  }, []);
+
   const start = useCallback(async (file: File) => {
     setStages([]); setViews([]); setResult(null); setName(file.name);
     setLast(file);
@@ -101,32 +127,37 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
       setPhase({ kind: "uploading", pct: 0 });
       const up = await uploadFile(file, uploadMode, (pct) => setPhase({ kind: "uploading", pct }));
       setPhase({ kind: "reviewing" });
-      const res = await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...up, name: file.name }) });
-      if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? `The review could not start (${res.status}). Upload the file again.`);
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buf = "";
-      let finished = false;
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += value;
-        const lines = buf.split("\n");
-        buf = lines.pop() ?? "";
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const p = JSON.parse(line) as Progress;
-          if (p.type === "stage") setStages((s) => [...s, { stage: p.stage, detail: p.detail }]);
-          else if (p.type === "view") setViews((v) => [...v, p.view]);
-          else if (p.type === "result") { finished = true; setResult(p.result); setPhase({ kind: "done" }); history.replaceState(null, "", `/r/${p.result.id}`); }
-          else if (p.type === "error") throw new Error(p.message);
-        }
-      }
-      // the stream closed with neither a result nor an error (the server stopped mid-review)
-      if (!finished) throw new Error("The connection closed before the review finished. Try again.");
+      await run({ ...up, name: file.name });
     } catch (e) {
       setPhase({ kind: "error", message: (e as Error).message });
     }
-  }, [uploadMode]);
+  }, [uploadMode, run]);
+
+  // "/?again=<id>": a stored review is made again by the current version from its playback copy.
+  const again = useCallback(async (id: string) => {
+    setStages([]); setViews([]); setResult(null); setLast(null);
+    try {
+      const old = await fetch(`/api/review/${id}`).then((r) => (r.ok ? (r.json() as Promise<ReviewResult>) : null));
+      if (!old) throw new Error("This review is no longer here. Upload the file again.");
+      setName(old.name || "Episode");
+      setSrc((prev) => { if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev); return `/api/media/${id}`; });
+      started.current = Date.now();
+      setElapsed(0);
+      setPhase({ kind: "reviewing" });
+      await run({ again: id });
+    } catch (e) {
+      setPhase({ kind: "error", message: (e as Error).message });
+    }
+  }, [run]);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const id = new URLSearchParams(window.location.search).get("again");
+      if (!id || !/^[a-f0-9]{64}$/.test(id)) return;
+      history.replaceState(null, "", "/");
+      void again(id);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [again]);
 
   if (phase.kind === "done" && result) return <ResultView result={{ ...result, name: result.name || name }} src={src} fresh onFile={setSrc} />;
 

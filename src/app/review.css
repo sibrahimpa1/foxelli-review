@@ -114,6 +114,8 @@
 .rv-facts { display: flex; flex-wrap: wrap; gap: var(--space-3xs) var(--space-md); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .rv-facts span + span::before { content: "·"; margin-right: var(--space-md); color: var(--color-rule); }
 .rv-partial { color: var(--color-error); }
+.rv-old { max-width: 68ch; margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+.rv-old a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.15em; }
 .rv-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 
 /* timeline */

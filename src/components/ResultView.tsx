@@ -13,7 +13,7 @@ type Shot = { n: number; start: number; end: number };
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stacked = () => typeof window !== "undefined" && window.matchMedia("(max-width: 820px)").matches;
 
-export function ResultView({ result, src, fresh = false, onFile }: { result: ReviewResult; src: string | null; fresh?: boolean; onFile: (u: string) => void }) {
+export function ResultView({ result, src, fresh = false, current = null, onFile }: { result: ReviewResult; src: string | null; fresh?: boolean; current?: string | null; onFile: (u: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -194,6 +194,10 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
             {result.edit && !result.edit.ok && <span className="rv-partial">the editor did not finish, so this is the unedited list</span>}
             {unfinished.length > 0 && <span className="rv-partial">incomplete: {unfinished.map(passLabel).join(", ")} did not finish</span>}
           </p>
+          {current && result.version !== current && (
+            <p className="rv-old">Made by an earlier version of the reviewer ({result.version}). {/* a full page load, so the stored copy of this page is not kept and shown again after the new review */}
+            <a href={`/?again=${result.id}`}>Review it again</a> with the current one; it takes a few minutes.</p>
+          )}
         </div>
         <div className="rv-actions">
           <button className="btn btn--quiet" onClick={() => download(`${exportName}.csv`, toCsv(result.notes, smaller), "text/csv")}>Export CSV</button>

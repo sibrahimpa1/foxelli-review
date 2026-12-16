@@ -106,6 +106,13 @@ export async function hasMedia(id: string) {
   if (USE_BLOB) return (await blobNames(`media/${id}`)).length > 0;
   try { await stat(join(ROOT, mediaFile("media", id))); return true; } catch { return false; }
 }
+// The stored playback copy as a local file, so a review made by an older version can be made again without the original.
+export async function mediaToFile(id: string, to: string) {
+  const r = await readMedia("media", id, null);
+  if (!r) return false;
+  await writeFile(to, Buffer.from(await r.arrayBuffer()));
+  return true;
+}
 // Serves a byte range, so the player can seek without downloading the whole copy.
 export async function readMedia(kind: "media" | "thumbs", id: string, range: string | null): Promise<Response | null> {
   if (!ID.test(id)) return null;
