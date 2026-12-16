@@ -216,6 +216,9 @@
 .rv-more, .rv-receipt { margin-top: var(--space-lg); }
 .rv-more summary, .rv-receipt summary { cursor: pointer; width: fit-content; min-height: 28px; color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.2em; }
 .rv-more > p { margin: var(--space-xs) 0 var(--space-sm); }
+.rv-left { margin-top: var(--space-md); }
+.rv-left h3 { margin: 0; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; }
+.rv-left > p { margin: var(--space-3xs) 0 var(--space-xs); max-width: 68ch; }
 .rv-receipt table { margin: var(--space-sm) 0; }
 
 /* with room to spare, the fix sits beside its problem: two columns to scan */

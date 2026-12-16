@@ -56,7 +56,7 @@ function probeLocal(file: File): Promise<{ duration: number }> {
   });
 }
 
-const STEPS = ["Upload", "Measure", "Watch", "Write up"];
+const STEPS = ["Upload", "Measure", "Watch", "Edit", "Second look"];
 
 export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }) {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -154,14 +154,17 @@ export function ReviewApp({ uploadMode = "direct" }: { uploadMode?: UploadMode }
 
 function Run({ phase, name, src, elapsed, stages, views }: { phase: Phase; name: string; src: string | null; elapsed: number; stages: { stage: string; detail?: string }[]; views: ViewStatus[] }) {
   const has = (s: string) => stages.some((x) => x.stage === s);
-  const step = phase.kind === "uploading" ? 0 : has("merge") ? 3 : has("views") ? 2 : 1;
+  const step = phase.kind === "uploading" ? 0 : has("check") ? 4 : has("merge") ? 3 : has("views") ? 2 : 1;
   const measured = stages.find((s) => s.stage === "measured")?.detail;
-  const found = views.reduce((a, v) => a + (v.ok ? v.notes : 0), 0);
+  const passes = views.filter((v) => v.name !== "edit" && v.name !== "check");
+  const found = passes.reduce((a, v) => a + (v.ok ? v.notes : 0), 0);
+  const editing = stages.find((s) => s.stage === "edit")?.detail;
   const detail = [
     phase.kind === "uploading" ? `${Math.round(phase.pct * 100)}% sent` : "Sent",
     measured ?? (step === 1 ? "Finding every cut, silence and volume jump" : ""),
-    step >= 2 ? (views.length ? `${count(views.length, "pass")} back, ${count(found, "note")} so far` : "Several passes over the episode, in parallel") : "",
-    step === 3 ? "Merging what the passes found into one list" : "",
+    step >= 2 ? (passes.length ? `${count(passes.length, "pass")} back, ${count(found, "candidate note")} so far` : "Several passes over the episode, in parallel") : "",
+    step >= 3 ? (editing ? `${editing}: one note per problem, the important ones only` : "Merging what the passes found into one list") : "",
+    step === 4 ? (stages.find((s) => s.stage === "check")?.detail ?? "") : "",
   ];
   return (
     <section className="rv-run">
@@ -171,16 +174,16 @@ function Run({ phase, name, src, elapsed, stages, views }: { phase: Phase; name:
       <div className="rv-run-body">
         <p className="label">Reviewing</p>
         <h1>{name}</h1>
-        <p className="rv-elapsed"><span className="rv-time">{secs(elapsed)}</span> <span className="muted small">A 90-second episode takes about two minutes.</span></p>
+        <p className="rv-elapsed"><span className="rv-time">{secs(elapsed)}</span> <span className="muted small">A 90-second episode takes about three minutes.</span></p>
         {phase.kind === "uploading" && <progress className="rv-bar" max={1} value={phase.pct} aria-label="Upload progress" />}
         <ol className="rv-steps">
           {STEPS.map((s, i) => (
             <li key={s} data-state={i < step ? "done" : i === step ? "active" : "pending"} aria-current={i === step ? "step" : undefined}>
               <span className="rv-step-name">{s}</span>
               {i <= step && detail[i] && <span className="rv-step-detail">{detail[i]}</span>}
-              {i === 2 && views.length > 0 && (
+              {i === 2 && passes.length > 0 && (
                 <ul className="rv-passes">
-                  {views.map((v) => <li key={v.name} data-failed={!v.ok}>{v.ok ? `${passLabel(v.name)} · ${count(v.notes, "note")}` : `${passLabel(v.name)} did not finish`}</li>)}
+                  {passes.map((v) => <li key={v.name} data-failed={!v.ok}>{v.ok ? `${passLabel(v.name)} · ${count(v.notes, "note")}` : `${passLabel(v.name)} did not finish`}</li>)}
                 </ul>
               )}
             </li>
@@ -207,7 +210,7 @@ function Home({ onFile }: { onFile: (f: File) => void }) {
         <ol className="rv-how rv-enter" style={{ "--i": 2 } as React.CSSProperties}>
           <li><span className="n">01</span><h2>Measure</h2><p>Code finds every cut, silence, freeze and volume jump.</p></li>
           <li><span className="n">02</span><h2>Watch</h2><p>The model watches each minute several times: as a viewer, shot by shot, and for voice.</p></li>
-          <li><span className="n">03</span><h2>Write up</h2><p>One list of notes, grouped by shot, that follows the video as it plays.</p></li>
+          <li><span className="n">03</span><h2>Edit</h2><p>An editor pass keeps one note per problem, and a second look takes out notes that the sound or the picture contradicts. The rest stays one click away.</p></li>
         </ol>
         <dl className="rv-figs rv-enter" style={{ "--i": 3 } as React.CSSProperties}>
           <div><dt>for a 90-second episode</dt><dd>About 2 min</dd></div>

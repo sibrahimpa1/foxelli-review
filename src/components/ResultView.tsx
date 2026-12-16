@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Note, ReviewResult } from "@/review/schema";
-import { backing, CATS, clock, count, download, money, passCost, passLabel, secs, startHere, tc, toCsv, when } from "@/lib/review-ui";
+import { backing, CATS, clock, count, download, leftOut, money, smallerNotes, passCost, passLabel, secs, startHere, tc, toCsv, when } from "@/lib/review-ui";
 
 type Shot = { n: number; start: number; end: number };
 
@@ -52,6 +52,10 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
   }, [notes, shots, shotAt]);
   const crit = result.notes.filter((n) => n.severity === "critical").length;
   const start = useMemo(() => startHere(result.notes), [result.notes]);
+  const left = useMemo(() => leftOut(result.more), [result.more]);
+  const smaller = useMemo(() => smallerNotes(result.more), [result.more]);
+  const edited = result.edit?.ok === true;
+  const unfinished = result.partial.filter((p) => p !== "edit" && p !== "check"); // the editor and the check have their own lines
   const thumbs = useShotThumbs(playable, useMemo(() => [...new Set(result.notes.map((n) => shotAt(n.t)))].map((i) => shots[i]), [result.notes, shots, shotAt]));
 
   useEffect(() => { document.title = `${name} · Cut review`; if (fresh) title.current?.focus(); }, [name, fresh]);
@@ -183,14 +187,17 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
         <div className="rv-title">
           <h1 ref={title} tabIndex={-1}>{name}</h1>
           <p className="rv-facts">
-            <span>{clock(d)}</span><span>{count(shots.length, "shot")}</span><span>{count(result.notes.length, "note")}</span><span>{crit} critical</span>
+            <span>{clock(d)}</span><span>{count(shots.length, "shot")}</span><span>{count(result.notes.length, "note")}{smaller.length ? ` and ${smaller.length} smaller` : ""}{edited ? `, edited from ${result.edit!.candidates}` : ""}</span>
+            {result.check?.ok && <span>{result.check.contradicted ? `${result.check.contradicted} removed by a second look` : "confirmed by a second look"}</span>}<span>{crit} critical</span>
             {when(result.createdAt) && <span>reviewed {when(result.createdAt)}</span>}
-            {result.partial.length > 0 && <span className="rv-partial">incomplete: {result.partial.map(passLabel).join(", ")} did not finish</span>}
+            {result.check && !result.check.ok && <span className="rv-partial">the second look did not finish, so the notes are unchecked</span>}
+            {result.edit && !result.edit.ok && <span className="rv-partial">the editor did not finish, so this is the unedited list</span>}
+            {unfinished.length > 0 && <span className="rv-partial">incomplete: {unfinished.map(passLabel).join(", ")} did not finish</span>}
           </p>
         </div>
         <div className="rv-actions">
-          <button className="btn btn--quiet" onClick={() => download(`${exportName}.csv`, toCsv(result.notes), "text/csv")}>Export CSV</button>
-          <button className="btn btn--quiet" onClick={() => download(`${exportName}.json`, JSON.stringify(result.notes.map((n) => ({ timecode: n.timecode, category: n.category, severity: n.severity, description: n.text, ...(n.also?.length ? { alsoAt: n.also.map((a) => a.timecode) } : {}), ...(start.includes(n) ? { startHere: true } : {}) })), null, 2), "application/json")}>Export JSON</button>
+          <button className="btn btn--quiet" onClick={() => download(`${exportName}.csv`, toCsv(result.notes, smaller), "text/csv")}>Export CSV</button>
+          <button className="btn btn--quiet" onClick={() => download(`${exportName}.json`, JSON.stringify([...result.notes, ...smaller].map((n) => ({ timecode: n.timecode, category: n.category, severity: n.severity, description: n.text, ...(n.fix ? { fix: n.fix } : {}), ...(n.also?.length ? { alsoAt: n.also.map((a) => a.timecode) } : {}), ...(start.includes(n) ? { startHere: true } : {}), ...(smaller.length ? { list: n.left === "smaller" ? "smaller" : "review" } : {}) })), null, 2), "application/json")}>Export JSON</button>
           <DeleteReview id={result.id} name={name} />
           <Link className="btn" href="/">Review another</Link>
         </div>
@@ -268,11 +275,31 @@ export function ResultView({ result, src, fresh = false, onFile }: { result: Rev
             ) : (
               <div className="rv-empty"><p>No problems found in this cut.</p></div>
             ))}
-            {result.more.length > 0 && (
+            {smaller.length > 0 && (
               <details className="rv-more">
-                <summary>{count(result.more.length, "more finding")}, not part of the review</summary>
+                <summary>{count(smaller.length, "smaller note")}</summary>
+                <p className="small muted">Also in the video and fixable in one shot or one line, but not what the editor would send first. In the export they are marked as smaller.</p>
+                <ol className="rv-list">{smaller.map((n) => <NoteRow key={n.id} n={n} active={active === n.id} evidence={picked === n.id ? playable : null} onPick={pick} />)}</ol>
+              </details>
+            )}
+            {left.dropped > 0 && (
+              <details className="rv-more">
+                <summary>{count(left.dropped, "candidate note")} left out</summary>
+                <p className="small muted">What the passes wrote and the editor did not put in the review, by reason. Kept here so nothing is hidden; not in the export.</p>
+                {left.groups.map((g) => (
+                  <section key={g.key} className="rv-left" aria-label={g.title}>
+                    <h3>{g.title}</h3>
+                    <p className="small muted">{g.note}</p>
+                    <ol className="rv-list">{g.notes.map((n) => <NoteRow key={n.id} n={n} active={active === n.id} evidence={picked === n.id ? playable : null} onPick={pick} />)}</ol>
+                  </section>
+                ))}
+              </details>
+            )}
+            {left.old.length > 0 && (
+              <details className="rv-more">
+                <summary>{count(left.old.length, "more finding")}, not part of the review</summary>
                 <p className="small muted">Measurements and character changes no pass confirmed, and lower-confidence notes. They are left out of the review and the export.</p>
-                <ol className="rv-list">{result.more.map((n) => <NoteRow key={n.id} n={n} active={active === n.id} evidence={picked === n.id ? playable : null} onPick={pick} />)}</ol>
+                <ol className="rv-list">{left.old.map((n) => <NoteRow key={n.id} n={n} active={active === n.id} evidence={picked === n.id ? playable : null} onPick={pick} />)}</ol>
               </details>
             )}
             <Receipt result={result} />
@@ -295,7 +322,8 @@ function NoteRow({ n, active, evidence, onPick }: { n: Note; active: boolean; ev
           {back && <span className="rv-back">{back}</span>}
         </p>
         <p className="rv-text">{n.text}</p>
-        {n.fix && <p className="rv-fix"><span>Fix</span>{n.fix}</p>}
+        {n.fix && n.left !== "contradicted" && <p className="rv-fix"><span>Fix</span>{n.fix}</p>}
+        {n.left === "contradicted" && n.check && <p className="rv-fix"><span>Observer</span>{n.check}</p>}
         {n.also?.length ? (
           <p className="rv-also">
             <span>Also at</span>
