@@ -30,6 +30,17 @@ The review alone is a fifth of the notes, each about twice as likely to be one a
 
 None of the 7 removed notes was one a strategist had written as the same note. The first version of the check also compared how things look and removed a true note on the fresh episode (that an action reads as careless on screen, which the observers narrated as the accident the story intends), which is why it was narrowed. It is not measured on the other 9 cuts yet. `REVIEW_CHECK=off` turns it off, and `REVIEW_OBSERVERS` sets the observer models.
 
+**On production.** After the deploy the four stored reviews were made again by v4.2 on Vercel, none ended incomplete, and both observers answered for every piece:
+
+| Episode | Before (notes) | Now (review + smaller) | Removed by the second look | Time | Cost |
+|---|---|---|---|---|---|
+| A fresh 130 s episode, from its stored copy | 61 | 13 + 16 | 5 | 99 s | $0.18 (passes from the call cache) |
+| The same episode, uploaded as a file | 68 | 14 + 18 | 6 | 165 s | $0.52 (passes from the call cache) |
+| An 87 s cut, nothing cached | 62 | 14 + 14 | 2 | 200 s | $1.17 |
+| Another 87 s cut, nothing cached | 56 | 11 + 10 | 2 | 176 s | $1.10 |
+
+The same episode gives 13 to 14 review notes on each run but not the same list: the editor is a model call at temperature 0.1, and its answer changes with the file name it is given. On these runs the removed notes were mostly delivery claims ("too calm", "mouth stays shut") that both observers heard or saw the other way.
+
 **The passes behind it** (the candidates, before the edit):
 
 | Measure | Result |
@@ -134,7 +145,7 @@ Each idea was run on the example cuts and kept only if the numbers improved. The
 |---|---|
 | New review | Drop a file (MP4, MOV, MKV or WebM, up to 400 MB and 6 minutes). Progress shows four steps: upload, measure, watch, edit |
 | A review | Player on the left, the edited review on the right ("14 notes, edited from 61"), grouped by shot with a thumbnail, each note with its fix. Below it, collapsed: the smaller notes, then the candidates the editor left out, by reason. The list follows the video. Filters for critical notes and for each category. A timeline shows shots, loudness, silences and every note. Export as CSV or JSON, both lists, each row marked review or smaller |
-| Reviews | Every reviewed episode stays here with a playback copy, so nothing has to be run twice. A review can be deleted |
+| Reviews | Every reviewed episode stays here with a playback copy, so nothing has to be run twice. A review made by an earlier version says so and can be made again from that copy with one click. A review can be deleted |
 | How it works | The pipeline step by step, the eval tables, the benchmark and the case results |
 
 Keys on a review: `N` and `P` for the next and previous note, `Space` to play, `C` for critical only, `F` to follow playback.
@@ -205,7 +216,7 @@ What the cases caught before the fixes:
 
 ## Cost and speed
 
-- A review of a 1.5–3.5 min episode makes 16–28 model calls and costs about $1.20 before the second look, of which the editor is $0.10 and 43 to 90 s (measured on the 12 cuts). The second look adds $0.31 to $0.73 (four reviews of 87 to 210 s; the Neon observer is about half of it), so a review is about $1.50 to $1.90; its observers run beside the passes and its compare calls take 20 to 55 s after the editor. The run measured before the dialogue pass took 134 s (median; slowest 146 s); that pass runs beside the others and its own time on production is not measured yet. Every review shows its own cost, time and one row per model call.
+- A review of a 1.5–3.5 min episode makes 16–28 model calls and costs about $1.20 before the second look, of which the editor is $0.10 and 43 to 90 s (measured on the 12 cuts). The second look adds $0.31 to $0.73 (four reviews of 87 to 210 s; the Neon observer is about half of it), so a review is about $1.20 to $1.90; its observers run beside the passes and its compare calls take 20 to 55 s after the editor. On Vercel, an 87 s episode with nothing cached took 200 s and $1.17, of which the second look was $0.36. The run measured before the dialogue pass took 134 s (median; slowest 146 s); that pass runs beside the others and its own time on production is not measured yet. Every review shows its own cost, time and one row per model call.
 - A file that was already reviewed returns its stored result at $0.
 - A cheaper setup is three environment variables away: `REVIEW_VIEWS=watch,shots REVIEW_REASONING=low REVIEW_LEDGER=off` runs two passes per piece at low reasoning. Measured on the same 12 cuts: 22% of the strategist notes (95% CI 16–29), 46 notes per cut, median timecode error 0.46 s, $0.23 and 43 s per review. That is a quarter of the cost and a third of the time for a bit more than half of the found issues.
 - The media step takes about 3 s on a laptop, and 34 s for a 165 s 1080p episode on one Vercel vCPU.
@@ -214,6 +225,7 @@ What the cases caught before the fixes:
 
 - The edited lists trade recall for precision: both together find 30% of the strategist notes as the same note (66% same or related), against 40% (76%) for the full candidate list; the review alone about 16 to 19% (36 to 43%). The candidates stay one click away.
 - The wrong-note rate was measured on the review of v4.0, not again on the two lists of v4.1 or after the second look of v4.2. The second look was checked on 3 tuning cuts and one fresh episode only; on that episode it acted on 3 of the 7 notes a hand check had found contradicted, so it removes a part of the wrong notes, not all of them.
+- **Why wrong notes remain after the second look.** It removes a note only on direct evidence: an independent description that says the opposite about how a line is said, whether something is heard, whether a mouth moves, or whether something is there. Three kinds of wrong note pass it. A note about how something looks (a stiff move, a warped object, a jump in position) cannot be settled from a description, and when the check was allowed to judge those it removed a true note. A note of taste ("this shot adds nothing", "the line is too flat") has no opposite fact. And the observers are models that sample about one frame a second, so they miss short things and can be wrong together. Catching these needs either a human in the loop or the strategists' accepted and rejected notes as training signal, which this task does not have.
 - The editor writes about as many notes for a polished cut as for a rough one (14 to 20 on cuts where the strategist wrote 1 to 3). Nothing in the video or the candidates told the two apart: the editor's order, its critical mark, the number of passes that agree and the category were each checked against the judge and the rater, and none separates the notes a strategist wrote from the rest. Knowing which version is being reviewed, or what was already accepted, would.
 - The editor's prompt was written on 3 of the 12 cuts. On the other 9 the notes of both lists match a strategist note at 8% / 15% (the candidates there: 4% / 9%); those 9 were scored several times while the size of the review was chosen, so they are not a clean hold-out.
 - The passes were tuned on the same 12 cuts they are scored on, so 38% is optimistic by an unknown margin.

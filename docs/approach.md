@@ -154,6 +154,10 @@ That comparison is now a step. What was tried, on the fresh episode and two tuni
 
 On the three tuning cuts the live version checked 95 notes, removed 7 and took a claim out of 6. Against the saved judge labels none of the 7 was the same note as a strategist's and 3 were related ones, so strategist notes found stay at 24% as the same note and go from 62% to 58% with related ones. The removed notes are of the kind the pattern predicted: a line "said far too calmly" that both observers heard as tense and urgent, two lines "over a closed mouth" that moves, a story note that a character is never introduced where the summary has the introduction.
 
+On production (Vercel, v4.2) the four stored reviews were made again: a 130 s episode went from 61 notes to 13 + 16 with 5 removed (and to 14 + 18 with 6 removed when uploaded as a file: the editor is a model call and does not write the same list twice), two 87 s cuts from 62 and 56 notes to 14 + 14 with 2 removed and 11 + 10 with 2 removed. A cut with nothing cached took 200 s and $1.17; none ended incomplete.
+
+Why wrong notes remain: the check acts only on direct evidence. A note about how something looks cannot be settled from a description (the version that tried removed a true note), a note of taste has no opposite fact, and the observers sample about one frame a second and can be wrong together. What would catch the rest is not in the video: which notes the strategists accepted and which they threw away.
+
 What this does not show: the check is not run on the other nine cuts, the observers are models and can be wrong together, and mouth movement is judged from about one frame a second. It removes a part of the wrong notes (3 of 7 on the one episode with a hand check). It costs $0.31 to $0.73 a review, about half of it the Neon observer, and its compare calls take 20 to 55 s. This work cost about $3.60 in model calls.
 
 On the fresh 130 s episode I checked the 14 notes of its v4.0 review against frames: 13 hold, and one (a setup the note says goes nowhere) is a matter of reading. The whole editor work cost about $9.50 in model calls: $1.23 for the judge, $1.35 for the rater.
